@@ -55,9 +55,22 @@ struct Player {
     fetched: Notify,
 }
 
+async fn on_disk<T: Send + 'static>(token: &Path, work: impl FnOnce(&Path) -> T + Send + 'static) -> Outcome<T> {
+    let token = token.to_owned();
+    Ok(tokio::task::spawn_blocking(move || work(&token)).await?)
+}
+
+fn read_token(token: &Path) -> Option<String> {
+    std::fs::read_to_string(token).ok()
+}
+
+fn forget_token(token: &Path) {
+    let _ = std::fs::remove_file(token);
+}
+
 pub async fn run(engine: Arc<Engine>, mut wishes: UnboundedReceiver<Wish>, access: Arc<Access>, screens: Screens, folder: PathBuf) {
     let token = folder.join("control.token");
-    let mut is_wanted = token.exists();
+    let mut is_wanted = on_disk(&token, Path::exists).await.unwrap_or(false);
     loop {
         while !is_wanted {
             match wishes.recv().await {
@@ -77,7 +90,7 @@ pub async fn run(engine: Arc<Engine>, mut wishes: UnboundedReceiver<Wish>, acces
                 }
             }
             Err(_) => {
-                let _ = std::fs::remove_file(&token);
+                let _ = on_disk(&token, forget_token).await;
                 access.failed(Failure::Control);
             }
         }
@@ -87,7 +100,7 @@ pub async fn run(engine: Arc<Engine>, mut wishes: UnboundedReceiver<Wish>, acces
 async fn open(engine: &Arc<Engine>, screens: &Screens, token: &Path) -> Outcome<(Player, EiConvertEventStream)> {
     let (portal, clipboard) = (RemoteDesktop::new().await?, Clipboard::new().await?);
     let session = portal.create_session(Default::default()).await?;
-    let saved = std::fs::read_to_string(token).ok();
+    let saved = on_disk(token, read_token).await?;
     let wanted = SelectDevicesOptions::default()
         .set_devices(DeviceType::KEYBOARD | DeviceType::POINTER)
         .set_persist_mode(PersistMode::ExplicitlyRevoked)
@@ -95,8 +108,8 @@ async fn open(engine: &Arc<Engine>, screens: &Screens, token: &Path) -> Outcome<
     portal.select_devices(&session, wanted).await?;
     clipboard.request(&session, Default::default()).await?;
     let started = portal.start(&session, None, Default::default()).await?.response()?;
-    if let Some(new) = started.restore_token() {
-        write_private(token, new.as_bytes())?;
+    if let Some(new) = started.restore_token().map(str::to_owned) {
+        on_disk(token, move |token| write_private(token, new.as_bytes())).await??;
     }
     let stream = UnixStream::from(portal.connect_to_eis(&session, Default::default()).await?);
     let (hands, events) = Hands::open(stream, screens.clone()).await?;
@@ -329,6 +342,26 @@ impl Player {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn slow_disk(token: &Path) -> PathBuf {
+        std::thread::sleep(Duration::from_millis(200));
+        token.to_owned()
+    }
+
+    #[tokio::test]
+    async fn a_slow_disk_does_not_hold_the_mouse_and_keyboard() {
+        let slow = on_disk(Path::new("token"), slow_disk);
+        tokio::pin!(slow);
+        let mut turns = 0;
+        let found = loop {
+            tokio::select! {
+                found = &mut slow => break found.unwrap(),
+                _ = sleep(Duration::from_millis(5)) => turns += 1,
+            }
+        };
+        assert_eq!(found, Path::new("token"));
+        assert!(turns >= 5, "{turns}");
+    }
 
     #[test]
     fn typed_text_is_marked_so_that_clipboard_histories_leave_it_out() {
