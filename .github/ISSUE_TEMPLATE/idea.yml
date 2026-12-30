@@ -1,5 +1,5 @@
 name: Idea
-description: Something the apps should do
+description: Something the apps should do. English or Vietnamese (viết tiếng Việt cũng được).
 labels: [enhancement]
 body:
   - type: textarea
