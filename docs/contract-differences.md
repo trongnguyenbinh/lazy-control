@@ -1,6 +1,6 @@
 # Where this app differs from pc-link.md
 
-The contract is the protocol of the Lazy Control apps for Windows and Android. These differences are not yet discussed with its author.
+The contract is the protocol of the Lazy Control apps for Windows and Android. Its author is [@hlgaukll](https://github.com/hlgaukll). These differences are not yet discussed.
 
 ## Silence during control does not end the session
 

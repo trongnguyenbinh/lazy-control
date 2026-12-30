@@ -1,6 +1,6 @@
 # Icon
 
-`branding/icon.svg` is version C (glass) of the 3D logo, chosen on 2026-12-29. The two screens and the pointer have the shapes of the flat logo of the Lazy Control apps for Windows and Android, 16 times as large. The colours, the glass and the light are new.
+`branding/icon.svg` is version C (glass) of the 3D logo, chosen on 2026-12-29. The two screens and the pointer have the shapes of the flat logo of the Lazy Control apps for Windows and Android by [@hlgaukll](https://github.com/hlgaukll), 16 times as large. The colours, the glass and the light are new.
 
 | File | Use |
 |---|---|
