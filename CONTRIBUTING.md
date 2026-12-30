@@ -1,0 +1,39 @@
+# Contributing
+
+Open an issue before a large change, so that nobody works in vain.
+
+## Steps
+
+1. Branch from `main`: `feat/…`, `fix/…`, `docs/…` or `ci/…`.
+2. Write the test first where a test can show the fault.
+3. Run the checks below.
+4. Open a pull request and fill in the template, with what you tried on real devices.
+
+Pull requests are squashed into one commit. `main` always builds and passes its tests.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+macos/Checks/run.sh
+ios/Checks/run.sh
+```
+
+The last two need a Mac. The [readme](README.md#build) says how to build each app.
+
+## Rules of the code
+
+- English in code, documents and commits. Vietnamese only in text the user reads.
+- Names explain the code; there are no comments.
+- A new library needs a reason and a licence that fits GPL-3.0. `cargo deny check` tells.
+- Never write typed keys, copied text, names of devices or addresses to a log or file.
+- A change of the protocol goes into `docs/contract-differences.md`.
+- No code from projects with another licence unless it fits GPL-3.0 and its origin is named.
+
+## AI
+
+AI tools are welcome if you say so in the pull request, and if you have read and understood every line. A review by an AI does not replace one by a person.
+
+## Licence
+
+What you send is published under the [GPL, version 3](LICENSE).

@@ -1,0 +1,24 @@
+[package]
+name = "lazy-app"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["lib", "staticlib"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+lazy-desk = { path = "../desk" }
+lazy-link = { path = "../link" }
+serde_json = "1"
+tokio = { version = "1.55", features = ["net", "rt-multi-thread", "sync", "time"] }
+uniffi = "0.33"
+
+[[bin]]
+name = "bindgen"
+path = "src/bin/bindgen.rs"
+required-features = ["bindgen"]

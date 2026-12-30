@@ -1,0 +1,8 @@
+@define-color accent_bg_color #7a5cf0;
+@define-color accent_fg_color #ffffff;
+.digits { font-size: 44px; font-weight: 600; letter-spacing: 4px; font-feature-settings: "tnum"; }
+.note { padding: 10px 14px; border-radius: 12px; }
+.note.plain { background: alpha(#7a5cf0, 0.14); }
+.note.good { background: alpha(#2f9e5b, 0.18); }
+.note.warning { background: alpha(#d98a00, 0.2); }
+.note.bad { background: alpha(#d43546, 0.18); }

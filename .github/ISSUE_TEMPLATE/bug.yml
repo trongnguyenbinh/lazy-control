@@ -1,0 +1,31 @@
+name: Something does not work
+description: Not for security problems. Report those from the Security tab.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Give the steps to see it again.
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Version or commit
+      description: The Journal page shows it in the line "Mở app, bản …".
+    validations:
+      required: true
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices
+      description: Which device controls which, with the versions of macOS, Ubuntu or iOS. Say whether they use Wi-Fi, cable or a VPN.
+    validations:
+      required: true
+  - type: textarea
+    id: journal
+    attributes:
+      label: Lines of the journal
+      description: It holds no typed text, copied text, names or addresses. Read it before you paste it.
+      render: text

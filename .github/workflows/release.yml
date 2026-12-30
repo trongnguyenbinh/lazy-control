@@ -1,0 +1,101 @@
+name: Release draft
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUST_VERSION: 1.98.1
+
+jobs:
+  check:
+    name: Tag and versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: tools/check-version.sh "$GITHUB_REF_NAME"
+      - run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+  ubuntu:
+    name: Ubuntu app
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libadwaita-1-dev
+      - run: cargo test --workspace --locked
+      - run: ubuntu/build.sh
+      - name: Pack
+        run: |
+          name="lazy-control-${GITHUB_REF_NAME#v}-ubuntu-x86_64"
+          mkdir -p "out/$name"
+          cp target/release/lazy-control ubuntu/icon.svg LICENSE README.md CHANGELOG.md "out/$name/"
+          tar -C out -czf "out/$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-ubuntu
+          path: out/*.tar.gz
+          if-no-files-found: error
+
+  mac:
+    name: Mac app, not signed
+    needs: check
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      - run: macos/Checks/run.sh
+      - run: macos/build.sh
+      - run: ditto -c -k --keepParent "target/m2/release/Lazy Control.app" "lazy-control-${GITHUB_REF_NAME#v}-mac-NOT-SIGNED.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-not-signed
+          path: "*-mac-NOT-SIGNED.zip"
+          if-no-files-found: error
+          retention-days: 14
+
+  draft:
+    name: Draft
+    needs: [ubuntu, mac]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-ubuntu
+          path: files
+      - run: cd files && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: files/*
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          kind=()
+          case "$GITHUB_REF_NAME" in *-*) kind=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag "${kind[@]}" --title "$GITHUB_REF_NAME" \
+            --notes "Draft. The Mac app is signed and added by hand before this is published. See CHANGELOG.md." files/*

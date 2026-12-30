@@ -1,0 +1,9 @@
+[workspace]
+resolver = "3"
+members = ["crates/link", "crates/desk", "crates/app", "ubuntu", "trials/milestone-0"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "GPL-3.0-only"

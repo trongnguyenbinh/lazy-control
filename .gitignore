@@ -1,0 +1,8 @@
+target/
+*.app/
+ios/*.xcodeproj
+*.mobileprovision
+*.p12
+device.key
+known.json
+ket-qua.txt
