@@ -1,34 +1,43 @@
 name: WIF test
 on: pull_request
 permissions:
+  contents: read
+  pull-requests: write
   id-token: write
 jobs:
   test:
     if: github.head_ref == 'ci/wif-test'
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - shell: python3 {0}
-        env:
-          RULE: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
-          ORG: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
-          ACCOUNT: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
-          SPACE: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Review
+        id: review
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          github_token: ${{ github.token }}
+          include_fix_links: "false"
+          claude_args: |
+            --model claude-opus-5-6
+            --max-turns 40
+            --permission-mode dontAsk
+            --tools "Read,Grep,Glob"
+            --allowedTools "mcp__github_inline_comment__create_inline_comment"
+            --disallowedTools "Read(./.git/**)"
+            --json-schema '{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"],"additionalProperties":false}'
+          prompt: Read LICENSE and give its first line as the summary.
+      - name: Say why
+        if: always()
+        shell: python3 {0}
         run: |
-          import base64, json, os, sys, urllib.error, urllib.request
-          def call(url, headers, body=None):
-              request = urllib.request.Request(url, json.dumps(body).encode() if body else None, {"content-type": "application/json", "user-agent": "wif-test", **headers})
-              try:
-                  return json.load(urllib.request.urlopen(request, timeout=60))
-              except urllib.error.HTTPError as error:
-                  print(url.split("?")[0], error.code, error.read().decode()[:600])
-                  sys.exit(1)
-          e = os.environ
-          jwt = call(e["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=https://api.anthropic.com", {"authorization": "Bearer " + e["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})["value"]
-          part = jwt.split(".")[1]
-          claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
-          print({k: claims.get(k) for k in ("sub", "aud", "event_name", "repository", "repository_owner", "repository_owner_id")})
-          token = call("https://api.anthropic.com/v1/oauth/token", {}, {"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": jwt, "federation_rule_id": e["RULE"], "organization_id": e["ORG"], "service_account_id": e["ACCOUNT"], "workspace_id": e["SPACE"]})
-          print("exchange ok", {k: v for k, v in token.items() if k in ("scope", "expires_in")})
-          answer = call("https://api.anthropic.com/v1/messages", {"authorization": "Bearer " + token["access_token"], "anthropic-version": "2026-10-21"}, {"model": "claude-opus-5-6", "max_tokens": 200, "messages": [{"role": "user", "content": "Say hello."}]})
-          print("message ok", answer["model"], answer["stop_reason"], answer["usage"])
+          import json, os
+          log = json.load(open(os.environ["RUNNER_TEMP"] + "/claude-execution-output.json"))
+          for line in log:
+              if line.get("type") == "result":
+                  print("RESULT", {k: line.get(k) for k in ("subtype", "is_error", "api_error_status", "result", "errors", "num_turns", "total_cost_usd", "structured_output")})
