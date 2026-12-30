@@ -80,6 +80,10 @@ jobs:
             For each finding that sits on a changed line, make one inline comment: what goes wrong, when, and the smallest repair. At most 10, the most serious first.
 
             Then give `summary` in Markdown, at most 200 words: the findings by severity with file and line, those without an inline comment in full, and what you could not check. Write no @ before names.
+      - name: Say why it failed
+        if: failure() && steps.review.conclusion == 'failure'
+        run: |
+          jq -r '[.[] | select(.type == "result" and .is_error)] | last | (.result // (.errors | tostring))[0:400]' "$RUNNER_TEMP/claude-execution-output.json"
       - name: Post the summary
         if: steps.review.outputs.structured_output
         env:
