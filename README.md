@@ -34,7 +34,7 @@
 
 ### Over the edge of the screen
 
-Push the pointer over the edge of the Mac and it goes on in Ubuntu, with clicks, scrolling and keys. Push it back to return. `Ctrl+Option+Q` on the Mac, or `Ctrl+Alt+Q` on Ubuntu, always brings the mouse and keyboard home.
+Push the pointer over the edge of the Mac and it goes on in Ubuntu, with clicks, scrolling and keys. Push it back to return. A shortcut brings the mouse and keyboard home: `Ctrl+Option+Q` on the Mac, where you can choose another, and `Ctrl+Alt+Q` on Ubuntu, unless GNOME has another one set.
 
 </td>
 <td width="50%">
@@ -82,7 +82,7 @@ Two devices pair when you see the same six digits on both. A paired computer or 
 
 ### Copied text goes along
 
-Copy on one computer and paste on the other, or send the clipboard of the iPhone. Each direction has its own switch for each device. Text only. What a password manager marks as private is not sent.
+Copy on one computer and paste on the other, or send the clipboard of the iPhone. Text only. On the computers each direction has its own switch for each device, and what a password manager marks as private is not sent. The iPhone has neither: it takes copied text from every paired computer, and its button sends whatever is on the clipboard.
 
 </td>
 <td width="50%">
