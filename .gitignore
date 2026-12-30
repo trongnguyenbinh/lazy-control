@@ -6,3 +6,4 @@ ios/*.xcodeproj
 device.key
 known.json
 ket-qua.txt
+__pycache__/
