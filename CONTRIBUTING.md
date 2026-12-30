@@ -34,6 +34,10 @@ The last two need a Mac. The [readme](README.md#build) says how to build each ap
 
 AI tools are welcome if you say so in the pull request, and if you have read and understood every line. A review by an AI does not replace one by a person.
 
+When a pull request from a branch of this repository opens, Claude reviews it once and comments. It can only read the code and write comments; it cannot change or approve anything. The label `ai-review` asks for another review after new commits. Drafts and forks get none. Its comments are advice: repair what is right, and say briefly why the rest stays.
+
+SonarQube Cloud checks the same pull requests. Neither check is required to merge. Both rest until they are set up.
+
 ## Licence
 
 What you send is published under the [GPL, version 3](LICENSE).
