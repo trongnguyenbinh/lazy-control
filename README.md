@@ -9,6 +9,10 @@
   <img src="https://img.shields.io/badge/status-experimental-orange?style=flat" alt="Status: experimental" />
 </p>
 
+<p align="center">
+  <b>English</b> · <a href="docs/readme/README.vi.md">Tiếng Việt</a>
+</p>
+
 <h2 align="center">One mouse and keyboard for your Mac and Ubuntu, with your iPhone as a trackpad</h2>
 
 <p align="center">

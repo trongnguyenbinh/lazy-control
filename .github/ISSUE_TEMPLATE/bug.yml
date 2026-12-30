@@ -1,5 +1,5 @@
 name: Something does not work
-description: Not for security problems. Report those from the Security tab.
+description: Not for security problems. Report those from the Security tab. English or Vietnamese (viết tiếng Việt cũng được).
 labels: [bug]
 body:
   - type: textarea

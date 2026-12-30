@@ -1,6 +1,6 @@
 # Contributing
 
-Open an issue before a large change, so that nobody works in vain.
+Open an issue before a large change, so that nobody works in vain. Issues may be in English or Vietnamese.
 
 ## Steps
 
@@ -27,6 +27,7 @@ The last two need a Mac. The [readme](README.md#build) says how to build each ap
 - Names explain the code; there are no comments.
 - A new library needs a reason and a licence that fits GPL-3.0. `cargo deny check` tells.
 - Never write typed keys, copied text, names of devices or addresses to a log or file.
+- A change of `README.md` goes into `docs/readme/README.vi.md` too, in the same pull request.
 - A change of the protocol goes into `docs/contract-differences.md`.
 - No code from projects with another licence unless it fits GPL-3.0 and its origin is named.
 
