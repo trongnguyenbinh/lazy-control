@@ -354,10 +354,13 @@ fn the_journal_tells_why_control_ended_and_holds_no_typed_or_copied_text() {
     ubuntu.app.connect(only(&ubuntu).id, false);
     until("the link is gone", || only(&mac).link == LinkState::Lost);
     let read = |machine: &Machine| journal(machine);
-    until("the reason is written", || read(&mac).contains("\"lost\"") && read(&ubuntu).contains("\"lost\""));
+    until("the last line about the end is written", || [&mac, &ubuntu].iter().all(|machine| read(machine).contains("disconnected: ")));
     let (here, there) = (read(&mac), read(&ubuntu));
-    assert!(here.contains("accepted true") && here.contains("sent: ") && here.contains("controlEnds") && here.contains("\"there\""), "{here}");
-    assert!(there.contains("received: ") && there.contains("asked to come home") && there.contains("\"here\""), "{there}");
+    assert!(
+        here.contains("accepted true") && here.contains("sent: ") && here.contains("controlEnds") && here.contains("\"lost\"") && here.contains("\"there\""),
+        "{here}"
+    );
+    assert!(there.contains("received: ") && there.contains("asked to come home") && there.contains("\"lost\"") && there.contains("\"here\""), "{there}");
     for text in [&here, &there] {
         assert!(!text.contains("mật") && !text.to_lowercase().contains("key"), "{text}");
     }
