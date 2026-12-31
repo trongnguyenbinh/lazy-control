@@ -4,14 +4,18 @@ import io.github.hlgaukll.lazycontrol.storage.Choices
 import io.github.hlgaukll.lazycontrol.storage.NoticeChoices
 import io.github.hlgaukll.lazycontrol.storage.PadChoice
 import io.github.hlgaukll.lazycontrol.storage.Settings
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class Preferences(private val scope: CoroutineScope, private val settings: Settings, private val messages: Messages) {
-    private val saving = Dispatchers.IO.limitedParallelism(1)
-
+class Preferences(
+    private val scope: CoroutineScope,
+    private val settings: Settings,
+    private val messages: Messages,
+    private val saving: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1)
+) {
     val choices: StateFlow<Choices> = settings.choices
 
     fun setFiles(isOn: Boolean) = change { it.copy(isFilesOn = isOn) }
