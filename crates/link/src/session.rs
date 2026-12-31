@@ -52,6 +52,7 @@ pub(crate) struct Session {
     pub stop: Notify,
     pub changed: Notify,
     pub told: Mutex<Told>,
+    pub telling: tokio::sync::Mutex<()>,
 }
 
 impl Session {

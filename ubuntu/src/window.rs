@@ -3,7 +3,7 @@ use crate::start::{Allowed, Failure, Parts};
 use crate::{capture, play, texts};
 use adw::prelude::*;
 use gtk::glib;
-use lazy_app::{ControlView, DeviceKind, DeviceView, HostState, LinkState, PairingView, Rights, ScreenRect, Snapshot, say, t};
+use lazy_app::{ControlView, DeviceKind, DeviceView, HostState, LinkState, PairingView, Right, ScreenRect, Snapshot, say, t};
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Duration;
@@ -354,30 +354,15 @@ impl Window {
         let group = adw::PreferencesGroup::builder().title(glib::markup_escape_text(&say("rights.of", &[&device.name]))).build();
         let rights = device.rights;
         let rows = [
-            (
-                t("rights.control"),
-                if is_phone { t("rights.controlPhone") } else { t("rights.controlHint") },
-                rights.controls,
-                Rights { controls: !rights.controls, ..rights },
-            ),
-            (
-                t("rights.gets"),
-                if is_phone { t("rights.getsPhone") } else { t("rights.getsHint") },
-                rights.gets_clipboard,
-                Rights { gets_clipboard: !rights.gets_clipboard, ..rights },
-            ),
-            (
-                t("rights.sends"),
-                if is_phone { t("rights.sendsPhone") } else { t("rights.sendsHint") },
-                rights.sends_clipboard,
-                Rights { sends_clipboard: !rights.sends_clipboard, ..rights },
-            ),
+            (t("rights.control"), if is_phone { t("rights.controlPhone") } else { t("rights.controlHint") }, rights.controls, Right::Controls),
+            (t("rights.gets"), if is_phone { t("rights.getsPhone") } else { t("rights.getsHint") }, rights.gets_clipboard, Right::GetsClipboard),
+            (t("rights.sends"), if is_phone { t("rights.sendsPhone") } else { t("rights.sendsHint") }, rights.sends_clipboard, Right::SendsClipboard),
         ];
-        for (number, (title, hint, is_on, wanted)) in rows.into_iter().enumerate() {
+        for (number, (title, hint, is_on, right)) in rows.into_iter().enumerate() {
             let row = adw::SwitchRow::builder().name(format!("right-{number}-{}", device.id)).title(title).subtitle(hint).active(is_on).build();
             row.set_sensitive(is_on || snapshot.trust_wait_seconds == 0);
             let (engine, id) = (self.parts.engine.clone(), device.id.clone());
-            row.connect_active_notify(move |_| engine.allow(id.clone(), wanted));
+            row.connect_active_notify(move |row| engine.allow(id.clone(), right, row.is_active()));
             group.add(&row);
         }
         let (weak, id, name) = (Rc::downgrade(self), device.id.clone(), device.name.clone());

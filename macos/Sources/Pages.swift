@@ -188,13 +188,13 @@ struct RightsPage: SwiftUI.View {
             Card(spacing: 0) {
                 Text(device.name).font(.headline).padding(.bottom, 6)
                 let isPhone = device.kind == .phone
-                right(device, \.controls, "cursorarrow", t("rights.control"), isPhone
+                right(device, .controls, device.rights.controls, "cursorarrow", t("rights.control"), isPhone
                     ? t("rights.controlPhone")
                     : t("rights.controlHint"))
-                right(device, \.getsClipboard, "square.and.arrow.up.on.square", t("rights.gets"), isPhone
+                right(device, .getsClipboard, device.rights.getsClipboard, "square.and.arrow.up.on.square", t("rights.gets"), isPhone
                     ? t("rights.getsPhone")
                     : t("rights.getsHint"))
-                right(device, \.sendsClipboard, "square.and.arrow.down.on.square", t("rights.sends"), isPhone
+                right(device, .sendsClipboard, device.rights.sendsClipboard, "square.and.arrow.down.on.square", t("rights.sends"), isPhone
                     ? t("rights.sendsPhone")
                     : t("rights.sendsHint"))
             }
@@ -208,17 +208,13 @@ struct RightsPage: SwiftUI.View {
         }
     }
 
-    private func right(_ device: DeviceView, _ path: WritableKeyPath<Rights, Bool>, _ symbol: String, _ title: String, _ hint: String) -> some SwiftUI.View {
+    private func right(_ device: DeviceView, _ right: Right, _ isOn: Bool, _ symbol: String, _ title: String, _ hint: String) -> some SwiftUI.View {
         VStack(spacing: 0) {
             Divider()
-            Toggle(isOn: Binding(get: { device.rights[keyPath: path] }, set: {
-                var rights = device.rights
-                rights[keyPath: path] = $0
-                model.allow(device.id, rights)
-            })) { RowLabel(symbol: symbol, title: title, hint: hint) }
+            Toggle(isOn: Binding(get: { isOn }, set: { model.allow(device.id, right, $0) })) { RowLabel(symbol: symbol, title: title, hint: hint) }
             .toggleStyle(.switch)
             .tint(Theme.accent)
-            .disabled(model.snapshot.trustWaitSeconds > 0 && !device.rights[keyPath: path])
+            .disabled(model.snapshot.trustWaitSeconds > 0 && !isOn)
             .padding(.vertical, 10)
         }
     }

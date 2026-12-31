@@ -44,6 +44,23 @@ pub struct Rights {
     pub sends_clipboard: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Right {
+    Controls,
+    GetsClipboard,
+    SendsClipboard,
+}
+
+impl From<Right> for lazy_link::known::Right {
+    fn from(right: Right) -> Self {
+        match right {
+            Right::Controls => Self::Controls,
+            Right::GetsClipboard => Self::GetsClipboard,
+            Right::SendsClipboard => Self::SendsClipboard,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct DeviceView {
     pub id: String,

@@ -100,7 +100,7 @@ final class Model {
     func received(_ text: String) { clipboard?.put(text) }
     func comeHome() { engine?.comeHome() }
     func close() { engine?.close() }
-    func allow(_ id: String, _ rights: Rights) { engine?.allow(id: id, rights: rights) }
+    func allow(_ id: String, _ right: Right, _ isOn: Bool) { engine?.allow(id: id, right: right, isOn: isOn) }
     func forget(_ id: String) { engine?.forget(id: id) }
     func put(_ id: String, _ side: Side) { engine?.put(id: id, side: side) }
     func set(_ options: Options) { _ = engine?.setOptions(options: options) }

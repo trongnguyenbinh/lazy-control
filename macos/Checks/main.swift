@@ -145,7 +145,7 @@ there.call(typed: "127.0.0.1:\(here.port())")
 until("both show digits") { digits(here) != nil && digits(there) != nil }
 expect(here.confirm(digits: digits(there)!) && there.confirm(digits: digits(here) ?? digits(there)!), "the digits agree")
 until("connected") { [here, there].allSatisfy { $0.snapshot().devices.first?.link == .connected } }
-there.allow(id: there.snapshot().devices[0].id, rights: Rights(controls: true, getsClipboard: false, sendsClipboard: false))
+there.allow(id: there.snapshot().devices[0].id, right: .controls, isOn: true)
 until("the right is given") { there.snapshot().devices[0].rights.controls }
 tap.start()
 
