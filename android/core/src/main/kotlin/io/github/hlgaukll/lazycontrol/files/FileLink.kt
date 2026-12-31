@@ -31,9 +31,7 @@ internal class FileLink(private val channel: FilesChannel, private val answers: 
     var isSilent = false
         private set
 
-    @Volatile
-    var hasAnswered = false
-        private set
+    val hasAnswered: Boolean get() = requests.hasAnswered
 
     suspend fun run(): Unit = coroutineScope {
         launch { throw broken.await() }
@@ -88,16 +86,11 @@ internal class FileLink(private val channel: FilesChannel, private val answers: 
         when (message.type) {
             MessageType.LIST -> answers.answer(this, ListRequest.read(message.content))
             MessageType.READ -> answers.answer(this, ReadRequest.read(message.content))
-            MessageType.ITEMS -> ItemsPage.read(message.content).let { answered(it.request, Answer.Items(it)) }
-            MessageType.BYTES -> Piece.read(message.content).let { answered(it.request, Answer.Content(it.data)) }
-            MessageType.READ_FAILED -> ReadFailure.read(message.content).let { answered(it.request, Answer.Failed(it.reason)) }
+            MessageType.ITEMS -> ItemsPage.read(message.content).let { requests.complete(it.request, Answer.Items(it)) }
+            MessageType.BYTES -> Piece.read(message.content).let { requests.complete(it.request, Answer.Content(it.data)) }
+            MessageType.READ_FAILED -> ReadFailure.read(message.content).let { requests.complete(it.request, Answer.Failed(it.reason)) }
             else -> refuse("${message.type} does not belong on the files connection.")
         }
-    }
-
-    private fun answered(number: UInt, answer: Answer) {
-        hasAnswered = true
-        requests.complete(number, answer)
     }
 
     private companion object {

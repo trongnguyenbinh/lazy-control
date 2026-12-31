@@ -158,6 +158,35 @@ class LinkSessionTest {
     }
 
     @Test
+    fun `the user is told again when the PC connected while the wrong certificate was found`() = runBlocking<Unit> {
+        val wrong = peer(TestIdentities.highest)
+        val server = wrong.listen()
+        val warnings = AtomicInteger()
+        val silentPort = 2
+        val addresses = listOf(server.localPort, silentPort).map { PcAddress("127.0.0.1", it) }
+        val a = TestLink(lower, null, listOf(KnownPc(higher.id, "Desk", addresses)), quick.copy(connect = 2_000)).also { links += it }
+        a.sockets.silentPorts += silentPort
+        val listening = launch(start = CoroutineStart.UNDISPATCHED) { a.link.events.collect { if (it is LinkEvent.PairAgain) warnings.incrementAndGet() } }
+        val serving = launch(Dispatchers.IO) { answerUntilClosed(wrong, server) }
+        try {
+            a.start()
+            eventually { silentPort in a.sockets.dialed }
+            val desk = peer(higher)
+            desk.openSession(a.address().port)
+            a.connectedTo(higher)
+            assertEquals(0, warnings.get())
+            eventually { warnings.get() == 1 }
+            assertEquals(1, a.link.connected.value.size)
+            desk.close()
+            eventually { warnings.get() == 2 }
+        } finally {
+            server.close()
+            serving.join()
+            listening.cancel()
+        }
+    }
+
+    @Test
     fun `control and managing are refused, the rest of a computer is ignored`() = runBlocking<Unit> {
         val a = link(lower, null, known(higher))
         val control = peer(higher).openSession(a.address().port)

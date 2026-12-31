@@ -8,6 +8,7 @@ import io.github.hlgaukll.lazycontrol.connection.PhoneLink
 import io.github.hlgaukll.lazycontrol.link.ContentRights
 import io.github.hlgaukll.lazycontrol.link.MirrorRights
 import java.io.IOException
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.update
 
 class FakePhoneLink(private val onLoaded: () -> Unit = {}) : PhoneLink {
     val pcs = MutableStateFlow<List<PairedPc>?>(null)
+
+    val filesAllowed = CopyOnWriteArrayList<Pair<Boolean?, Boolean?>>()
 
     @Volatile
     var failure: IOException? = null
@@ -46,8 +49,10 @@ class FakePhoneLink(private val onLoaded: () -> Unit = {}) : PhoneLink {
 
     override fun cancelPairing() = unused()
 
-    override suspend fun allow(pcId: String, getsFiles: Boolean?, sendsFiles: Boolean?) =
+    override suspend fun allow(pcId: String, getsFiles: Boolean?, sendsFiles: Boolean?) {
+        filesAllowed += getsFiles to sendsFiles
         change(pcId) { it.copy(getsFiles = getsFiles ?: it.getsFiles, sendsFiles = sendsFiles ?: it.sendsFiles) }
+    }
 
     override suspend fun allowControl(pcId: String, isAllowed: Boolean) = unused()
 

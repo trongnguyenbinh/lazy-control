@@ -47,8 +47,8 @@ internal class Dialer(
             val round = DialRound(stored, addresses, seen, appearanceOf(id), clock, times.shortestRetry)
             ignoringLostConnection(events::failed) {
                 connector.trace.tell(LinkStep.ROUND, NotConnectedException())
-                val isWrong = dialEach(id, round)
                 val held = sessions.countOf(id)
+                val isWrong = dialEach(id, round)
                 if (isWrong && warnedAfter != held) known.find(id)?.let { events.tell(LinkEvent.PairAgain(id, it.name)) }
                 warnedAfter = held.takeIf { isWrong }
             }

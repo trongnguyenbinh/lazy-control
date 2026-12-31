@@ -47,6 +47,10 @@ internal class OpenRequests(private val timer: Timer, private val silent: () -> 
     private var lastNumber = 0u
     private var isClosed = false
 
+    @Volatile
+    var hasAnswered = false
+        private set
+
     suspend fun open(length: Int, pause: PauseSwitch): OpenRequest = turn.withLock { awaitPlace(length, pause) }
 
     private suspend fun awaitPlace(length: Int, pause: PauseSwitch): OpenRequest {
@@ -75,6 +79,7 @@ internal class OpenRequests(private val timer: Timer, private val silent: () -> 
         openBytes -= request.size
         changes.update { it + 1 }
         if (request.fits(answer)) {
+            hasAnswered = true
             request.answer.complete(answer)
         } else {
             val error = InvalidContentException("The answer does not fit its request.")
