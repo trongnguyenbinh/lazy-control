@@ -14,6 +14,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <ProjectReference Include="..\..\src\LazyControl.Core\LazyControl.Core.csproj" />
+    <None Include="..\..\src\LazyControl.App\ui\*.html;..\..\src\LazyControl.App\ui\*.js" LinkBase="ui" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\protocol\pc-link-samples.json" Link="pc-link-samples.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

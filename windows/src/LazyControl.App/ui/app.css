@@ -111,7 +111,7 @@ header > div:first-child { min-width: 0; }
 .header-tools kbd { padding: 1px 7px; }
 #return-text { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .window { display: flex; gap: 2px; margin-left: 4px; }
-.glyph { width: 36px; min-height: 32px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-control); color: inherit; background: none; font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets"; font-size: 10px; cursor: pointer; }
+.glyph { width: 36px; min-height: 32px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-control); color: inherit; background: none; font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif; font-size: 10px; cursor: pointer; }
 .glyph:hover { background: var(--control); }
 .glyph[data-action=close]:hover { color: #fff; background: #c42b1c; }
 
