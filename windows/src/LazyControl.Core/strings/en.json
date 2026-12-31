@@ -71,6 +71,7 @@
   "message.NoticesTooMany": "{0} sent more notifications at once than allowed, so this PC stopped showing them. To see them again, turn on “Shows its notifications here” under Devices.",
   "message.PlayerTooMany": "{0} sent more changes of its player at once than allowed, so this PC stopped showing it. Choose Show again on its card.",
   "message.PhoneMouseOnly": "Mouse only over the network. Connect Bluetooth to type.",
+  "message.NotWhileControlled": "While another device controls this PC, and for one minute after, no device can be paired or get more rights. Turning rights off always works.",
   "message.PhoneFlooded": "{0} sent more input at once than allowed, so this PC stopped it. To let it control this PC, choose Allow again under Devices.",
   "app.alreadyRunning": "Lazy Control is already running in the system tray.",
   "app.noWebView": "This PC does not have the Microsoft Edge WebView2 Runtime. Install it from Microsoft, then open this window again. Shortcuts still work.",

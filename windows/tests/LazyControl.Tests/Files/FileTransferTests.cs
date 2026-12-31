@@ -39,10 +39,17 @@ public sealed class FileTransferTests : IDisposable
         Assert.Equal("[ZoneTransfer]\r\nZoneId=3\r\n", File.ReadAllText(Path.Combine(_in, "big.bin:Zone.Identifier")));
         Assert.Equal(5, new FileInfo(Path.Combine(_in, "folder", "sub", "small.txt")).Length);
         Assert.Equal(0, new FileInfo(Path.Combine(_in, "folder", "empty.txt")).Length);
-        Assert.False(File.Exists(Path.Combine(_in, "folder", "empty.txt:Zone.Identifier")));
+        Assert.Equal("[ZoneTransfer]\r\nZoneId=3\r\n", File.ReadAllText(Path.Combine(_in, "folder", "empty.txt:Zone.Identifier")));
         Assert.True(Directory.Exists(Path.Combine(_in, "folder", "nothing")));
         AssertNothingLeft();
     }
+
+    [Theory]
+    [InlineData(null, 3)]
+    [InlineData(3, 3)]
+    [InlineData(4, 4)]
+    public void A_received_file_counts_as_from_the_internet_or_stricter(int? declared, int zone) =>
+        Assert.Equal(zone, new FileItem("setup.exe", 1, 0, declared).ReceivedZone);
 
     [Fact]
     public async Task Many_small_files_arrive()

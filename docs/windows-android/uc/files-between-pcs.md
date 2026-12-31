@@ -105,7 +105,7 @@ switch was turned off.
 ## Rules
 
 - Links and files that cannot be read are left out, and so are names that Windows does not allow. For *Send* the sender sees how many.
-- The date of a file is kept. A file that came from the internet keeps that mark, so Windows still warns about it.
+- The date of a file is kept. Every received file gets the mark of Windows for files from the internet, so Windows warns before it opens a program or a document with macros. A stricter mark of the sender is kept. Pasted files get the same mark.
 - A file that changes while it is being sent does not arrive.
 - While the mouse and keyboard control the other PC, the app fetches less at a time, so that input stays quick.
 - The PC does not go to sleep while a transfer runs.

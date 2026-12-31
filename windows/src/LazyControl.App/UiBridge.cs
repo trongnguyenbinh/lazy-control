@@ -82,7 +82,7 @@ public sealed class UiBridge : IDisposable
         _zoom = zoom;
         _window = window;
         _commands = new DeviceCommands(host.Profiles, () => host.Layout,
-            address => host.Devices.FirstOrDefault(device => device.Address == address)?.Name);
+            address => host.Devices.FirstOrDefault(device => device.Address == address)?.Name, () => host.Pcs.Remote.IsGuarded);
         _clipboard = new(host.Clipboard.History, () => host.Clipboard.IsKept, host.Clipboard.SetKept, host.Clipboard.Copy, PicturePreview.Of,
             json => _progress.Dispatcher.BeginInvoke(() => Post(json)));
         _share = new(host.Share, FileDialogs.ChooseFiles, action => Later(action), Post);
@@ -253,11 +253,11 @@ public sealed class UiBridge : IDisposable
             case Pair:
                 _ = _host.Pcs.PairAsync(command.Address, command.Host);
                 break;
-            case PairSame:
-                _host.Pcs.AnswerPairing(true);
+            case PairSame when command.Digits is { } digits:
+                _host.Pcs.ConfirmPairing(digits);
                 break;
             case PairCancel:
-                _host.Pcs.AnswerPairing(false);
+                _host.Pcs.CancelPairing();
                 break;
             case AllowFirewall:
                 _ = AllowFirewallAsync();
@@ -291,7 +291,7 @@ public sealed class UiBridge : IDisposable
         _host.FilesChanged -= SendFileChanges;
         _host.ManagedChanged -= SendManagedChanges;
         _host.Pcs.SetPairingOpen(false);
-        _host.Pcs.AnswerPairing(false);
+        _host.Pcs.CancelPairing();
         _calibration?.Cancel();
     }
 
@@ -334,6 +334,7 @@ public sealed class UiBridge : IDisposable
     {
         var applied = false;
         await _host.SaveAsync(() => applied = _commands.Apply(command));
+        if (!applied && DeviceCommands.GivesRight(command) && _host.Pcs.Remote.IsGuarded) _host.RefuseWhileControlled();
         if (!applied) SendState();
         else if (command is { Address: { } address, Edge: not null }) _host.Pcs.TellPosition(address);
     }

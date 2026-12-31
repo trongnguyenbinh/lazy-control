@@ -71,6 +71,10 @@ that controlled last, unless this PC controls a device or another PC controls th
 
 **Take the permission away.** Control ends at once.
 
+**Pair or allow something during control.** While a phone or another PC controls this PC, and for 60 seconds after, this PC pairs no device, approves none, turns no permission on and does not `Allow again`. Otherwise the controlling device could
+click its way to more rights. Turning a permission off, `Remove this device` and stopping always work. The switches of whole features, such as `Files with PCs and phones`, are not held back. The app does not remember the 60 seconds after a restart.
+A device in control can still open other programs, so this closes the easiest way and not every way.
+
 **The device turns out to be a PC.** When a phone in the list turns out to be a PC, or the other way round, it loses `May control this PC` with the permissions for the clipboard and for managing.
 
 ## Error paths
@@ -82,6 +86,7 @@ that controlled last, unless this PC controls a device or another PC controls th
 | The phone sends more than 2000 messages within one second, or more waits than 2000 changes of keys and buttons or 10,000 characters of text | Ends control and stops the phone, as the user would | `<phone> sent more input at once than allowed, so this PC stopped it. …` in the header, and on the pill for 4 seconds unless the window is the active one |
 | The phone is silent for 1 second during control, or the connection ends | Releases every key and button and closes the connection | None |
 | A window that runs as administrator or a prompt of Windows is in front | Windows drops the input. The PC tells the phone, and repeats a missed release when the window is gone | None on this PC |
+| The user pairs a device, turns a permission on or chooses `Allow again` during control or less than 60 seconds after | Changes nothing | `While another device controls this PC, …` in the header |
 | The stop cannot be saved | Stops the phone until the app is restarted | `Could not save the settings: …` |
 
 ## Privacy

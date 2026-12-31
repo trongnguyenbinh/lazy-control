@@ -7,7 +7,7 @@ public sealed class HeaderStatus(Func<bool> linkIsOn)
     private static readonly HashSet<MessageId> ShownDuringControl =
     [
         MessageId.PasteEmpty, MessageId.PasteFailed, MessageId.PasteCut, MessageId.PasteSkipped, MessageId.PasteCutAndSkipped,
-        MessageId.PhoneMouseOnly
+        MessageId.PhoneMouseOnly, MessageId.NotWhileControlled
     ];
     private readonly object _gate = new();
     private StatusMessage _shown = new(MessageId.Starting);

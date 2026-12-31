@@ -60,7 +60,7 @@ public sealed class ReceivedFiles
     public void Finish(FileItem item, SafeFileHandle file)
     {
         var path = PathOf(item.Path);
-        if (item.Zone is { } zone) Mark(path, zone);
+        Mark(path, item.ReceivedZone);
         try
         {
             File.SetLastWriteTimeUtc(file, item.ModifiedUtc);

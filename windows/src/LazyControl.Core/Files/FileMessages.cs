@@ -76,6 +76,9 @@ public sealed record FileItem(string Path, long? Size, long Modified, int? Zone)
     public bool IsValid => Path is not null && Size is null or >= 0 && Modified is >= 0 and <= LatestTime && Zone is null or InternetZone or RestrictedZone;
 
     [JsonIgnore]
+    public int ReceivedZone => Zone ?? InternetZone;
+
+    [JsonIgnore]
     public DateTime ModifiedUtc => DateTimeOffset.FromUnixTimeMilliseconds(Modified).UtcDateTime;
 }
 

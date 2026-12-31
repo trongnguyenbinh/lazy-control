@@ -172,7 +172,7 @@ public sealed class PcLink : IDisposable
 
     public async Task PairAsync(string? address, string? typed)
     {
-        if (_port.Network is not { } network || _pairing is not null) return;
+        if (_port.Network is not { } network || _pairing is not null || IsRefusedWhileControlled()) return;
         string host;
         int port;
         var expected = address is not null && DeviceProfile.IsPcAddress(address) ? DeviceProfile.PcIdOf(address) : null;
@@ -202,12 +202,18 @@ public sealed class PcLink : IDisposable
         }
     }
 
-    public void AnswerPairing(bool same)
+    public void ConfirmPairing(string digits)
+    {
+        if (IsRefusedWhileControlled()) return;
+        lock (_gate)
+            if (_question?.Digits == digits) _answer?.TrySetResult(true);
+    }
+
+    public void CancelPairing()
     {
         lock (_gate)
         {
-            _answer?.TrySetResult(same);
-            if (same) return;
+            _answer?.TrySetResult(false);
             _ = _pairing?.CancelAsync();
             _question = null;
         }
@@ -235,7 +241,7 @@ public sealed class PcLink : IDisposable
     public void Dispose()
     {
         lock (_gate) _disposed = true;
-        AnswerPairing(false);
+        CancelPairing();
         Remote.Dispose();
         Sharing.Dispose();
         _menu.Dispose();
@@ -319,7 +325,7 @@ public sealed class PcLink : IDisposable
 
     private void Close()
     {
-        AnswerPairing(false);
+        CancelPairing();
         var network = _port.Network;
         _port.Use(null);
         network?.Dispose();
@@ -329,6 +335,7 @@ public sealed class PcLink : IDisposable
 
     private async Task<bool> ConfirmAsync(string name, string digits, CancellationToken ended)
     {
+        if (IsRefusedWhileControlled()) return false;
         var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (_gate)
         {
@@ -346,6 +353,13 @@ public sealed class PcLink : IDisposable
         }
         Changed?.Invoke();
         return isSame;
+    }
+
+    private bool IsRefusedWhileControlled()
+    {
+        if (!Remote.IsGuarded) return false;
+        _report(new(MessageId.NotWhileControlled));
+        return true;
     }
 
     private void EndPairing(PairingResult result, string name)

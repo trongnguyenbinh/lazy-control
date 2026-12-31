@@ -71,6 +71,7 @@
   "message.NoticesTooMany": "{0} gửi quá nhiều thông báo cùng lúc nên máy này đã ngừng hiện chúng. Muốn xem lại thì bật “Hiện thông báo của nó ở đây” ở trang Thiết bị.",
   "message.PlayerTooMany": "{0} gửi quá nhiều thay đổi về nhạc đang phát cùng lúc nên máy này đã ngừng hiện. Chọn “Hiện lại” trên thẻ của nó.",
   "message.PhoneMouseOnly": "Qua mạng chỉ dùng được chuột. Hãy kết nối Bluetooth để gõ phím.",
+  "message.NotWhileControlled": "Khi thiết bị khác đang điều khiển máy này và trong một phút sau đó, không thể ghép thiết bị hay bật thêm quyền. Tắt quyền thì lúc nào cũng được.",
   "message.PhoneFlooded": "{0} gửi quá nhiều thao tác cùng lúc nên máy này đã dừng nó. Muốn nó điều khiển máy này thì chọn Cho phép lại ở trang Thiết bị.",
   "app.alreadyRunning": "Lazy Control đang chạy ở khay hệ thống.",
   "app.noWebView": "Máy chưa có Microsoft Edge WebView2 Runtime. Cài từ trang của Microsoft rồi mở lại cửa sổ này. Phím tắt vẫn dùng được.",

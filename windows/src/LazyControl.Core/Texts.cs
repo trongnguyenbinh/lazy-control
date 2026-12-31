@@ -74,7 +74,8 @@ public enum MessageId
     BluetoothWayMissing,
     NetworkWayMissing,
     NoticesTooMany,
-    PlayerTooMany
+    PlayerTooMany,
+    NotWhileControlled
 }
 
 public sealed record StatusMessage(MessageId Id, string Detail = "");
