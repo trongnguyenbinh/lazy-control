@@ -21,9 +21,7 @@ import java.lang.reflect.Proxy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.launch
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -38,7 +36,7 @@ class RemoteModelTest {
     private val clock = Clock { 5_000 }
     private val steered = SteeredPcs(clock, ControlledDevice({ }, clock))
     private val link = FakePhoneLink()
-    private val preferences by lazy { Preferences(scope, Settings(ChoicesFile(SafeFile(File(folder, "settings.json")))), Messages()) }
+    private val preferences by lazy { Preferences(scope, Settings(ChoicesFile(SafeFile(File(folder, "settings.json")))), Messages(), Dispatchers.Unconfined) }
     private val model by lazy { RemoteModel(scope, link, steered, preferences, clock) }
 
     @AfterEach
@@ -96,16 +94,19 @@ class RemoteModelTest {
     }
 
     @Test
-    fun `speed and direction belong to the chosen PC and go with it`() = runBlocking<Unit> {
+    fun `speed and direction belong to the chosen PC and go with it`() {
+        val seen = mutableListOf<RemoteState>()
+        scope.launch { model.state.collect { seen += it } }
         pair()
         model.choose("b")
         model.setSpeed(200)
         model.setReversed(true)
-        withTimeout(5_000) { model.state.first { it.pad == PadChoice(200, true) } }
+        assertEquals(PadChoice(200, true), model.state.value.pad)
         model.choose("a")
         assertEquals(PadChoice(100, false), model.state.value.pad)
+        assertTrue(seen.none { it.chosen?.id == "a" && it.pad != PadChoice(100, false) })
         link.pcs.value = listOf(PairedPc("a", "A"))
-        withTimeout(5_000) { preferences.choices.first { it.pads.isEmpty() } }
+        assertTrue(preferences.choices.value.pads.isEmpty())
     }
 
     private fun computer(id: String): Any = Proxy.newProxyInstance(
