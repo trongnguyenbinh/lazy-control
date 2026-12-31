@@ -13,7 +13,7 @@ body:
     id: build
     attributes:
       label: Version or commit
-      description: The Journal page shows it in the line "Mở app, bản …".
+      description: The Journal page shows it in the line "App opened, build …".
     validations:
       required: true
   - type: textarea

@@ -22,8 +22,8 @@ struct PairingPage: SwiftUI.View {
 
     @ViewBuilder private func form(fault: PairingFault?) -> some SwiftUI.View {
         Card {
-            Text("Địa chỉ của máy kia").font(.headline)
-            TextField("Ví dụ 192.0.2.20", text: $address)
+            Text(t("pair.address")).font(.headline)
+            TextField(t("pair.example", Texts.exampleAddress), text: $address)
                 .textFieldStyle(.plain)
                 .font(.body)
                 .padding(.horizontal, 14)
@@ -36,17 +36,17 @@ struct PairingPage: SwiftUI.View {
                 .textInputAutocapitalization(.never)
                 .keyboardType(.URL)
                 #endif
-                .accessibilityLabel("Địa chỉ của máy kia")
+                .accessibilityLabel(t("pair.address"))
                 .onSubmit(call)
                 .disabled(isLocked)
             if let fault { Banner(tone: .bad, text: Texts.fault(fault)) }
-            Text("Trên máy kia, mở Lazy Control, vào Thêm máy. Địa chỉ hiện ở đó, và máy kia chỉ trả lời khi trang đó đang mở.")
+            Text(t("pair.how"))
                 .font(.footnote).foregroundStyle(Theme.muted)
-            Button("Ghép", action: call).buttonStyle(LazyButton(look: .primary)).disabled(isLocked || address.isEmpty)
+            Button(t("pair.go"), action: call).buttonStyle(LazyButton(look: .primary)).disabled(isLocked || address.isEmpty)
         }
         if let ownAddress {
             Card {
-                RowLabel(symbol: "number", title: "Địa chỉ máy này: \(ownAddress)", hint: "Nhập địa chỉ này trên máy kia nếu muốn ghép từ bên đó.")
+                RowLabel(symbol: "number", title: t("pair.own", ownAddress), hint: t("pair.ownHint"))
                     .textSelection(.enabled)
             }
         }
@@ -60,17 +60,17 @@ struct PairingPage: SwiftUI.View {
         Card {
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
-                Text("Đang gọi \(address)…").font(.headline)
+                Text(t("pair.calling", address)).font(.headline)
             }
-            Text("Chờ máy kia trả lời.").font(.footnote).foregroundStyle(Theme.muted)
-            Button("Hủy", action: actions.cancel).buttonStyle(LazyButton())
+            Text(t("pair.waiting")).font(.footnote).foregroundStyle(Theme.muted)
+            Button(t("do.cancel"), action: actions.cancel).buttonStyle(LazyButton())
         }
     }
 
     private func compare(name: String, digits: String, isConfirmed: Bool, canConfirm: Bool, secondsLeft: UInt32) -> some SwiftUI.View {
         Card {
-            Text("Ghép với \(name)").font(.headline)
-            Text(isConfirmed ? "Đã xác nhận trên máy này. Chờ xác nhận trên \(name)." : "Hai máy có hiện cùng dãy số này không?")
+            Text(t("pair.with", name)).font(.headline)
+            Text(isConfirmed ? t("pair.confirmed", name) : t("pair.compare"))
             Text(Texts.spaced(digits))
                 .font(.system(size: 44, weight: .semibold))
                 .monospacedDigit()
@@ -78,37 +78,38 @@ struct PairingPage: SwiftUI.View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
-                .accessibilityLabel("Dãy số \(digits.map(String.init).joined(separator: " "))")
+                .accessibilityLabel(t("pair.digits", digits.map(String.init).joined(separator: " ")))
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { choices(digits: digits, isConfirmed: isConfirmed, canConfirm: canConfirm) }
                 VStack(spacing: 8) { choices(digits: digits, isConfirmed: isConfirmed, canConfirm: canConfirm) }
             }
-            ProgressView(value: Double(min(secondsLeft, 60)), total: 60).tint(Theme.accent).accessibilityLabel("Thời gian còn lại")
-            Text("Còn \(secondsLeft) giây. Dãy số đổi thì phải so lại. Số khác nhau thì có thể có máy lạ chen vào.")
+            ProgressView(value: Double(min(secondsLeft, 60)), total: 60).tint(Theme.accent).accessibilityLabel(t("pair.timeLeft"))
+            Text(t("pair.secondsLeft", "\(secondsLeft)"))
                 .font(.footnote).foregroundStyle(Theme.muted)
         }
     }
 
     @ViewBuilder private func choices(digits: String, isConfirmed: Bool, canConfirm: Bool) -> some SwiftUI.View {
-        Button(isConfirmed ? "Hủy ghép" : "Số khác nhau", action: actions.cancel).lineLimit(1).buttonStyle(LazyButton(look: .danger, fills: true))
-        Button(isConfirmed ? "Đã xác nhận" : "Khớp \(Texts.spaced(digits))") { actions.confirm(digits) }
+        Button(isConfirmed ? t("pair.stop") : t("pair.differ"), action: actions.cancel).lineLimit(1).buttonStyle(LazyButton(look: .danger, fills: true))
+        Button(isConfirmed ? t("pair.isConfirmed") : t("pair.match", Texts.spaced(digits))) { actions.confirm(digits) }
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .buttonStyle(LazyButton(look: .primary, fills: true))
             .disabled(isConfirmed || !canConfirm)
     }
 
     private func paired(id: String, name: String) -> some SwiftUI.View {
         Card {
-            Banner(tone: .good, text: "Đã ghép với \(name).")
+            Banner(tone: .good, text: t("pair.done", name))
             Text(actions.openRights == nil
-                ? "Mọi quyền đang tắt. Trên \(name), mở Quyền, chọn iPhone này rồi bật quyền cần dùng."
-                : "Mọi quyền đang tắt trên cả hai máy. Bật quyền cần dùng ở từng máy.")
+                ? t("pair.donePhone", name)
+                : t("pair.doneHint"))
             HStack(spacing: 8) {
                 if let openRights = actions.openRights {
-                    Button("Mở phần quyền") { openRights(id) }.buttonStyle(LazyButton(look: .primary))
-                    Button("Để sau", action: actions.finish).buttonStyle(LazyButton())
+                    Button(t("pair.openRights")) { openRights(id) }.buttonStyle(LazyButton(look: .primary))
+                    Button(t("do.later"), action: actions.finish).buttonStyle(LazyButton())
                 } else {
-                    Button("Xong", action: actions.finish).buttonStyle(LazyButton(look: .primary))
+                    Button(t("do.done"), action: actions.finish).buttonStyle(LazyButton(look: .primary))
                 }
             }
         }

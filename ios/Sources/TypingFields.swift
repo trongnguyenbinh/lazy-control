@@ -26,7 +26,7 @@ struct DraftField: UIViewRepresentable {
     let deletedNothing: () -> Void
     let left: () -> Void
 
-    static let hint = "Gõ xong bấm Gửi"
+    static var hint: String { t("type.hint") }
     static let inset = UIEdgeInsets(top: 11, left: 14, bottom: 11, right: 14)
 
     @MainActor final class Coordinator: NSObject, UITextViewDelegate {
@@ -154,7 +154,7 @@ struct DirectKeys: UIViewRepresentable {
         view.smartDashesType = .no
         view.smartInsertDeleteType = .no
         view.inlinePredictionType = .no
-        view.accessibilityHint = "Mỗi phím gõ trên bàn phím được gửi đi ngay"
+        view.accessibilityHint = t("type.keysHint")
         view.takesFocus = takesFocus
         context.coordinator.refill(view)
         return view

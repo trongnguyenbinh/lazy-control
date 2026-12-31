@@ -27,12 +27,12 @@ enum Shortcut {
 
     static func key(_ usage: UInt8) -> String {
         let named: [UInt8: String] = [
-            0x28: "Enter", 0x29: "Esc", 0x2a: "Backspace", 0x2b: "Tab", 0x2c: "Dấu cách", 0x2d: "-", 0x2e: "=", 0x2f: "[", 0x30: "]", 0x31: "\\",
+            0x28: "Enter", 0x29: "Esc", 0x2a: "Backspace", 0x2b: "Tab", 0x2c: words(key: "key.space", values: []), 0x2d: "-", 0x2e: "=", 0x2f: "[", 0x30: "]", 0x31: "\\",
             0x33: ";", 0x34: "'", 0x35: "`", 0x36: ",", 0x37: ".", 0x38: "/", 0x39: "Caps Lock", 0x4a: "Home", 0x4b: "Page Up", 0x4c: "Delete",
             0x4d: "End", 0x4e: "Page Down", 0x4f: "→", 0x50: "←", 0x51: "↓", 0x52: "↑",
         ]
         if 0x3a...0x45 ~= usage { return "F\(usage - 0x39)" }
-        return named[usage] ?? (0x04...0x27 ~= usage ? letter(usage) : "Phím \(usage)")
+        return named[usage] ?? (0x04...0x27 ~= usage ? letter(usage) : words(key: "key.other", values: ["\(usage)"]))
     }
 
     static func read(_ event: NSEvent) -> (modifiers: UInt8, usage: UInt8)? {

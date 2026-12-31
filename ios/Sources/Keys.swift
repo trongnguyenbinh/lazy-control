@@ -78,7 +78,7 @@ enum Usage {
     static func name(of typed: String) -> String {
         switch typed {
         case "\n": "Enter"
-        case " ": "Dấu cách"
+        case " ": words(key: "key.space", values: [])
         case "\t": "Tab"
         default: typed.uppercased()
         }

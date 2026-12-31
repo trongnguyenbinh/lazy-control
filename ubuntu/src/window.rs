@@ -1,8 +1,9 @@
+use crate::language::Language;
 use crate::start::{Allowed, Failure, Parts};
 use crate::{capture, play, texts};
 use adw::prelude::*;
 use gtk::glib;
-use lazy_app::{ControlView, DeviceKind, DeviceView, HostState, LinkState, PairingView, Rights, ScreenRect, Snapshot};
+use lazy_app::{ControlView, DeviceKind, DeviceView, HostState, LinkState, PairingView, Rights, ScreenRect, Snapshot, say, t};
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Duration;
@@ -36,7 +37,7 @@ pub fn open(app: &adw::Application, parts: Parts, mut changes: UnboundedReceiver
         follow_screens(display, &parts);
     }
     let title = adw::WindowTitle::new("Lazy Control", "");
-    let (add, back) = (icon_button("list-add-symbolic", "Thêm máy"), icon_button("go-previous-symbolic", "Quay lại"));
+    let (add, back) = (icon_button("list-add-symbolic"), icon_button("go-previous-symbolic"));
     let bar = adw::HeaderBar::builder().title_widget(&title).build();
     bar.pack_start(&back);
     if let Ok(logo) = gtk::gdk::Texture::from_bytes(&glib::Bytes::from_static(LOGO)) {
@@ -103,10 +104,13 @@ fn with(own: &Own, act: impl FnOnce(&Rc<Window>)) {
     }
 }
 
-fn icon_button(icon: &str, label: &str) -> gtk::Button {
-    let button = gtk::Button::builder().icon_name(icon).tooltip_text(label).build();
+fn icon_button(icon: &str) -> gtk::Button {
+    gtk::Button::builder().icon_name(icon).build()
+}
+
+fn name_button(button: &gtk::Button, label: &str) {
+    button.set_tooltip_text(Some(label));
     button.update_property(&[gtk::accessible::Property::Label(label)]);
-    button
 }
 
 fn button(name: &str, label: &str, class: &str, act: impl Fn() + 'static) -> gtk::Button {
@@ -170,6 +174,8 @@ impl Window {
         }
         let (snapshot, allowed, is_pairing) = &state;
         self.tell_host(*allowed);
+        name_button(&self.add, t("page.add"));
+        name_button(&self.back, t("do.back"));
         self.add.set_visible(!is_pairing);
         self.back.set_visible(*is_pairing);
         self.title.set_subtitle(&texts::control(snapshot));
@@ -199,19 +205,19 @@ impl Window {
     fn draw_devices(self: &Rc<Self>, snapshot: &Snapshot, allowed: Allowed) {
         if snapshot.control != ControlView::Here || snapshot.is_finishing {
             let engine = self.parts.engine.clone();
-            let label = format!("Lấy lại chuột phím {}", texts::shortcut(&snapshot.options));
+            let label = say("control.takeBackKeys", &[&texts::shortcut(&snapshot.options)]);
             self.body.append(&button("home", &label, "suggested-action", move || engine.come_home()));
         }
         if !snapshot.is_saved {
-            self.body.append(&note(texts::UNSAVED, "warning"));
+            self.body.append(&note(t("saved.not"), "warning"));
         }
         self.draw_wait(snapshot);
         self.draw_access(allowed);
-        let group = adw::PreferencesGroup::builder().title("Kết nối").build();
+        let group = adw::PreferencesGroup::builder().title(t("devices.connection")).build();
         if snapshot.devices.is_empty() {
-            let row = row("computer-symbolic", "Chưa ghép với máy nào", "Ghép một lần, app nhớ lại máy đó.");
+            let row = row("computer-symbolic", t("devices.noneShort"), t("devices.noneHint"));
             let weak = Rc::downgrade(self);
-            row.add_suffix(&button("pair", "Thêm máy", "suggested-action", move || with(&weak, |own| own.go(true))));
+            row.add_suffix(&button("pair", t("page.add"), "suggested-action", move || with(&weak, |own| own.go(true))));
             group.add(&row);
         }
         for device in &snapshot.devices {
@@ -222,10 +228,11 @@ impl Window {
             self.body.append(&self.rights(snapshot, device));
         }
         let weak = Rc::downgrade(self);
-        self.body.append(&button("journal", "Nhật ký", "", move || with(&weak, |own| crate::journal::open(&own.window, &own.parts.engine))));
+        self.body.append(&button("journal", t("page.journal"), "", move || with(&weak, |own| crate::journal::open(&own.window, &own.parts.engine))));
+        self.body.append(&self.language_row());
         let app = self.window.application();
         let engine = self.parts.engine.clone();
-        self.body.append(&button("quit", "Thoát Lazy Control", "flat", move || {
+        self.body.append(&button("quit", t("do.quit"), "flat", move || {
             engine.close();
             if let Some(app) = &app {
                 app.quit();
@@ -233,16 +240,35 @@ impl Window {
         }));
     }
 
+    fn language_row(self: &Rc<Self>) -> adw::PreferencesGroup {
+        let names = gtk::StringList::new(&Language::ALL.map(Language::title));
+        let chosen = Language::saved(&self.parts.folder);
+        let place = Language::ALL.iter().position(|language| *language == chosen).unwrap_or(0);
+        let row = adw::ComboRow::builder().name("language").title(t("language.title")).model(&names).selected(place as u32).build();
+        let weak = Rc::downgrade(self);
+        row.connect_selected_notify(move |row| {
+            let (weak, language) = (weak.clone(), Language::ALL[row.selected() as usize % Language::ALL.len()]);
+            glib::idle_add_local_once(move || with(&weak, |own| own.speak(language)));
+        });
+        let group = adw::PreferencesGroup::new();
+        group.add(&row);
+        group
+    }
+
+    fn speak(self: &Rc<Self>, language: Language) {
+        if !language.save(&self.parts.folder) {
+            eprintln!("The language was not saved.");
+        }
+        language.apply();
+        *self.shown.borrow_mut() = None;
+        self.draw();
+    }
+
     fn draw_wait(&self, snapshot: &Snapshot) {
         let class = if matches!(snapshot.control, ControlView::Guest { .. }) { "warning" } else { "plain" };
         let words = match &snapshot.control {
-            ControlView::Guest { name, .. } => {
-                format!("{name} đang điều khiển máy này nên chưa ghép máy và chưa bật thêm quyền được. Tắt quyền thì lúc nào cũng được.")
-            }
-            _ if snapshot.trust_wait_seconds > 0 => format!(
-                "Khóa an toàn, không phải lỗi: vừa có máy khác điều khiển máy này. Chuột phím và kết nối vẫn dùng bình thường. Chờ {} giây nữa thì ghép máy và bật quyền được. Tắt quyền thì lúc nào cũng được.",
-                snapshot.trust_wait_seconds
-            ),
+            ControlView::Guest { name, .. } => say("trust.guest", &[name]),
+            _ if snapshot.trust_wait_seconds > 0 => say("trust.wait", &[&snapshot.trust_wait_seconds.to_string()]),
             _ => return,
         };
         self.body.append(&note(&words, class));
@@ -252,8 +278,8 @@ impl Window {
         if let Some(failure) = allowed.failure {
             self.body.append(&note(
                 match failure {
-                    Failure::Capture => "GNOME chưa cho đưa chuột phím sang máy khác. Bấm Cho phép để thử lại.",
-                    Failure::Control => "GNOME chưa cho máy khác điều khiển máy này. Bấm Cho phép để thử lại.",
+                    Failure::Capture => t("gnome.captureFailed"),
+                    Failure::Control => t("gnome.controlFailed"),
                 },
                 "warning",
             ));
@@ -261,83 +287,64 @@ impl Window {
         if allowed.captures && allowed.plays && allowed.clipboard {
             return;
         }
-        let group = adw::PreferencesGroup::builder().title("Quyền của GNOME").build();
+        let group = adw::PreferencesGroup::builder().title(t("gnome.title")).build();
         if !allowed.captures {
-            let row = row("input-mouse-symbolic", "Đưa chuột phím sang máy khác", "GNOME hỏi lại mỗi lần mở app.");
+            let row = row("input-mouse-symbolic", t("gnome.capture"), t("gnome.captureHint"));
             let captures = self.parts.captures.clone();
-            row.add_suffix(&button("allow-capture", "Cho phép", "suggested-action", move || drop(captures.send(capture::Wish::Allow))));
+            row.add_suffix(&button("allow-capture", t("do.allow"), "suggested-action", move || drop(captures.send(capture::Wish::Allow))));
             group.add(&row);
         }
         if !allowed.plays {
-            let row = row(
-                "computer-symbolic",
-                "Để máy khác điều khiển máy này",
-                "Trong hộp thoại, bật cả Allow Clipboard Access để gõ tiếng Việt và nhận clipboard.",
-            );
+            let row = row("computer-symbolic", t("gnome.control"), t("gnome.controlHint"));
             let plays = self.parts.plays.clone();
-            row.add_suffix(&button("allow-play", "Cho phép", "suggested-action", move || drop(plays.send(play::Wish::Allow))));
+            row.add_suffix(&button("allow-play", t("do.allow"), "suggested-action", move || drop(plays.send(play::Wish::Allow))));
             group.add(&row);
         } else if !allowed.clipboard {
-            group.add(&row(
-                "dialog-warning-symbolic",
-                "Chưa bật clipboard",
-                "Chữ từ iPhone và clipboard chưa dùng được. Thoát app, mở lại và bật Allow Clipboard Access.",
-            ));
+            group.add(&row("dialog-warning-symbolic", t("gnome.clipboard"), t("gnome.clipboardHint")));
         }
         self.body.append(&group);
     }
 
     fn device_row(&self, snapshot: &Snapshot, device: &DeviceView) -> adw::ActionRow {
-        let place = device.side.map(|side| format!(". Đẩy chuột qua mép {} để sang {}.", texts::side(side), device.name));
+        let place = device.side.map(|side| format!(". {}", say("devices.edge", &[texts::side(side), &device.name])));
         let is_phone = device.kind == DeviceKind::Phone;
         let hint = match (is_phone, device.link) {
-            _ if device.is_replaced => texts::REPLACED.into(),
-            (true, LinkState::Connected) => "Đã kết nối, khi app đang mở".into(),
+            _ if device.is_replaced => t("link.replaced").into(),
+            (true, LinkState::Connected) => t("link.connectedPhone").into(),
             (_, link) => format!("{}{}", texts::link(link), place.unwrap_or_default()),
         };
         let row = row(if is_phone { "phone-symbolic" } else { "computer-symbolic" }, &device.name, &hint);
         if !is_phone {
             let (engine, id, is_wanted) = (self.parts.engine.clone(), device.id.clone(), device.link == LinkState::Off);
-            let label = if is_wanted { "Kết nối" } else { "Ngắt kết nối" };
+            let label = if is_wanted { t("do.connect") } else { t("do.disconnect") };
             row.add_suffix(&button(&format!("link-{}", device.id), label, "", move || engine.connect(id.clone(), is_wanted)));
         }
         if device.permission == lazy_app::Permission::Denied {
-            row.set_subtitle(&glib::markup_escape_text(&format!(
-                "{} chưa cho máy này điều khiển. Trên máy đó, bật quyền Được điều khiển máy này cho {}.",
-                device.name, snapshot.name
-            )));
+            row.set_subtitle(&glib::markup_escape_text(&say("devices.denied", &[&device.name, &snapshot.name])));
         }
         row
     }
 
     fn rights(self: &Rc<Self>, snapshot: &Snapshot, device: &DeviceView) -> adw::PreferencesGroup {
         let is_phone = device.kind == DeviceKind::Phone;
-        let group = adw::PreferencesGroup::builder().title(glib::markup_escape_text(&format!("Quyền của {}", device.name))).build();
+        let group = adw::PreferencesGroup::builder().title(glib::markup_escape_text(&say("rights.of", &[&device.name]))).build();
         let rights = device.rights;
         let rows = [
             (
-                "Được điều khiển máy này",
-                if is_phone {
-                    "Bàn di chuột và bàn phím trên iPhone dùng được như đang ngồi trước máy này."
-                } else {
-                    "Chuột và bàn phím của máy đó dùng được như đang ngồi trước máy này."
-                },
+                t("rights.control"),
+                if is_phone { t("rights.controlPhone") } else { t("rights.controlHint") },
                 rights.controls,
                 Rights { controls: !rights.controls, ..rights },
             ),
             (
-                "Nhận nội dung copy từ máy này",
-                if is_phone {
-                    "Chỉ chữ, và chỉ khi app trên iPhone đang mở."
-                } else {
-                    "Chỉ chữ. Nội dung được trình quản lý mật khẩu đánh dấu riêng tư thì không gửi."
-                },
+                t("rights.gets"),
+                if is_phone { t("rights.getsPhone") } else { t("rights.getsHint") },
                 rights.gets_clipboard,
                 Rights { gets_clipboard: !rights.gets_clipboard, ..rights },
             ),
             (
-                "Gửi nội dung copy sang máy này",
-                if is_phone { "Chỉ khi bấm Gửi clipboard trên iPhone." } else { "Chỉ chữ, tự động khi copy ở máy đó." },
+                t("rights.sends"),
+                if is_phone { t("rights.sendsPhone") } else { t("rights.sendsHint") },
                 rights.sends_clipboard,
                 Rights { sends_clipboard: !rights.sends_clipboard, ..rights },
             ),
@@ -350,10 +357,10 @@ impl Window {
             group.add(&row);
         }
         let (weak, id, name) = (Rc::downgrade(self), device.id.clone(), device.name.clone());
-        let forget = button(&format!("forget-{}", device.id), "Bỏ ghép", "destructive-action", move || {
+        let forget = button(&format!("forget-{}", device.id), t("do.unpair"), "destructive-action", move || {
             with(&weak, |own| own.ask_forget(&id, &name));
         });
-        let row = row("edit-delete-symbolic", "Bỏ ghép", "Muốn dùng lại thì phải ghép và bật quyền từ đầu.");
+        let row = row("edit-delete-symbolic", t("do.unpair"), t("unpair.hint"));
         row.add_suffix(&forget);
         group.add(&row);
         group
@@ -362,9 +369,9 @@ impl Window {
     fn ask_forget(&self, id: &str, name: &str) {
         let dialog = gtk::AlertDialog::builder()
             .modal(true)
-            .message(format!("Bỏ ghép {name}?"))
-            .detail("Muốn dùng lại thì phải ghép và bật quyền từ đầu.")
-            .buttons(["Hủy", "Bỏ ghép"])
+            .message(say("unpair.ask", &[name]))
+            .detail(t("unpair.hint"))
+            .buttons([t("do.cancel"), t("do.unpair")])
             .cancel_button(0)
             .default_button(0)
             .build();
@@ -381,30 +388,23 @@ impl Window {
         let engine = self.parts.engine.clone();
         match &snapshot.pairing {
             PairingView::Closed | PairingView::Waiting => self.draw_form(snapshot, None),
-            PairingView::Failed { fault } => self.draw_form(snapshot, Some(texts::fault(*fault))),
+            PairingView::Failed { fault } => self.draw_form(snapshot, Some(&texts::fault(*fault))),
             PairingView::Calling { address } => {
-                self.body.append(&text(&format!("Đang gọi {address}…"), "title-3"));
-                self.body.append(&text("Chờ máy kia trả lời.", "dim-label"));
-                self.body.append(&button("cancel", "Hủy", "", move || engine.cancel_pairing()));
+                self.body.append(&text(&say("pair.calling", &[address]), "title-3"));
+                self.body.append(&text(t("pair.waiting"), "dim-label"));
+                self.body.append(&button("cancel", t("do.cancel"), "", move || engine.cancel_pairing()));
             }
             PairingView::Compare { name, digits, is_confirmed, can_confirm, seconds_left } => {
-                self.body.append(&text(&format!("Ghép với {name}"), "title-3"));
-                self.body.append(&text(
-                    &if *is_confirmed {
-                        format!("Đã xác nhận trên máy này. Chờ xác nhận trên {name}.")
-                    } else {
-                        "Hai máy có hiện cùng dãy số này không?".into()
-                    },
-                    "",
-                ));
+                self.body.append(&text(&say("pair.with", &[name]), "title-3"));
+                self.body.append(&text(&if *is_confirmed { say("pair.confirmed", &[name]) } else { t("pair.compare").into() }, ""));
                 let number = text(&texts::spaced(digits), "digits");
                 number.set_xalign(0.5);
                 self.body.append(&number);
                 let choices = gtk::Box::builder().spacing(8).homogeneous(true).build();
                 let cancelling = engine.clone();
-                let refuse = if *is_confirmed { "Hủy ghép" } else { "Số khác nhau" };
+                let refuse = if *is_confirmed { t("pair.stop") } else { t("pair.differ") };
                 choices.append(&button("cancel", refuse, "", move || cancelling.cancel_pairing()));
-                let agree = if *is_confirmed { "Đã xác nhận".into() } else { format!("Khớp {}", texts::spaced(digits)) };
+                let agree = if *is_confirmed { t("pair.isConfirmed").into() } else { say("pair.match", &[&texts::spaced(digits)]) };
                 let shown = digits.clone();
                 let same = button("same", &agree, "suggested-action", move || {
                     engine.confirm(shown.clone());
@@ -413,29 +413,29 @@ impl Window {
                 choices.append(&same);
                 self.body.append(&choices);
                 self.body.append(&gtk::ProgressBar::builder().fraction(*seconds_left as f64 / 60.0).build());
-                let hint = format!("Còn {seconds_left} giây. Dãy số đổi thì phải so lại. Số khác nhau thì có thể có máy lạ chen vào.");
+                let hint = say("pair.secondsLeft", &[&seconds_left.to_string()]);
                 self.body.append(&text(&hint, "dim-label"));
             }
             PairingView::Paired { name, .. } => {
-                self.body.append(&note(&format!("Đã ghép với {name}."), "good"));
-                self.body.append(&text("Mọi quyền đang tắt trên cả hai máy. Bật quyền cần dùng ở từng máy.", ""));
+                self.body.append(&note(&say("pair.done", &[name]), "good"));
+                self.body.append(&text(t("pair.doneHint"), ""));
                 let weak = Rc::downgrade(self);
-                self.body.append(&button("done", "Mở phần quyền", "suggested-action", move || with(&weak, |own| own.go(false))));
+                self.body.append(&button("done", t("pair.openRights"), "suggested-action", move || with(&weak, |own| own.go(false))));
             }
         }
     }
 
     fn draw_form(self: &Rc<Self>, snapshot: &Snapshot, fault: Option<&str>) {
         let is_open = snapshot.trust_wait_seconds == 0;
-        self.body.append(&text("Địa chỉ của máy kia", "heading"));
+        self.body.append(&text(t("pair.address"), "heading"));
         let entry = gtk::Entry::builder()
             .name("address")
             .text(self.typed.borrow().as_str())
-            .placeholder_text("Ví dụ 192.0.2.10")
+            .placeholder_text(say("pair.example", &[texts::EXAMPLE]))
             .height_request(TOUCH)
             .sensitive(is_open)
             .build();
-        entry.update_property(&[gtk::accessible::Property::Label("Địa chỉ của máy kia")]);
+        entry.update_property(&[gtk::accessible::Property::Label(t("pair.address"))]);
         let weak = Rc::downgrade(self);
         entry.connect_changed(move |entry| with(&weak, |own| *own.typed.borrow_mut() = entry.text().into()));
         let weak = Rc::downgrade(self);
@@ -444,15 +444,15 @@ impl Window {
         if let Some(fault) = fault {
             self.body.append(&note(fault, "bad"));
         }
-        let hint = "Trên máy kia, mở Lazy Control, vào Thêm máy. Địa chỉ hiện ở đó, và máy kia chỉ trả lời khi trang đó đang mở.";
+        let hint = t("pair.how");
         self.body.append(&text(hint, "dim-label"));
         let weak = Rc::downgrade(self);
-        let call = button("call", "Ghép", "suggested-action", move || with(&weak, |own| own.call()));
+        let call = button("call", t("pair.go"), "suggested-action", move || with(&weak, |own| own.call()));
         call.set_sensitive(is_open);
         self.body.append(&call);
         if let Some(address) = &self.parts.address {
             let group = adw::PreferencesGroup::new();
-            group.add(&row("network-wired-symbolic", &format!("Địa chỉ máy này: {address}"), "Nhập địa chỉ này trên máy kia nếu muốn ghép từ bên đó."));
+            group.add(&row("network-wired-symbolic", &say("pair.own", &[address]), t("pair.ownHint")));
             self.body.append(&group);
         }
     }

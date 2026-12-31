@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <sub>Real screens of the Mac app and of the iPhone app in the simulator, with sample names. The apps speak Vietnamese only.</sub>
+  <sub>Real screens of the Mac app and of the iPhone app in the simulator, with sample names. The apps speak English and Vietnamese, by the language of the device or your choice in Settings.</sub>
 </p>
 
 > [!WARNING]
@@ -62,7 +62,7 @@ Move, click, drag and scroll on either computer. Two to five fingers go back and
 
 ### Direct typing and shortcuts
 
-Write a line and send it, or switch on direct typing (*Gõ thẳng*) and every key goes at once, also after Ctrl or Cmd. Another page has the modifiers, arrows and media keys.
+Write a line and send it, or switch on direct typing and every key goes at once, also after Ctrl or Cmd. Another page has the modifiers, arrows and media keys.
 
 </td>
 <td width="50%">
@@ -72,9 +72,9 @@ Write a line and send it, or switch on direct typing (*Gõ thẳng*) and every k
 <tr>
 <td width="50%" valign="middle">
 
-### Six digits, then rights for each device
+### Six digits, then permissions for each device
 
-Two devices pair when you see the same six digits on both. A paired computer or iPhone may do nothing on a computer until you allow it there, one right at a time. You can take a right back at any moment, and input that still waits is dropped.
+Two devices pair when you see the same six digits on both. A paired computer or iPhone may do nothing on a computer until you allow it there, one permission at a time. You can turn a permission off at any moment, and input that still waits is dropped.
 
 </td>
 <td width="50%">
@@ -90,7 +90,7 @@ Copy on one computer and paste on the other, or send the clipboard of the iPhone
 
 </td>
 <td width="50%">
-  <img src="docs/images/clipboard.webp" alt="The rights of one device in the Mac app: control, receive copied text, send copied text" width="100%" />
+  <img src="docs/images/clipboard.webp" alt="The permissions of one device in the Mac app: control, receive copied text, send copied text" width="100%" />
 </td>
 </tr>
 <tr>
@@ -102,7 +102,7 @@ Each app keeps seven days of events, such as a lost connection, to find faults. 
 
 </td>
 <td width="50%">
-  <img src="docs/images/journal.webp" alt="The journal page of the Mac app with four events, where the other device is called Máy A" width="100%" />
+  <img src="docs/images/journal.webp" alt="The journal page of the Mac app with four events, where the other device is called Computer A" width="100%" />
 </td>
 </tr>
 </table>
@@ -112,7 +112,7 @@ Each app keeps seven days of events, such as a lost connection, to find faults. 
 ## How it works
 
 - Each device has its own key and certificate. Pairing stores the fingerprint of the other one, and later connections accept only that one, over TLS.
-- The computer whose mouse you move sends movements and keys. The other one checks the right to control and plays them.
+- The computer whose mouse you move sends movements and keys. The other one checks the permission to control and plays them.
 - When a device falls silent for a second, control ends: all keys are released and the mouse is free again.
 - The three apps share one core in Rust. Only the windows and the parts that touch the system are written for each of them.
 
@@ -196,13 +196,13 @@ The tests in `crates/link/tests/samples.rs` need sample messages that are not in
 
 ## Known limits
 
-**The right to control means everything.** A device that may control a computer can do all that a person in front of it can do. Give it only to your own devices, and take it back when you lose one.
+**Permission to control means everything.** A device that may control a computer can do all that a person in front of it can do. Give it only to your own devices, and take it back when you lose one.
 
 <details>
 <summary><b>All known limits</b></summary>
 
-- **The right to control means everything.** A device that may control a computer can do all that a person in front of it can do: open a terminal, read files, change the settings of this app. Give it only to your own devices, and take it back when you lose one.
-- **Other programs of the same user are not kept out.** The key of a computer and its list of paired devices are files that only your account can read. A harmful program that runs under your account can read or change them, and so use the rights this app has. The iPhone keeps its key in the keychain; the Mac app does not do that yet.
+- **Permission to control means everything.** A device that may control a computer can do all that a person in front of it can do: open a terminal, read files, change the settings of this app. Give it only to your own devices, and take it back when you lose one.
+- **Other programs of the same user are not kept out.** The key of a computer and its list of paired devices are files that only your account can read. A harmful program that runs under your account can read or change them, and so use the permissions this app has. The iPhone keeps its key in the keychain; the Mac app does not do that yet.
 - **The apps listen on every network of the computer**, on port 48610, and answer only private addresses. A stranger on the same network cannot connect without pairing, but can see that Lazy Control runs and recognise the same computer elsewhere.
 - **A stranger on the same network can be a nuisance:** hold all places for new connections, or spoil pairing while its page is open. That gives no access.
 - **The iPhone takes copied text from every paired computer** while its app is open. There is no switch for it yet.

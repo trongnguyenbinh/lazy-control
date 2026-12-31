@@ -63,7 +63,7 @@ precondition(run.reachesOtherSide(isEmpty: true, at: 3))
     precondition(line.count == seen, "no run starts without a link")
 }
 try await checkRepeat()
-precondition(KeyNames.likely(for: "MacBook mẫu") == .mac && KeyNames.likely(for: "Ubuntu mẫu") == .ubuntu)
+precondition(KeyNames.likely(for: "MacBook of a friend") == .mac && KeyNames.likely(for: "Ubuntu desk") == .ubuntu)
 precondition(KeyNames.allCases.allSatisfy { $0.modifiers.reduce(0) { $0 | $1.bit } == 0x0f })
 precondition(KeyNames.mac.modifiers.map(\.bit) == [8, 4, 1, 2] && KeyNames.ubuntu.modifiers.map(\.bit) == [1, 4, 8, 2])
 

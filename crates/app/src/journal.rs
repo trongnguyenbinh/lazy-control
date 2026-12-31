@@ -1,3 +1,4 @@
+use crate::words::{decimal, say, t};
 use lazy_link::hello::Device;
 use lazy_link::session_end::EndReason;
 use serde_json::{Map, Value, json};
@@ -270,30 +271,30 @@ fn line_of(line: &str) -> Option<JournalLine> {
     let saved: Value = serde_json::from_str(line).ok()?;
     let word = |name: &str| saved[name].as_str().unwrap_or_default();
     let peer = match word("peerKind") {
-        "phone" => format!("Điện thoại {}", word("peer")),
-        _ => format!("Máy {}", word("peer")),
+        "phone" => say("event.phone", &[word("peer")]),
+        _ => say("event.computer", &[word("peer")]),
     };
-    let seconds = format!("{:.1}", saved["ms"].as_u64().unwrap_or(0) as f64 / 1000.0).replace('.', ",");
+    let seconds = decimal(saved["ms"].as_u64().unwrap_or(0) as f64 / 1000.0);
     let (text, is_fault) = match word("k") {
-        "started" => (format!("Mở app, bản {}", word("build")), false),
-        "stopped" => ("Thoát app".into(), false),
-        "unclean" => ("Lần trước app dừng đột ngột".into(), true),
-        "crash" => (format!("App gặp lỗi ở {}", word("why")), true),
-        "connected" => (format!("Đã nối với {peer}"), false),
+        "started" => (say("event.started", &[word("build")]), false),
+        "stopped" => (t("event.stopped").into(), false),
+        "unclean" => (t("event.unclean").into(), true),
+        "crash" => (say("event.crash", &[word("why")]), true),
+        "connected" => (say("event.connected", &[&peer]), false),
         "lost" => match word("why") {
-            "here" => (format!("Đã ngắt {peer}"), false),
-            "there" => (format!("{peer} đã đóng kết nối"), false),
-            "silent" => (format!("Rớt {peer}: quá lâu không nghe thấy"), true),
-            _ => (format!("Rớt {peer}: lỗi mạng"), true),
+            "here" => (say("event.lostHere", &[&peer]), false),
+            "there" => (say("event.lostThere", &[&peer]), false),
+            "silent" => (say("event.lostSilent", &[&peer]), true),
+            _ => (say("event.lostNetwork", &[&peer]), true),
         },
-        "quiet" => (format!("Mạng khựng {seconds} giây, đã trả chuột phím"), true),
-        "heard" => (format!("Nghe lại {peer} sau {seconds} giây"), false),
-        "controls" => (format!("Bắt đầu điều khiển {peer}"), false),
-        "controlEnds" => (format!("Thôi điều khiển {peer}"), false),
-        "guest" => (format!("{peer} điều khiển máy này"), false),
-        "guestLeaves" => (format!("{peer} thôi điều khiển"), false),
-        "refused" => (format!("{peer} chưa cho điều khiển"), false),
-        "note" => (format!("Hệ thống: {}", word("why")), false),
+        "quiet" => (say("event.quiet", &[&seconds]), true),
+        "heard" => (say("event.heard", &[&peer, &seconds]), false),
+        "controls" => (say("event.controls", &[&peer]), false),
+        "controlEnds" => (say("event.controlEnds", &[&peer]), false),
+        "guest" => (say("event.guest", &[&peer]), false),
+        "guestLeaves" => (say("event.guestLeaves", &[&peer]), false),
+        "refused" => (say("event.refused", &[&peer]), false),
+        "note" => (say("event.note", &[word("why")]), false),
         _ => return None,
     };
     Some(JournalLine { at: saved["t"].as_u64()? as f64 / 1000.0, text, is_fault })
@@ -366,9 +367,9 @@ mod tests {
         let folder = folder("unclean");
         drop(Journal::open(folder.clone()));
         let second = Journal::open(folder.clone());
-        assert!(second.lines().iter().any(|line| line.is_fault && line.text.contains("đột ngột")));
+        assert!(second.lines().iter().any(|line| line.is_fault && line.text.contains("suddenly")));
         second.stop();
-        let count = |journal: &Journal| journal.lines().iter().filter(|line| line.text.contains("đột ngột")).count();
+        let count = |journal: &Journal| journal.lines().iter().filter(|line| line.text.contains("suddenly")).count();
         assert_eq!(count(&Journal::open(folder)), 1);
     }
 
@@ -414,7 +415,7 @@ mod tests {
         assert!(!folder.join(DETAIL).exists());
         let (text, lines) = (journal.text(), journal.lines());
         assert!(!text.contains("secret-id") && text.contains("\"peer\":\"A\"") && text.contains(BUILD));
-        assert!(lines.iter().any(|line| line.text == "Đã nối với Máy A") && lines.iter().any(|line| line.text.contains("1,0 giây")));
+        assert!(lines.iter().any(|line| line.text == "Connected to Computer A") && lines.iter().any(|line| line.text.contains("1.0 seconds")));
         journal.set_detail(true);
         journal.detail("written");
         assert!(folder.join(DETAIL).exists());

@@ -54,32 +54,32 @@ fn typed_digits(line: &[u8]) -> String {
 
 fn sees_the_same(input: &mut impl BufRead, digits: &str) -> bool {
     loop {
-        print!("Gõ lại 6 số đang hiện trên MÁY KIA rồi Enter: ");
+        print!("Type the 6 digits shown on the OTHER computer, then Enter: ");
         let _ = io::stdout().flush();
         let mut line = Vec::new();
         if !matches!(input.read_until(b'\n', &mut line), Ok(count) if count > 0) {
-            println!("Không đọc được bàn phím.");
+            println!("Could not read the keyboard.");
             return false;
         }
         let typed = typed_digits(&line);
         if typed == digits {
-            println!("Khớp. Chờ máy kia xác nhận.");
+            println!("They match. Waiting for the other computer to confirm.");
             return true;
         }
-        println!("Đọc được {} chữ số, không khớp với số của máy này. Gõ lại, hoặc bấm Ctrl+C nếu hai máy hiện khác nhau.", typed.len());
+        println!("Read {} digits that do not match this computer. Type them again, or press Ctrl+C if the two computers show different digits.", typed.len());
     }
 }
 
 fn words(result: PairingResult) -> &'static str {
     match result {
-        PairingResult::Paired => "ĐÃ GHÉP XONG",
-        PairingResult::Cancelled => "HỎNG: máy này đã huỷ",
-        PairingResult::Crossed => "HỎNG: hai máy cùng gọi nhau, máy này nhường lượt",
-        PairingResult::Busy => "HỎNG: máy này đang ghép dở hoặc đang bị điều khiển",
-        PairingResult::TimedOut => "HỎNG: quá 60 giây",
-        PairingResult::LeftByPeer => "HỎNG: máy kia đã ngắt, từ chối, hoặc chưa mở chờ ghép",
-        PairingResult::Broken => "HỎNG: máy kia gửi dữ liệu sai",
-        PairingResult::Failed => "HỎNG: không kết nối được",
+        PairingResult::Paired => "PAIRED",
+        PairingResult::Cancelled => "FAILED: this computer cancelled",
+        PairingResult::Crossed => "FAILED: both computers called each other, this one gave way",
+        PairingResult::Busy => "FAILED: this computer is already pairing or being controlled",
+        PairingResult::TimedOut => "FAILED: the 60 seconds are over",
+        PairingResult::LeftByPeer => "FAILED: the other computer left, refused, or is not waiting for a pairing",
+        PairingResult::Broken => "FAILED: the other computer sent wrong data",
+        PairingResult::Failed => "FAILED: could not connect",
     }
 }
 
@@ -88,12 +88,12 @@ async fn answer(node: &Arc<Node>, events: &mut Receiver<Event>) -> Option<Pairin
         match event {
             Event::Digits { name, digits } => {
                 let node = node.clone();
-                println!("\nMáy kia tên {name}. Máy này hiện: {digits}");
+                println!("\nThe other computer is {name}. This one shows: {digits}");
                 tokio::task::spawn_blocking(move || {
                     if !sees_the_same(&mut io::stdin().lock(), &digits) {
                         node.cancel_pairing();
                     } else if !node.confirm(&digits) {
-                        println!("Lượt ghép này đã kết thúc trước khi xác nhận.");
+                        println!("This pairing ended before it was confirmed.");
                     }
                 });
             }
@@ -162,7 +162,7 @@ async fn main() -> io::Result<()> {
         ["wait", _, name, listen] => {
             let (node, mut events) = start(&folder, name, listen).await?;
             node.open_pairing(true);
-            println!("Đang chờ máy kia gọi.");
+            println!("Waiting for the other computer to call.");
             println!("\n{}", words(answer(&node, &mut events).await.unwrap_or(PairingResult::Failed)));
         }
         ["pair", _, name, listen, address] => {

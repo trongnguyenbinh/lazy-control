@@ -23,7 +23,7 @@ The last two need a Mac. The [readme](README.md#build) says how to build each ap
 
 ## Rules of the code
 
-- English in code, documents and commits. Vietnamese only in text the user reads.
+- English in code, documents and commits. Text the user reads is in English and Vietnamese: add it to both files in `crates/app/words` under the same key, never into the code. A test checks this.
 - Names explain the code; there are no comments.
 - A new library needs a reason and a licence that fits GPL-3.0. `cargo deny check` tells.
 - Never write typed keys, copied text, names of devices or addresses to a log or file.

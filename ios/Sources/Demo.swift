@@ -12,19 +12,19 @@ enum Demo: String, CaseIterable {
 
     var panel: Panel? { Panel(rawValue: rawValue) }
 
-    static let lines = [
-        JournalLine(at: 1_798_531_045, text: "Nghe lại Máy A sau 1,7 giây", isFault: false),
-        JournalLine(at: 1_798_531_044, text: "Mạng khựng 1,0 giây, đã trả chuột phím", isFault: true),
-        JournalLine(at: 1_798_530_990, text: "Đã nối với Máy A", isFault: false),
-    ]
+    static var lines: [JournalLine] {[
+        JournalLine(at: 1_798_531_045, text: words(key: "event.heard", values: [words(key: "event.computer", values: ["A"]), "1.7"]), isFault: false),
+        JournalLine(at: 1_798_531_044, text: words(key: "event.quiet", values: ["1.0"]), isFault: true),
+        JournalLine(at: 1_798_530_990, text: words(key: "event.connected", values: [words(key: "event.computer", values: ["A"])]), isFault: false),
+    ]}
     var isPairing: Bool { self == .pair || self == .compare }
 
     var snapshot: Snapshot {
         Snapshot(
-            name: "iPhone mẫu",
-            devices: self == .unpaired ? [] : [computer("mac", "MacBook mẫu"), computer("ubuntu", "Ubuntu mẫu")],
+            name: "My iPhone",
+            devices: self == .unpaired ? [] : [computer("mac", "MacBook"), computer("ubuntu", "Ubuntu")],
             pairing: self == .compare
-                ? .compare(name: "Ubuntu mẫu", digits: "482915", isConfirmed: false, canConfirm: true, secondsLeft: 48)
+                ? .compare(name: "Ubuntu", digits: "482915", isConfirmed: false, canConfirm: true, secondsLeft: 48)
                 : .closed,
             control: .here,
             trustWaitSeconds: 0,

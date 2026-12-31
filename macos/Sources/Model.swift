@@ -8,12 +8,12 @@ enum MacPage: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .devices: "Thiết bị"
-        case .pair: "Thêm máy"
-        case .rights: "Quyền"
-        case .keys: "Bàn phím"
-        case .setup: "Thiết lập"
-        case .journal: "Nhật ký"
+        case .devices: t("page.devices")
+        case .pair: t("page.add")
+        case .rights: t("page.permissions")
+        case .keys: t("page.keyboard")
+        case .setup: t("page.settings")
+        case .journal: t("page.journal")
         }
     }
 
@@ -78,7 +78,7 @@ final class Model {
             platform.model = self
             follow()
         } catch {
-            fault = "Không mở được Lazy Control: \(error.localizedDescription)"
+            fault = t("open.failed", error.localizedDescription)
         }
     }
 

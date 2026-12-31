@@ -47,24 +47,20 @@ def tally(machine, found):
     return rows
 
 
-def number(value, digits=1):
-    return f"{value:.{digits}f}".replace(".", ",")
-
-
 def page(rows, reports):
     body = []
     for (day, build, machine), row in sorted(rows.items(), key=lambda item: item[0], reverse=True):
         hours = row["ms"] / 3_600_000
-        rate = number(row["drops"] / hours) if hours >= 0.1 else "chưa đủ"
-        cells = [day, build, NAMES[machine], row["drops"], row["stalls"], number(row["longest"] / 1000) + " giây", row["crashes"], number(hours, 2), rate, ", ".join(sorted(row["places"]))]
+        rate = f"{row['drops'] / hours:.1f}" if hours >= 0.1 else "too short"
+        cells = [day, build, NAMES[machine], row["drops"], row["stalls"], f"{row['longest'] / 1000:.1f} s", row["crashes"], f"{hours:.2f}", rate, ", ".join(sorted(row["places"]))]
         body.append("<tr>" + "".join(f"<td>{html.escape(str(cell))}</td>" for cell in cells) + "</tr>")
-    heads = ["Ngày", "Bản", "Máy", "Rớt", "Khựng", "Khựng dài nhất", "Dừng đột ngột", "Giờ điều khiển", "Rớt mỗi giờ", "Chỗ lỗi"]
-    files = "".join(f"<li>{html.escape(name)}</li>" for name in reports) or "<li>Chưa có</li>"
-    return f"""<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lazy Control: tổng hợp nhật ký</title>
+    heads = ["Day", "Build", "Device", "Drops", "Stalls", "Longest stall", "Sudden stops", "Hours of control", "Drops per hour", "Failed at"]
+    files = "".join(f"<li>{html.escape(name)}</li>" for name in reports) or "<li>None yet</li>"
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lazy Control: journal summary</title>
 <style>:root{{color-scheme:light dark}}body{{font:16px/1.5 -apple-system,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px}}.wide{{overflow-x:auto}}table{{border-collapse:collapse;width:100%}}th,td{{padding:8px 10px;border-bottom:1px solid #8886;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}}</style>
-<h1>Tổng hợp nhật ký</h1><p>Lập lúc {datetime.now():%H:%M %d/%m/%Y}. Rớt: mất kết nối do mạng, không tính lúc tự ngắt. Khựng: máy kia im từ 1 giây. Hai máy cùng ghi một lần rớt, nên đừng cộng các máy với nhau.</p>
-<div class="wide"><table><thead><tr>{"".join(f"<th>{head}</th>" for head in heads)}</tr></thead><tbody>{"".join(body) or '<tr><td colspan="10">Chưa có nhật ký</td></tr>'}</tbody></table></div>
-<h2>Báo cáo sập của hệ điều hành</h2><ul>{files}</ul></html>"""
+<h1>Journal summary</h1><p>Made at {datetime.now():%Y-%m-%d %H:%M}. Drops: connections lost to the network, not the ones closed on purpose. Stalls: the other device was silent for 1 second or more. Both devices record the same drop, so do not add devices up.</p>
+<div class="wide"><table><thead><tr>{"".join(f"<th>{head}</th>" for head in heads)}</tr></thead><tbody>{"".join(body) or '<tr><td colspan="10">No journals yet</td></tr>'}</tbody></table></div>
+<h2>Crash reports of the operating system</h2><ul>{files}</ul></html>"""
 
 
 def main(folder):
@@ -72,7 +68,7 @@ def main(folder):
     for machine in NAMES:
         rows.update(tally(machine, events(folder / machine)))
         reports += [f"{NAMES[machine]}: {path.name}" for path in sorted((folder / machine).glob("*")) if path.suffix in (".ips", ".txt")]
-    (folder / "tong-hop.html").write_text(page(rows, reports))
+    (folder / "summary.html").write_text(page(rows, reports))
 
 
 def check():

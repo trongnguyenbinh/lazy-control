@@ -1,11 +1,34 @@
 import SwiftUI
 
-enum Feel: String, CaseIterable {
-    case off = "Tắt", light = "Nhẹ", strong = "Rõ"
+protocol Choice: Hashable, CaseIterable where AllCases: RandomAccessCollection {
+    var title: String { get }
 }
 
-enum Speed: String, CaseIterable {
-    case slow = "Chậm", medium = "Vừa", fast = "Nhanh"
+extension Language: Choice {}
+extension KeyNames: Choice { var title: String { rawValue } }
+
+enum Feel: String, Choice {
+    case off, light, strong
+
+    var title: String {
+        switch self {
+        case .off: t("choice.feelOff")
+        case .light: t("choice.feelLight")
+        case .strong: t("choice.feelStrong")
+        }
+    }
+}
+
+enum Speed: String, Choice {
+    case slow, medium, fast
+
+    var title: String {
+        switch self {
+        case .slow: t("choice.slow")
+        case .medium: t("choice.medium")
+        case .fast: t("choice.fast")
+        }
+    }
 
     var factor: Double {
         switch self {
@@ -16,8 +39,15 @@ enum Speed: String, CaseIterable {
     }
 }
 
-enum Hand: String, CaseIterable {
-    case left = "Trái", right = "Phải"
+enum Hand: String, Choice {
+    case left, right
+
+    var title: String {
+        switch self {
+        case .left: t("side.left")
+        case .right: t("side.right")
+        }
+    }
 }
 
 struct Choices: DynamicProperty {

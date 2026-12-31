@@ -1,6 +1,7 @@
+use crate::language::Language;
 use crate::{capture, play, shortcut, window};
 use adw::prelude::*;
-use lazy_app::{DeviceKind, Engine, Platform, Played, ScreenRect, Setup, Ticket};
+use lazy_app::{DeviceKind, Engine, Platform, Played, ScreenRect, Setup, Ticket, say};
 use std::net::UdpSocket;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -88,6 +89,7 @@ pub struct Parts {
     pub address: Option<String>,
     pub captures: UnboundedSender<capture::Wish>,
     pub plays: UnboundedSender<play::Wish>,
+    pub folder: PathBuf,
 }
 
 fn own_address() -> Option<String> {
@@ -102,6 +104,8 @@ fn given(name: &str) -> Option<String> {
 
 fn parts() -> Outcome<(Parts, UnboundedReceiver<()>)> {
     let folder = given("LAZY_FOLDER").map_or_else(|| gtk::glib::user_data_dir().join("lazy-control"), PathBuf::from);
+    Language::saved(&folder).apply();
+    let own_folder = folder.clone();
     let (changed, changes) = unbounded_channel();
     let (captures, capture_wishes) = unbounded_channel();
     let (plays, play_wishes) = unbounded_channel();
@@ -127,7 +131,7 @@ fn parts() -> Outcome<(Parts, UnboundedReceiver<()>)> {
         local.spawn_local(play::run(hands, play_wishes, its_access, its_screens, folder));
         runtime.block_on(local);
     });
-    Ok((Parts { engine, access, screens, address: own_address(), captures, plays }, changes))
+    Ok((Parts { engine, access, screens, address: own_address(), captures, plays, folder: own_folder }, changes))
 }
 
 pub fn run() {
@@ -140,7 +144,7 @@ pub fn run() {
         match parts() {
             Ok((parts, changes)) => window::open(app, parts, changes),
             Err(error) => {
-                eprintln!("Không mở được Lazy Control: {error}");
+                eprintln!("{}", say("open.failed", &[&error.to_string()]));
                 app.quit();
             }
         }

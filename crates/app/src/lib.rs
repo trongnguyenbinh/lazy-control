@@ -4,9 +4,11 @@ pub mod model;
 mod pace;
 mod settings;
 mod ticket;
+pub mod words;
 
 pub use model::*;
 pub use ticket::Ticket;
+pub use words::{say, t};
 
 use journal::{Happening, Journal, Tally};
 use lazy_desk::desk::Way;

@@ -78,8 +78,8 @@ struct ClipboardButton: View {
             .buttonBorderShape(isSmall ? .circle : .roundedRectangle(radius: 9))
             .controlSize(isSmall ? .regular : .small)
             .tint(Theme.accent)
-            .accessibilityLabel("Gửi clipboard")
-            .accessibilityHint(isAllowed ? "" : "\(model.target?.name ?? "Máy kia") chưa bật quyền nhận clipboard từ \(Own.device) này.")
+            .accessibilityLabel(t("phone.sendClipboard"))
+            .accessibilityHint(isAllowed ? "" : t("phone.clipboardOff", model.target?.name ?? t("word.otherDeviceFirst"), Own.device))
             if !isSmall, !textSize.isAccessibilitySize { Text("Clipboard").font(.caption).lineLimit(1).minimumScaleFactor(0.7).accessibilityHidden(true) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -111,9 +111,9 @@ struct ComputerButton: View {
 
     private var state: String {
         switch computer.link {
-        case .connected: "Đã kết nối"
-        case .lost: isStuck ? "Chưa nối được" : "Đang nối lại"
-        case .off: "Đã ngắt"
+        case .connected: t("link.connected")
+        case .lost: isStuck ? t("link.stuck") : t("link.again")
+        case .off: t("link.offShort")
         }
     }
 
@@ -121,7 +121,7 @@ struct ComputerButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 LinkDot(link: computer.link, isStuck: isStuck)
-                Text(computer.link == .lost && !isStuck ? "Đang nối lại…" : computer.name).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6).truncationMode(.middle)
+                Text(computer.link == .lost && !isStuck ? t("link.againShort") : computer.name).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6).truncationMode(.middle)
                 Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
             }
             .padding(.horizontal, 14)
@@ -131,7 +131,7 @@ struct ComputerButton: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Đổi máy. Đang chọn \(computer.name), \(state)")
+        .accessibilityLabel(t("phone.change", computer.name, state))
     }
 }
 
