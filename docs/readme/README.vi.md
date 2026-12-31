@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/trongnguyenbinh/lazy-control/actions/workflows/ci.yml"><img src="https://github.com/trongnguyenbinh/lazy-control/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7a5cf0?style=flat" alt="Giấy phép: GPL-3.0" /></a>
-  <img src="https://img.shields.io/badge/macOS%20%7C%20Ubuntu%20%7C%20iOS-4493F8?style=flat" alt="Chạy trên macOS, Ubuntu và iOS" />
+  <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Ubuntu%20%7C%20iOS%20%7C%20Android-4493F8?style=flat" alt="Chạy trên macOS, Windows, Ubuntu, iOS và Android" />
   <img src="https://img.shields.io/badge/status-experimental-orange?style=flat" alt="Trạng thái: thử nghiệm" />
 </p>
 
@@ -13,7 +13,7 @@
   <a href="../../README.md">English</a> · <b>Tiếng Việt</b>
 </p>
 
-<h2 align="center">Một bộ chuột phím dùng chung cho Mac và Ubuntu, kèm iPhone làm trackpad</h2>
+<h2 align="center">Một bộ chuột phím dùng chung cho Mac, Windows và Ubuntu, kèm điện thoại làm trackpad</h2>
 
 <p align="center">
   Mọi thứ chạy trong mạng của bạn. Không cần tài khoản, không qua máy chủ nào.
@@ -24,13 +24,18 @@
 </p>
 
 <p align="center">
-  <sub>Ảnh chụp thật từ app Mac và app iPhone trong máy ảo, tên máy là tên mẫu. App có tiếng Anh và tiếng Việt, theo ngôn ngữ của máy hoặc theo lựa chọn trong Thiết lập. Ảnh chụp bản tiếng Anh.</sub>
+  <sub>Ảnh chụp thật từ app Mac và app iPhone trong máy ảo, tên máy là tên mẫu. App có tiếng Anh và tiếng Việt, theo ngôn ngữ của máy hoặc theo lựa chọn trong Thiết lập. Riêng app Android luôn theo ngôn ngữ của máy. Ảnh chụp bản tiếng Anh.</sub>
 </p>
 
 > [!WARNING]
 > **Đây là bản thử nghiệm, chưa phát hành.** Chưa có app dựng sẵn để tải, cài đặt và gói tin có thể đổi bất cứ lúc nào, và chưa có đơn vị chuyên nghiệp nào soát bảo mật. Đừng dùng ở nơi mà một lỗi nhỏ cũng gây thiệt hại lớn.
 
+> [!IMPORTANT]
+> Có hai nhóm app: một nhóm cho **Mac, Ubuntu và iPhone**, một nhóm cho **Windows và Android**. Cả hai theo cùng một [giao thức](../../protocol/pc-link.md) (tiếng Anh) nhưng **chưa được thử nối với nhau**. [Những chỗ đã biết là khác nhau](../contract-differences.md) được ghi riêng (tiếng Anh).
+
 ## Tính năng
+
+### Mac, Ubuntu và iPhone
 
 <table>
 <tr>
@@ -107,14 +112,32 @@ Mỗi app giữ nhật ký 7 ngày để tìm lỗi, ví dụ lúc nào mất k�
 </tr>
 </table>
 
-**Chưa có:** gửi file, copy ảnh, tự tìm máy trong mạng. Mới thử với một kiểu xếp màn hình. Gõ chữ có dấu vào terminal trên Ubuntu chưa được, vì app dán chữ bằng Ctrl+V.
+**Ba app này chưa có:** gửi file, copy ảnh, tự tìm máy trong mạng. Mới thử với một kiểu xếp màn hình. Gõ chữ có dấu vào terminal trên Ubuntu chưa được, vì app dán chữ bằng Ctrl+V.
+
+### Windows và Android
+
+<p align="center">
+  <img src="../windows-android/images/dark.jpg" alt="Ảnh xem trước app Windows với thiết bị mẫu: danh sách thiết bị, chữ đã copy, khung gửi file và các lần gửi gần đây" width="800" /><br />
+  <sub>Ảnh xem trước giao diện với thiết bị mẫu. Chấm rỗng trong menu là trang chưa dùng được.</sub>
+</p>
+
+Dưới đây là những gì mã nguồn được viết để làm. Trên thiết bị thật, đến giờ mới thử ghép một máy tính bảng Android với PC và gửi file hai chiều.
+
+- **Đẩy chuột qua mép màn hình** sang một PC Windows khác hoặc thiết bị Android qua mạng, hoặc sang thiết bị Android, iPhone, iPad qua Bluetooth. Với Bluetooth, PC đóng vai chuột và bàn phím nên điện thoại không cần cài app.
+- **Điện thoại, máy tính bảng Android làm trackpad và bàn phím** cho PC.
+- **Gửi file và thư mục** giữa PC và thiết bị Android, hoặc bằng mã QR cho điện thoại chưa cài app. Cách dùng mã QR không mã hóa.
+- **Dùng chung chữ và ảnh đã copy** theo chiều bạn chọn cho từng thiết bị, kèm danh sách những gì đã copy trong 8 giờ gần nhất.
+- **Xem thông báo, nhạc đang phát, pin, âm lượng, khóa máy, cho máy ngủ** ở thiết bị khác, việc nào cũng phải được bạn cho phép trước.
+- **Tự động hóa**, ví dụ khóa PC khi một thiết bị rời đi.
+
+**Chưa dùng được:** terminal, xem màn hình PC khác, thư mục dùng chung và xem ảnh trong điện thoại. Mã nguồn đã có một phần nhưng app chưa chạy được. [Tài liệu của hai app](../windows-android/README.md) (tiếng Anh) mô tả từng tính năng và phần nào đã thử.
 
 ## Cách hoạt động
 
 - Mỗi máy có khóa và chứng chỉ riêng. Lúc ghép, máy này lưu dấu vân tay chứng chỉ của máy kia, những lần sau chỉ nhận đúng máy đó, qua TLS.
 - Máy đang cầm chuột gửi chuyển động và phím đi. Máy kia kiểm quyền điều khiển rồi mới thực hiện.
 - Máy kia im một giây là việc điều khiển kết thúc: mọi phím được nhả, chuột trở về máy mình.
-- Ba app dùng chung một lõi viết bằng Rust. Chỉ phần cửa sổ và phần chạm vào hệ điều hành là viết riêng.
+- App Mac, Ubuntu và iPhone dùng chung một lõi viết bằng Rust. App Windows (C#) và Android (Kotlin) có mã riêng. Tất cả được kiểm bằng cùng bộ gói tin mẫu trong `protocol`.
 
 <details>
 <summary><b>Các phần của mã nguồn</b></summary>
@@ -123,16 +146,19 @@ Mỗi app giữ nhật ký 7 ngày để tìm lỗi, ví dụ lúc nào mất k�
 |---|---|
 | `crates/link` | Gói tin, ghép máy, TLS, phiên kết nối |
 | `crates/desk` | Màn hình, mép, phím, điều khiển |
-| `crates/app` | Phần ba app dùng chung, kèm cầu nối sang Swift |
+| `crates/app` | Phần app Mac, Ubuntu và iPhone dùng chung, kèm cầu nối sang Swift |
 | `macos`, `ios`, `apple/Shared` | App Mac và iPhone, viết bằng SwiftUI |
 | `ubuntu` | App Ubuntu, viết bằng GTK 4 |
+| `windows` | App Windows, viết bằng C# với .NET 10, WPF và WebView2 |
+| `android` | App Android, viết bằng Kotlin với Jetpack Compose |
+| [`protocol`](../../protocol/pc-link.md) | Giao thức giữa các máy, kèm bộ gói tin mẫu để kiểm |
 | `trials` | Các chương trình nhỏ để thử một câu hỏi, không nằm trong app |
 
 </details>
 
 ## Tự dựng app
 
-Cả ba đều cần bản Rust hỗ trợ edition 2024.
+App Mac, Ubuntu và iPhone cần bản Rust hỗ trợ edition 2024.
 
 <details>
 <summary><b>Mac</b></summary>
@@ -182,15 +208,52 @@ LAZY_PHONE_ID=your.bundle.id ios/sign.sh your.mobileprovision "Apple Development
 </details>
 
 <details>
+<summary><b>Windows</b></summary>
+
+Windows 10 bản dựng 19041 trở lên hoặc Windows 11, có .NET 10 SDK và Microsoft Edge WebView2 Runtime:
+
+```powershell
+cd windows
+dotnet run --project src\LazyControl.App
+```
+
+Đóng cửa sổ thì app vẫn chạy ở khay hệ thống. Muốn điều khiển qua Bluetooth thì máy phải có bộ Bluetooth đóng vai thiết bị ngoại vi được, app tự kiểm lúc mở. Trong `windows/installer` có sẵn script tạo bộ cài bằng Inno Setup nhưng chưa ai thử.
+
+</details>
+
+<details>
+<summary><b>Android</b></summary>
+
+Android 10 trở lên. Để dựng cần JDK 21 và Android SDK có platform 37.0, build tools 37.0.0, với `ANDROID_HOME` trỏ tới SDK:
+
+```sh
+cd android
+./gradlew :app:assembleDebug
+```
+
+Kết quả nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`, ký bằng khóa debug của máy bạn.
+
+</details>
+
+<details>
 <summary><b>Chạy test</b></summary>
 
 ```sh
 cargo test --workspace
 macos/Checks/run.sh
 ios/Checks/run.sh
+(cd android && ./gradlew :core:build :app:testDebugUnitTest)
 ```
 
-Các test trong `crates/link/tests/samples.rs` cần bộ gói tin mẫu không có trong repo này. Nếu không đặt `PC_LINK_SAMPLES` trỏ tới file đó, chúng in `SKIPPED` và vẫn tính là đạt.
+Trên Windows:
+
+```powershell
+dotnet test windows\tests\LazyControl.Tests
+dotnet test windows\tests\LazyControl.App.Tests
+dotnet test windows\tests\LazyControl.Trial.Tests
+```
+
+`crates/link/tests/samples.rs` đọc `protocol/pc-link-samples.json`. Muốn dùng file khác thì đặt `PC_LINK_SAMPLES`.
 
 </details>
 
@@ -206,6 +269,8 @@ Các test trong `crates/link/tests/samples.rs` cần bộ gói tin mẫu không 
 - **App nghe trên mọi mạng mà máy đang nối**, ở cổng 48610, và chỉ trả lời địa chỉ mạng riêng. Người lạ trong cùng mạng không kết nối được nếu chưa ghép, nhưng thấy được là máy đang chạy Lazy Control và nhận ra đúng máy đó ở mạng khác.
 - **Người lạ trong cùng mạng có thể quấy rầy:** chiếm hết chỗ chờ kết nối, hoặc phá việc ghép máy lúc trang ghép đang mở. Làm vậy cũng không vào được máy.
 - **iPhone nhận chữ copy từ mọi máy tính đã ghép** khi app đang mở. Chưa có công tắc để tắt.
+- **App Windows phát tên máy và một mã nhận dạng cố định** ra mạng nội bộ vài giây một lần khi công tắc mạng đang bật, để thiết bị khác tìm thấy. App Android cũng vậy khi đang chạy. App Mac, Ubuntu và iPhone không phát gì.
+- **Windows không cho thêm quyền lúc đang bị điều khiển.** Khi có thiết bị điều khiển PC và trong một phút sau đó, app Windows không ghép máy mới và không bật thêm quyền. Thiết bị đang điều khiển vẫn mở được chương trình khác, nên cách này không chặn được hết.
 
 </details>
 
@@ -219,8 +284,9 @@ Xem [CONTRIBUTING.md](../../CONTRIBUTING.md) (tiếng Anh). Issue viết bằng 
 
 ## Ghi công
 
-- [@hlgaukll](https://github.com/hlgaukll) thiết kế `pc-link`, giao thức để các máy nói chuyện với nhau, và làm app Lazy Control cho Windows và Android. [Những chỗ bản này làm khác](../contract-differences.md) được ghi riêng (tiếng Anh).
-- Bố cục logo và màu của app theo dự án đó.
+- [@hlgaukll](https://github.com/hlgaukll) thiết kế `pc-link`, [giao thức](../../protocol/pc-link.md) để các máy nói chuyện với nhau, và viết app cho Windows và Android, được đưa vào repo này tháng 12/2026.
+- Bố cục logo và màu của các app còn lại theo hai app đó.
+- Biểu tượng trong app Windows và Android lấy từ [Lucide](https://github.com/lucide-icons/lucide), theo [giấy phép](../../windows/installer/licenses/Lucide-LICENSE.txt) ISC và MIT.
 
 ## Người làm
 

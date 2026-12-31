@@ -13,14 +13,14 @@ body:
     id: build
     attributes:
       label: Version or commit
-      description: The Journal page shows it in the line "App opened, build …".
+      description: The Journal page of the Mac, Ubuntu and iPhone apps shows it in the line "App opened, build …". Otherwise give the commit you built.
     validations:
       required: true
   - type: textarea
     id: devices
     attributes:
       label: Devices
-      description: Which device controls which, with the versions of macOS, Ubuntu or iOS. Say whether they use Wi-Fi, cable or a VPN.
+      description: Which device controls which, with the versions of macOS, Windows, Ubuntu, iOS or Android. Say whether they use Wi-Fi, cable or a VPN.
     validations:
       required: true
   - type: textarea
