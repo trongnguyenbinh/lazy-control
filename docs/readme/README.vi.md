@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <sub>Ảnh chụp thật từ app Mac và app iPhone trong máy ảo, tên máy là tên mẫu. App hiện chỉ có tiếng Việt.</sub>
+  <sub>Ảnh chụp thật từ app Mac và app iPhone trong máy ảo, tên máy là tên mẫu. App có tiếng Anh và tiếng Việt, theo ngôn ngữ của máy hoặc theo lựa chọn trong Thiết lập. Ảnh chụp bản tiếng Anh.</sub>
 </p>
 
 > [!WARNING]
@@ -102,7 +102,7 @@ Mỗi app giữ nhật ký 7 ngày để tìm lỗi, ví dụ lúc nào mất k�
 
 </td>
 <td width="50%">
-  <img src="../images/journal.webp" alt="Trang Nhật ký của app Mac với bốn sự kiện, máy kia chỉ được gọi là Máy A" width="100%" />
+  <img src="../images/journal.webp" alt="Trang Nhật ký của app Mac với bốn sự kiện, máy kia chỉ được gọi là Computer A" width="100%" />
 </td>
 </tr>
 </table>

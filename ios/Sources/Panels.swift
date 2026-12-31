@@ -47,7 +47,7 @@ struct ComputersPanel: View {
     let model: PhoneModel
 
     var body: some View {
-        PanelTitle(text: "Điều khiển máy nào?")
+        PanelTitle(text: t("phone.which"))
         ForEach(model.computers, id: \.id) { computer in
             let isChosen = computer.id == model.target?.id
             Button {
@@ -66,7 +66,7 @@ struct ComputersPanel: View {
             }
             .buttonStyle(.plain).accessibilityAddTraits(isChosen ? .isSelected : [])
         }
-        Button("Thêm máy") {
+        Button(t("page.add")) {
             model.panel = nil
             model.openPairing()
         }
@@ -74,9 +74,9 @@ struct ComputersPanel: View {
     }
 
     private func state(_ computer: DeviceView) -> String {
-        guard computer.link != .connected else { return computer.permission == .denied ? "Đã kết nối, chưa cho phép" : "Đã kết nối" }
-        guard let seen = model.lastSeen(computer.id) else { return "Không thấy máy" }
-        return "Không thấy máy, lần cuối \(seen.formatted(.dateTime.day().month().hour().minute()))"
+        guard computer.link != .connected else { return computer.permission == .denied ? t("link.connectedNotAllowed") : t("link.connected") }
+        guard let seen = model.lastSeen(computer.id) else { return t("phone.notSeen") }
+        return t("phone.notSeenSince", seen.formatted(.dateTime.day().month().hour().minute().locale(Speech.shared.locale)))
     }
 }
 
@@ -85,24 +85,24 @@ struct SettingsPanel: View {
     private let choices = Choices()
 
     var body: some View {
-        PanelTitle(text: "Tùy chỉnh")
-        picker("Tay cầm", choices.$hand)
-        picker("Rung khi bấm", choices.$feel)
-        picker("Tốc độ con trỏ", choices.$speed)
+        PanelTitle(text: t("page.phoneSettings"))
+        picker(t("choice.hand"), choices.$hand)
+        picker(t("choice.feel"), choices.$feel)
+        picker(t("choice.speed"), choices.$speed)
         if let target = model.target {
-            picker("Tên phím của \(target.name)", Binding(get: { model.names }, set: { model.names = $0 }))
+            picker(t("choice.keyNames", target.name), Binding(get: { model.names }, set: { model.names = $0 }))
         }
-        toggle("Hiện nút chuột trái, phải", "Luôn hiện khi bật VoiceOver hoặc Điều khiển công tắc.", choices.$showsMouseButtons)
-        toggle("Giữ màn hình sáng", "Khi đang kết nối với máy tính.", choices.$staysAwake)
-        link("Xem lại cử chỉ", "hand.draw") {
+        toggle(t("choice.mouse"), t("choice.mouseHint"), choices.$showsMouseButtons)
+        toggle(t("choice.awake"), t("choice.awakeHint"), choices.$staysAwake)
+        picker(t("language.title"), Binding(get: { Speech.shared.language }, set: { Speech.shared.language = $0 }))
+        link(t("choice.lesson"), "hand.draw") {
             (model.page, model.isLearning, model.panel) = (.pad, true, nil)
         }
-        link("Nhật ký", "list.bullet.rectangle") { model.panel = .journal }
-        Text("Rời app hoặc tắt màn hình là kết nối dừng. Mở lại app thì tự nối lại.").font(.footnote).foregroundStyle(Theme.muted)
+        link(t("page.journal"), "list.bullet.rectangle") { model.panel = .journal }
+        Text(t("choice.about")).font(.footnote).foregroundStyle(Theme.muted)
     }
 
-    private func picker<Value: RawRepresentable & CaseIterable & Hashable>(_ title: String, _ value: Binding<Value>) -> some View
-    where Value.RawValue == String, Value.AllCases: RandomAccessCollection {
+    private func picker<Value: Choice>(_ title: String, _ value: Binding<Value>) -> some View {
         PanelRow {
             ViewThatFits(in: .horizontal) {
                 HStack { Text(title).fixedSize(); Spacer(); segments(title, value).fixedSize() }
@@ -111,9 +111,8 @@ struct SettingsPanel: View {
         }
     }
 
-    private func segments<Value: RawRepresentable & CaseIterable & Hashable>(_ title: String, _ value: Binding<Value>) -> some View
-    where Value.RawValue == String, Value.AllCases: RandomAccessCollection {
-        Picker(title, selection: value) { ForEach(Value.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
+    private func segments<Value: Choice>(_ title: String, _ value: Binding<Value>) -> some View {
+        Picker(title, selection: value) { ForEach(Value.allCases, id: \.self) { Text($0.title) } }.pickerStyle(.segmented)
     }
 
     private func toggle(_ title: String, _ hint: String, _ value: Binding<Bool>) -> some View {
@@ -135,7 +134,7 @@ struct JournalPanel: View {
     let model: PhoneModel
 
     var body: some View {
-        PanelTitle(text: "Nhật ký")
-        JournalView(lines: model.journal, text: model.journalText, fileName: "lazy-control-nhat-ky-iphone.json")
+        PanelTitle(text: t("page.journal"))
+        JournalView(lines: model.journal, text: model.journalText, fileName: "lazy-control-journal-iphone.json")
     }
 }

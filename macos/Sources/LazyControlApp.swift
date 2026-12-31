@@ -21,18 +21,18 @@ struct MenuItems: SwiftUI.View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some SwiftUI.View {
-        Section("Đang kết nối") {
-            Text(model.connected.isEmpty ? "Không có thiết bị nào" : model.connected.map(\.name).joined(separator: ", "))
+        Section(t("control.connected")) {
+            Text(model.connected.isEmpty ? t("control.nobody") : model.connected.map(\.name).joined(separator: ", "))
         }
-        Section("Ai đang điều khiển") { Text(Words.control(model.snapshot)) }
+        Section(t("control.who")) { Text(Words.control(model.snapshot)) }
         Divider()
-        Button("Lấy lại chuột phím  \(Shortcut.text(model.snapshot.options))", action: model.comeHome).disabled(!model.isBusy)
-        Button("Mở cửa sổ") {
+        Button(t("control.takeBackKeys", Shortcut.text(model.snapshot.options)), action: model.comeHome).disabled(!model.isBusy)
+        Button(t("do.openWindow")) {
             openWindow(id: "main")
             NSApp.activate()
         }
         Divider()
-        Button("Thoát Lazy Control") { NSApp.terminate(nil) }
+        Button(t("do.quit")) { NSApp.terminate(nil) }
     }
 }
 
@@ -51,6 +51,7 @@ enum Start {
     static let shots = UserDefaults.standard.string(forKey: "shots").map { URL(filePath: $0) }
 
     static let model: Model = {
+        _ = Speech.shared
         if shots != nil { return Shots.model(.devices) }
         var folder = URL.applicationSupportDirectory.appending(path: "Lazy Control")
         #if TRIAL

@@ -44,9 +44,9 @@ struct PairingScreen: View {
 
     var body: some View {
         HStack {
-            Text("Thêm máy").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+            Text(t("page.add")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
             Spacer()
-            Button(action: model.closePairing) { Label("Quay lại", systemImage: "chevron.left") }
+            Button(action: model.closePairing) { Label(t("do.back"), systemImage: "chevron.left").lineLimit(1).minimumScaleFactor(0.5) }
                 .buttonStyle(LazyButton())
         }
         PairingPage(snapshot: model.snapshot, ownAddress: nil, actions: model.pairing)
@@ -64,9 +64,9 @@ struct OpenFaultCard: View {
 
     var body: some View {
         Card {
-            Banner(tone: .bad, text: "Chưa mở được Lazy Control")
-            Text("Không đọc được khóa hoặc dữ liệu của app trên máy này.")
-            Button("Thử lại", action: retry).buttonStyle(LazyButton(look: .primary))
+            Banner(tone: .bad, text: t("open.failedPhone"))
+            Text(t("open.failedPhoneHint"))
+            Button(t("do.retry"), action: retry).buttonStyle(LazyButton(look: .primary))
         }
     }
 }

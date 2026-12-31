@@ -10,14 +10,14 @@ struct ShortcutTable: SwiftUI.View {
         let usage: UInt8?
     }
 
-    private static let known = [
-        Known(title: "Mở Activities", modifiers: 0x08, usage: nil),
-        Known(title: "Danh sách ứng dụng", modifiers: 0x08, usage: 0x04),
-        Known(title: "Workspace bên trái", modifiers: 0x0c, usage: 0x50),
-        Known(title: "Workspace bên phải", modifiers: 0x0c, usage: 0x4f),
-        Known(title: "Đổi ứng dụng", modifiers: 0x04, usage: 0x2b),
-        Known(title: "Đóng cửa sổ", modifiers: 0x04, usage: 0x3d),
-    ]
+    private static var known: [Known] {[
+        Known(title: t("keys.activities"), modifiers: 0x08, usage: nil),
+        Known(title: t("keys.apps"), modifiers: 0x08, usage: 0x04),
+        Known(title: t("keys.workspaceLeft"), modifiers: 0x0c, usage: 0x50),
+        Known(title: t("keys.workspaceRight"), modifiers: 0x0c, usage: 0x4f),
+        Known(title: t("keys.switchApp"), modifiers: 0x04, usage: 0x2b),
+        Known(title: t("keys.closeWindow"), modifiers: 0x04, usage: 0x3d),
+    ]}
 
     let model: Model
     let device: DeviceView
@@ -28,7 +28,7 @@ struct ShortcutTable: SwiftUI.View {
 
     var body: some SwiftUI.View {
         Card {
-            RowLabel(symbol: "arrow.left.arrow.right", title: "Phím tắt sang \(device.name)", hint: hint)
+            RowLabel(symbol: "arrow.left.arrow.right", title: t("keys.table", device.name), hint: hint)
             ForEach(Array(rows.enumerated()), id: \.offset) { place, row in
                 Divider()
                 line(place, row)
@@ -36,12 +36,12 @@ struct ShortcutTable: SwiftUI.View {
             if let fault { Banner(tone: .warning, text: fault) }
             Divider()
             HStack {
-                Button(waiting == .from(nil) ? "Đang chờ phím…" : "Thêm tổ hợp") { waiting == .from(nil) ? stop() : wait(.from(nil)) }.buttonStyle(LazyButton())
+                Button(waiting == .from(nil) ? t("keys.waiting") : t("keys.add")) { waiting == .from(nil) ? stop() : wait(.from(nil)) }.buttonStyle(LazyButton())
                 Spacer()
-                Button("Về mặc định") { keep(usualKeyShortcuts()) }.buttonStyle(LazyButton()).disabled(rows == usualKeyShortcuts())
+                Button(t("keys.reset")) { keep(usualKeyShortcuts()) }.buttonStyle(LazyButton()).disabled(rows == usualKeyShortcuts())
             }
             Divider()
-            Text("Phím F1 đến F12 gửi sang đúng như trên bàn phím. Phím âm lượng và phát nhạc có tác dụng ở \(device.name). Phím độ sáng vẫn chỉnh Mac.")
+            Text(t("keys.functions", device.name))
                 .font(.callout).foregroundStyle(.secondary)
         }
         .onAppear { rows = model.keyShortcuts(device.id) }
@@ -50,32 +50,32 @@ struct ShortcutTable: SwiftUI.View {
 
     private var hint: String {
         switch waiting {
-        case nil: "Khi đang điều khiển \(device.name), tổ hợp bên trái được đổi thành việc bên phải. Tắt thì gửi như thường."
-        case .from: "Nhấn tổ hợp trên bàn phím Mac, gồm ít nhất 1 phím bổ trợ hoặc một phím F. Esc để thôi."
-        case .to: "Nhấn tổ hợp sẽ gửi sang: ⌃ là Ctrl, ⌥ là Alt, ⌘ là Super. Esc để thôi."
+        case nil: t("keys.tableHint", device.name)
+        case .from: t("keys.tableFrom")
+        case .to: t("keys.tableTo")
         }
     }
 
     private func line(_ place: Int, _ row: KeyShortcut) -> some SwiftUI.View {
         let from = Shortcut.here(row.fromModifiers, row.fromUsage)
         return HStack {
-            Toggle(isOn: Binding(get: { row.isOn }, set: { isOn in change(place) { $0.isOn = isOn } })) { Text("Dùng \(from)") }
+            Toggle(isOn: Binding(get: { row.isOn }, set: { isOn in change(place) { $0.isOn = isOn } })) { Text(t("keys.use", from)) }
                 .toggleStyle(.switch).tint(Theme.accent).labelsHidden()
-            Button(waiting == .from(place) ? "Đang chờ phím…" : from) { waiting == .from(place) ? stop() : wait(.from(place)) }
-                .buttonStyle(LazyButton()).accessibilityLabel("Đổi tổ hợp \(from)")
+            Button(waiting == .from(place) ? t("keys.waiting") : from) { waiting == .from(place) ? stop() : wait(.from(place)) }
+                .buttonStyle(LazyButton()).accessibilityLabel(t("keys.changeFrom", from))
             Image(systemName: "arrow.right").foregroundStyle(.secondary).accessibilityHidden(true)
-            Menu(waiting == .to(place) ? "Đang chờ phím…" : title(row)) {
+            Menu(waiting == .to(place) ? t("keys.waiting") : title(row)) {
                 ForEach(Self.known, id: \.self) { known in
                     Button("\(known.title) (\(Shortcut.there(known.modifiers, known.usage)))") {
                         change(place) { ($0.toModifiers, $0.toUsage) = (known.modifiers, known.usage) }
                     }
                 }
                 Divider()
-                Button("Tổ hợp khác…") { wait(.to(place)) }
+                Button(t("keys.other")) { wait(.to(place)) }
             }
-            .accessibilityLabel("Việc của \(from)")
+            .accessibilityLabel(t("keys.does", from))
             Button { keep(rows.enumerated().filter { $0.offset != place }.map(\.element)) } label: { Image(systemName: "trash") }
-                .buttonStyle(LazyButton()).accessibilityLabel("Xoá \(from)")
+                .buttonStyle(LazyButton()).accessibilityLabel(t("keys.remove", from))
         }
     }
 
@@ -93,7 +93,7 @@ struct ShortcutTable: SwiftUI.View {
 
     private func keep(_ changed: [KeyShortcut]) {
         guard model.set(changed, for: device.id) else {
-            fault = "Tổ hợp này đang dùng ở một dòng khác, hoặc không gửi được."
+            fault = t("keys.taken")
             return
         }
         (rows, fault) = (changed, nil)

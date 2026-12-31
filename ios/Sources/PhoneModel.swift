@@ -54,7 +54,7 @@ import UIKit
     func refresh() {
         if let unsent = engine?.takeUnsent() {
             draft = unsent + draft
-            notice = "Chưa gửi được chữ. Chữ vẫn còn trong ô, thử lại sau."
+            notice = t("type.failed")
         }
         guard let now = engine?.snapshot(), now != snapshot else { return }
         remember(from: snapshot, to: now)
@@ -117,14 +117,14 @@ import UIKit
         caretMoves += 1
         if held.wrappedValue != 0 {
             let keys = names.modifiers.filter { held.wrappedValue & $0.bit != 0 }.map(\.name).joined(separator: "+")
-            notice = "Đã gửi \(keys)+\(name) sang \(target?.name ?? "máy kia")"
+            notice = t("type.keysSent", keys, name, target?.name ?? t("word.otherDevice"))
         }
         held.wrappedValue = 0
     }
 
     func pressEnter(held: Binding<UInt8>) {
         guard let target else { return }
-        notice = "Đã gửi Enter sang \(target.name)"
+        notice = t("type.enterSent", target.name)
         tap(Usage.enter, name: "Enter", held: held)
     }
 
@@ -150,7 +150,7 @@ import UIKit
 
     func delete(held: Binding<UInt8>) {
         guard canType else { return }
-        tap(Usage.delete, name: "Xóa", held: held)
+        tap(Usage.delete, name: t("key.delete"), held: held)
     }
 
     func startDeleting(held: Binding<UInt8>) {
@@ -159,7 +159,7 @@ import UIKit
         var isFirst = true
         deleting.start { [weak self] in
             guard let self, canType else { return false }
-            if isFirst { tap(Usage.delete, name: "Xóa", held: held) } else { steer(.tap(modifiers: modifiers, usage: Usage.delete)) }
+            if isFirst { tap(Usage.delete, name: t("key.delete"), held: held) } else { steer(.tap(modifiers: modifiers, usage: Usage.delete)) }
             isFirst = false
             return true
         }
@@ -208,15 +208,15 @@ import UIKit
             try? await Task.sleep(for: .milliseconds(700))
             if !Task.isCancelled { hasJustSent = false }
         }
-        notice = "Đã gửi chữ sang \(target.name)"
+        notice = t("type.sent", target.name)
     }
 
     func sendClipboard(_ text: String) async {
         guard let engine, let target else { return }
         let isSent = await Task.detached { engine.sendClipboard(id: target.id, text: text) }.value
         notice = isSent
-            ? "Đã gửi clipboard sang \(target.name)"
-            : "Chưa gửi được clipboard. Kiểm tra \(target.name) đã bật quyền nhận clipboard từ \(Own.device) này."
+            ? t("phone.clipboardSent", target.name)
+            : t("phone.clipboardFailed", target.name, Own.device)
     }
 
     func openPairing() {

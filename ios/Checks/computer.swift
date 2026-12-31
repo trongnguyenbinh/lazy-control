@@ -48,7 +48,7 @@ final class Hands: Platform, @unchecked Sendable {
         let hands = Hands()
         let open = {
             let engine = try Engine(
-                setup: Setup(folder: folder, name: "Mac thử", kind: .computer, listen: "127.0.0.1:48999", defaultSide: nil, certificate: nil, key: nil),
+                setup: Setup(folder: folder, name: "Test Mac", kind: .computer, listen: "127.0.0.1:48999", defaultSide: nil, certificate: nil, key: nil),
                 platform: hands
             )
             engine.setHost(host: .ready)

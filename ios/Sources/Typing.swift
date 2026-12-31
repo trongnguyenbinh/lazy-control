@@ -6,7 +6,7 @@ struct TypeBar: View {
     let showsKeys: Bool
     private let choices = Choices()
 
-    private var place: String { model.target?.name ?? "máy kia" }
+    private var place: String { model.target?.name ?? t("word.otherDevice") }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -43,7 +43,7 @@ struct TypeBar: View {
         DraftField(
             text: model.draft,
             lines: showsKeys ? 3 : 1,
-            label: "Gõ trên \(place)",
+            label: t("type.on", place),
             takesFocus: !model.isDemo,
             typed: { typed in
                 let old = model.draft
@@ -55,7 +55,7 @@ struct TypeBar: View {
             left: model.leftTyping
         )
         .background(alignment: .leading) {
-            if model.draft.isEmpty { Text(DraftField.hint).lineLimit(1).foregroundStyle(Theme.muted).padding(.horizontal, 14).accessibilityHidden(true) }
+            if model.draft.isEmpty { Text(DraftField.hint).lineLimit(1).minimumScaleFactor(0.4).foregroundStyle(Theme.muted).padding(.horizontal, 14).accessibilityHidden(true) }
         }
         .background(Theme.control, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.muted, lineWidth: 1.5).allowsHitTesting(false))
@@ -64,7 +64,7 @@ struct TypeBar: View {
     private var status: some View {
         HStack(spacing: 8) {
             Image(systemName: "keyboard").font(.system(size: 17))
-            Text("Đang gõ thẳng sang \(place)").fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
+            Text(t("type.directInto", place)).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
             Spacer(minLength: 0)
         }
         .foregroundStyle(Theme.accentText)
@@ -74,7 +74,7 @@ struct TypeBar: View {
         .accessibilityHidden(true)
         .overlay {
             DirectKeys(
-                label: "Đang gõ thẳng sang \(place)",
+                label: t("type.directInto", place),
                 takesFocus: !model.isDemo,
                 caretMoves: model.caretMoves,
                 changed: { model.type($0, held: $held) },
@@ -88,10 +88,10 @@ struct TypeBar: View {
         return Button {
             if !model.draft.isEmpty { model.sendDraft() } else if isEnter { model.pressEnter(held: $held) }
         } label: {
-            Text("Enter").hidden().overlay { Text(isEnter ? "Enter" : "Gửi") }.fontWeight(.semibold).lineLimit(1).fixedSize()
+            Text("Enter").hidden().overlay { Text(isEnter ? "Enter" : t("type.send")) }.fontWeight(.semibold).lineLimit(1).fixedSize()
         }
         .buttonStyle(LazyButton(look: .primary))
-        .accessibilityLabel(isEnter ? "Gửi phím Enter" : "Gửi chữ")
+        .accessibilityLabel(isEnter ? t("type.sendEnter") : t("type.sendText"))
     }
 
     private var deleteKey: some View { DeleteKey(model: model, held: $held) }
@@ -105,12 +105,12 @@ struct DirectToggle: View {
     private let choices = Choices()
 
     var body: some View {
-        Button("Gõ thẳng") { choices.typesDirectly.toggle() }
+        Button(t("type.direct")) { choices.typesDirectly.toggle() }
             .buttonStyle(KeyButton(isOn: choices.typesDirectly))
             .fixedSize()
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .accessibilityAddTraits(choices.typesDirectly ? [.isToggle, .isSelected] : .isToggle)
-            .accessibilityHint("Mỗi phím gõ được gửi đi ngay, không qua ô chữ")
+            .accessibilityHint(t("type.directHint"))
     }
 }
 
@@ -120,7 +120,7 @@ struct DeleteKey: View {
     @State private var isPressed = false
 
     var body: some View {
-        Text("Xóa")
+        Text(t("key.delete"))
             .padding(.horizontal, 6)
             .modifier(KeyFace(isPressed: isPressed))
             .fixedSize()
@@ -131,7 +131,7 @@ struct DeleteKey: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Xóa")
+            .accessibilityLabel(t("key.delete"))
             .accessibilityAddTraits([.isButton, .isKeyboardKey])
             .accessibilityAction { model.delete(held: $held) }
     }
@@ -142,10 +142,10 @@ struct ArrowKey {
     let usage: UInt8
     let symbol: String
 
-    static let all = [
-        ArrowKey(name: "Mũi tên trái", usage: 0x50, symbol: "arrow.left"), ArrowKey(name: "Mũi tên xuống", usage: 0x51, symbol: "arrow.down"),
-        ArrowKey(name: "Mũi tên lên", usage: 0x52, symbol: "arrow.up"), ArrowKey(name: "Mũi tên phải", usage: 0x4f, symbol: "arrow.right"),
-    ]
+    static var all: [ArrowKey] {[
+        ArrowKey(name: t("key.left"), usage: 0x50, symbol: "arrow.left"), ArrowKey(name: t("key.down"), usage: 0x51, symbol: "arrow.down"),
+        ArrowKey(name: t("key.up"), usage: 0x52, symbol: "arrow.up"), ArrowKey(name: t("key.right"), usage: 0x4f, symbol: "arrow.right"),
+    ]}
 }
 
 struct ModifierKey: View {
@@ -182,17 +182,17 @@ struct KeyGrid: View {
                 ForEach(model.names.modifiers, id: \.self) { ModifierKey(modifier: $0, held: $held) }
                 key("Esc", 0x29)
                 key("Tab", 0x2b)
-                key("Xóa", 0x2a)
+                key(t("key.delete"), 0x2a)
                 key("Enter", Usage.enter)
                 ForEach(ArrowKey.all, id: \.usage) { key($0.name, $0.usage, symbol: $0.symbol) }
             }
             LazyVGrid(columns: Array(repeating: GridItem(spacing: 8), count: 3), spacing: 8) {
-                media("Bài trước", 0xb6, symbol: "backward.end")
-                media("Phát hoặc dừng", 0xcd, symbol: "playpause")
-                media("Bài sau", 0xb5, symbol: "forward.end")
-                media("Giảm âm lượng", 0xea, symbol: "speaker.minus")
-                media("Tắt tiếng", 0xe2, symbol: "speaker.slash")
-                media("Tăng âm lượng", 0xe9, symbol: "speaker.plus")
+                media(t("media.previous"), 0xb6, symbol: "backward.end")
+                media(t("media.play"), 0xcd, symbol: "playpause")
+                media(t("media.next"), 0xb5, symbol: "forward.end")
+                media(t("media.quieter"), 0xea, symbol: "speaker.minus")
+                media(t("media.mute"), 0xe2, symbol: "speaker.slash")
+                media(t("media.louder"), 0xe9, symbol: "speaker.plus")
             }
         }
     }

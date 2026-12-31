@@ -15,7 +15,7 @@ struct DeviceMap: SwiftUI.View {
             GridRow { empty; slot(.top); empty }
             GridRow {
                 slot(.left)
-                screen(own, "máy này", "laptopcomputer", Theme.control)
+                screen(own, t("devices.this"), "laptopcomputer", Theme.control)
                 slot(.right)
             }
         }
@@ -31,10 +31,10 @@ struct DeviceMap: SwiftUI.View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(device.name) ở bên \(words(device.side)) \(own)")
-        .accessibilityAction(named: "Đặt bên trái") { put(.left) }
-        .accessibilityAction(named: "Đặt phía trên") { put(.top) }
-        .accessibilityAction(named: "Đặt bên phải") { put(.right) }
+        .accessibilityLabel(device.side.map { t("devices.placeIs", device.name, Words.sides($0).there, own) } ?? t("devices.placeUnset", device.name))
+        .accessibilityAction(named: t("devices.putLeft")) { put(.left) }
+        .accessibilityAction(named: t("devices.putTop")) { put(.top) }
+        .accessibilityAction(named: t("devices.putRight")) { put(.right) }
     }
 
     private var empty: some SwiftUI.View { Color.clear.frame(width: Self.cell.width, height: Self.cell.height) }
@@ -78,15 +78,5 @@ struct DeviceMap: SwiftUI.View {
         let end = CGPoint(x: start.x + moved.width, y: start.y + moved.height)
         offset = .zero
         if end.y < -height / 2, abs(end.x) < width / 2 { put(.top) } else if abs(end.x) >= width / 2 { put(end.x < 0 ? .left : .right) }
-    }
-
-    private func words(_ side: Side?) -> String {
-        switch side {
-        case .left: "trái"
-        case .right: "phải"
-        case .top: "trên"
-        case .bottom: "dưới"
-        case nil: "chưa đặt"
-        }
     }
 }

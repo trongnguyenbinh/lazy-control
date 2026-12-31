@@ -1,44 +1,44 @@
-use lazy_app::{ControlView, LinkState, Options, PairingFault, Side, Snapshot};
+use lazy_app::{ControlView, LinkState, Options, PairingFault, Side, Snapshot, say, t};
 
-pub fn fault(fault: PairingFault) -> &'static str {
+pub const EXAMPLE: &str = "192.0.2.20";
+
+pub fn fault(fault: PairingFault) -> String {
     match fault {
-        PairingFault::Refused => "Máy này đã hủy ghép.",
-        PairingFault::Crossed => "Hai máy cùng gọi nhau nên máy này nhường lượt. Thử lại.",
-        PairingFault::Busy => "Máy này đang ghép dở, hoặc đang hay vừa bị điều khiển. Chờ 60 giây rồi thử lại.",
-        PairingFault::TimedOut => "Đã quá 60 giây.",
-        PairingFault::LeftByPeer => "Máy kia đã hủy, bị ngắt, hoặc chưa mở trang Thêm máy.",
-        PairingFault::Broken => "Máy kia gửi dữ liệu sai nên việc ghép bị dừng.",
-        PairingFault::Unreachable => "Không gọi được máy kia. Kiểm tra địa chỉ, và mở trang Thêm máy trên máy đó.",
-        PairingFault::BadAddress => "Đây chưa phải địa chỉ. Nhập dạng 192.0.2.20 hoặc tên máy.",
+        PairingFault::Refused => t("fault.refused"),
+        PairingFault::Crossed => t("fault.crossed"),
+        PairingFault::Busy => t("fault.busy"),
+        PairingFault::TimedOut => t("fault.timedOut"),
+        PairingFault::LeftByPeer => t("fault.leftByPeer"),
+        PairingFault::Broken => t("fault.broken"),
+        PairingFault::Unreachable => t("fault.unreachable"),
+        PairingFault::BadAddress => return say("fault.badAddress", &[EXAMPLE]),
     }
+    .into()
 }
-
-pub const UNSAVED: &str = "Chưa lưu được thay đổi vừa rồi, nên mở lại app là thiết lập và quyền cũ quay về. Kiểm tra dung lượng ổ đĩa rồi đổi lại.";
-pub const REPLACED: &str = "Một máy khác đang trả lời ở địa chỉ đã lưu, nên app không nối. Nếu bạn vừa cài lại máy này thì bỏ ghép rồi ghép lại.";
 
 pub fn link(link: LinkState) -> &'static str {
     match link {
-        LinkState::Connected => "Đã kết nối",
-        LinkState::Lost => "Mất kết nối, đang thử lại",
-        LinkState::Off => "Đã ngắt kết nối",
+        LinkState::Connected => t("link.connected"),
+        LinkState::Lost => t("link.lost"),
+        LinkState::Off => t("link.off"),
     }
 }
 
 pub fn control(snapshot: &Snapshot) -> String {
     match &snapshot.control {
-        ControlView::Here if snapshot.is_finishing => "Đang gõ nốt chữ vừa nhận".into(),
-        ControlView::Here => "Chuột phím đang ở máy này".into(),
-        ControlView::There { name, .. } => format!("Đang điều khiển {name}"),
-        ControlView::Guest { name, .. } => format!("{name} đang điều khiển máy này"),
+        ControlView::Here if snapshot.is_finishing => t("control.finishing").into(),
+        ControlView::Here => t("control.here").into(),
+        ControlView::There { name, .. } => say("control.there", &[name]),
+        ControlView::Guest { name, .. } => say("control.guest", &[name]),
     }
 }
 
 pub fn side(side: Side) -> &'static str {
     match side {
-        Side::Left => "trái",
-        Side::Top => "trên",
-        Side::Right => "phải",
-        Side::Bottom => "dưới",
+        Side::Left => t("word.left"),
+        Side::Top => t("word.top"),
+        Side::Right => t("word.right"),
+        Side::Bottom => t("word.bottom"),
     }
 }
 

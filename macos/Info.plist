@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>vi</string>
+	<string>en</string>
 	<key>CFBundleExecutable</key>
 	<string>Lazy Control</string>
 	<key>CFBundleIconFile</key>
@@ -23,6 +23,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Lazy Control nối với máy tính và iPhone của bạn trong mạng này.</string>
+	<string>Lazy Control connects to your computers and iPhone on this network.</string>
 </dict>
 </plist>

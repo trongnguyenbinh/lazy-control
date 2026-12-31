@@ -1,26 +1,27 @@
 enum Texts {
     static func fault(_ fault: PairingFault) -> String {
         switch fault {
-        case .refused: "Máy này đã hủy ghép."
-        case .crossed: "Hai máy cùng gọi nhau nên máy này nhường lượt. Thử lại."
-        case .busy: "Máy này đang ghép dở, hoặc đang hay vừa bị điều khiển. Chờ 60 giây rồi thử lại."
-        case .timedOut: "Đã quá 60 giây."
-        case .leftByPeer: "Máy kia đã hủy, bị ngắt, hoặc chưa mở trang Thêm máy."
-        case .broken: "Máy kia gửi dữ liệu sai nên việc ghép bị dừng."
-        case .unreachable: "Không gọi được máy kia. Kiểm tra địa chỉ, và mở trang Thêm máy trên máy đó."
-        case .badAddress: "Đây chưa phải địa chỉ. Nhập dạng 192.0.2.20 hoặc tên máy."
+        case .refused: t("fault.refused")
+        case .crossed: t("fault.crossed")
+        case .busy: t("fault.busy")
+        case .timedOut: t("fault.timedOut")
+        case .leftByPeer: t("fault.leftByPeer")
+        case .broken: t("fault.broken")
+        case .unreachable: t("fault.unreachable")
+        case .badAddress: t("fault.badAddress", exampleAddress)
         }
     }
 
-    static let unsaved = "Chưa lưu được thay đổi vừa rồi, nên mở lại app là thiết lập và quyền cũ quay về. Kiểm tra dung lượng ổ đĩa rồi đổi lại."
-    static let replaced = "Một máy khác đang trả lời ở địa chỉ đã lưu, nên app không nối. Nếu bạn vừa cài lại máy này thì bỏ ghép rồi ghép lại."
+    static let exampleAddress = "192.0.2.20"
+    static var unsaved: String { t("saved.not") }
+    static var replaced: String { t("link.replaced") }
 
     static func link(_ device: DeviceView) -> String {
         if device.isReplaced { return replaced }
         return switch device.link {
-        case .connected: "Đã kết nối"
-        case .lost: "Mất kết nối, đang thử lại"
-        case .off: "Đã ngắt kết nối"
+        case .connected: t("link.connected")
+        case .lost: t("link.lost")
+        case .off: t("link.off")
         }
     }
 

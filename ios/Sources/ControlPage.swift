@@ -36,7 +36,7 @@ struct ControlPage: View {
         .frame(maxWidth: .infinity)
         .background { PageBackground() }
         .overlay(alignment: choices.hand == .right ? .bottomTrailing : .bottomLeading) {
-            if page == .full { RoundButton(symbol: "arrow.down.right.and.arrow.up.left", name: "Thoát toàn màn hình", size: 52) { model.page = .pad }.padding(18) }
+            if page == .full { RoundButton(symbol: "arrow.down.right.and.arrow.up.left", name: t("phone.leaveFull"), size: 52) { model.page = .pad }.padding(18) }
         }
         .statusBarHidden(page == .full)
         .persistentSystemOverlays(page == .full ? .hidden : .automatic)
@@ -55,6 +55,7 @@ struct ControlPage: View {
         HStack(spacing: 8) {
             if let target = model.target {
                 ComputerButton(computer: target, isStuck: isStuck) { model.panel = .computers }
+                    .dynamicTypeSize(...(page == .type ? DynamicTypeSize.xxLarge : .accessibility5))
             } else {
                 Image("Logo").resizable().frame(width: 36, height: 36).accessibilityHidden(true)
                 Text("Lazy Control").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
@@ -62,9 +63,9 @@ struct ControlPage: View {
             Spacer(minLength: 0)
             if page == .type {
                 DirectToggle()
-                RoundButton(symbol: "keyboard.chevron.compact.down", name: "Ẩn bàn phím") { model.page = .pad }
+                RoundButton(symbol: "keyboard.chevron.compact.down", name: t("phone.hideKeyboard")) { model.page = .pad }
             } else {
-                RoundButton(symbol: "gearshape", name: "Tùy chỉnh") { model.panel = .settings }
+                RoundButton(symbol: "gearshape", name: t("page.phoneSettings")) { model.panel = .settings }
             }
         }
     }
@@ -72,18 +73,18 @@ struct ControlPage: View {
     private var rail: some View {
         VStack(spacing: 8) {
             if page == .type {
-                RoundButton(symbol: "keyboard.chevron.compact.down", name: "Ẩn bàn phím") { model.page = .pad }
-                RoundButton(symbol: "command", name: "Phím tắt") { model.page = .keys }
+                RoundButton(symbol: "keyboard.chevron.compact.down", name: t("phone.hideKeyboard")) { model.page = .pad }
+                RoundButton(symbol: "command", name: t("page.shortcuts")) { model.page = .keys }
             } else {
                 Button { model.panel = .computers } label: { LinkDot(link: model.target?.link, isStuck: isStuck).modifier(RoundFace()) }
-                    .buttonStyle(.plain).accessibilityLabel("Đổi máy. \(model.target?.name ?? "Chưa ghép máy nào")")
+                    .buttonStyle(.plain).accessibilityLabel(t("phone.changeShort", model.target?.name ?? t("devices.noneShort")))
                 Group {
-                    RoundButton(symbol: "keyboard", name: "Gõ chữ") { model.page = .type }
-                    RoundButton(symbol: "command", name: "Phím tắt", isOn: page == .keys) { model.page = page == .keys ? .pad : .keys }
+                    RoundButton(symbol: "keyboard", name: t("page.type")) { model.page = .type }
+                    RoundButton(symbol: "command", name: t("page.shortcuts"), isOn: page == .keys) { model.page = page == .keys ? .pad : .keys }
                     ClipboardButton(model: model, isSmall: true)
                 }
                 .disabled(!isReady || isLearning)
-                RoundButton(symbol: "gearshape", name: "Tùy chỉnh") { model.panel = .settings }
+                RoundButton(symbol: "gearshape", name: t("page.phoneSettings")) { model.panel = .settings }
             }
         }
     }
@@ -97,16 +98,16 @@ struct ControlPage: View {
             } else if !isReady {
                 PadMessage(model: model, isStuck: isStuck)
             } else if page == .pad {
-                Text("Rê ở đây để di chuột").font(.subheadline).foregroundStyle(Theme.muted).padding(24).accessibilityHidden(true)
+                Text(t("phone.padHint")).font(.subheadline).foregroundStyle(Theme.muted).padding(24).accessibilityHidden(true)
             }
             if isReady {
                 PadArea(send: touched, feel: choices.feel, speed: choices.speed.factor)
                     .accessibilityElement()
-                    .accessibilityLabel("Bàn di chuột")
+                    .accessibilityLabel(t("phone.pad"))
                     .accessibilityHint(Lesson.all.map(\.title).joined(separator: ". "))
                     .accessibilityDirectTouch()
-                    .accessibilityAction(named: "Bấm chuột trái") { model.click(1) }
-                    .accessibilityAction(named: "Bấm chuột phải") { model.click(2) }
+                    .accessibilityAction(named: t("phone.clickLeft")) { model.click(1) }
+                    .accessibilityAction(named: t("phone.clickRight")) { model.click(2) }
                     .defersSystemGestures(on: .all)
                     .onDisappear(perform: model.stopSteering)
             }
@@ -116,27 +117,27 @@ struct ControlPage: View {
                 Button { model.page = .full } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 17)).foregroundStyle(Theme.muted).frame(width: Theme.touch, height: Theme.touch).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).padding(6).accessibilityLabel("Trackpad toàn màn hình")
+                .buttonStyle(.plain).padding(6).accessibilityLabel(t("phone.full"))
             }
         }
     }
 
     private var mouse: some View {
         HStack(spacing: 8) {
-            MouseButton(title: "Chuột trái", button: 1, model: model)
-            MouseButton(title: "Chuột phải", button: 2, model: model)
+            MouseButton(title: t("phone.leftButton"), button: 1, model: model)
+            MouseButton(title: t("phone.rightButton"), button: 2, model: model)
         }
     }
 
     @ViewBuilder private var bottom: some View {
         if isLearning {
             HStack(spacing: 8) {
-                Button("Bỏ qua", action: learned).buttonStyle(DockButton())
-                Button(lesson < Lesson.all.count - 1 ? "Tiếp" : "Bắt đầu dùng", action: nextLesson).buttonStyle(DockButton(isMain: true))
+                Button(t("lesson.skip"), action: learned).buttonStyle(DockButton())
+                Button(lesson < Lesson.all.count - 1 ? t("lesson.next") : t("lesson.start"), action: nextLesson).buttonStyle(DockButton(isMain: true))
             }
             .fontWeight(.semibold)
         } else if model.target == nil {
-            Button("Nhập địa chỉ", action: model.openPairing).fontWeight(.semibold).buttonStyle(DockButton(isMain: true))
+            Button(t("phone.enterAddress"), action: model.openPairing).fontWeight(.semibold).buttonStyle(DockButton(isMain: true))
         } else {
             HStack(spacing: 8) {
                 if choices.hand == .right { clipboard; shortcuts; typing } else { typing; shortcuts; clipboard }
@@ -148,18 +149,18 @@ struct ControlPage: View {
     private var clipboard: some View { ClipboardButton(model: model, isSmall: false) }
 
     private var shortcuts: some View {
-        Button { model.page = page == .keys ? .pad : .keys } label: { DockLabel(symbol: "command", title: "Phím tắt") }
+        Button { model.page = page == .keys ? .pad : .keys } label: { DockLabel(symbol: "command", title: t("page.shortcuts")) }
             .buttonStyle(DockButton(isMain: page == .keys))
             .accessibilityAddTraits(page == .keys ? [.isToggle, .isSelected] : .isToggle)
     }
 
     private var typing: some View {
-        Button { model.page = .type } label: { DockLabel(symbol: "keyboard", title: "Gõ chữ") }.buttonStyle(DockButton(isMain: page != .keys))
+        Button { model.page = .type } label: { DockLabel(symbol: "keyboard", title: t("page.type")) }.buttonStyle(DockButton(isMain: page != .keys))
     }
 
     private func touched(_ touch: PhoneTouch) {
         guard isLearning else { return model.steer(touch) }
-        if Lesson.all[lesson].isDone(touch) { model.notice = "Đúng rồi" }
+        if Lesson.all[lesson].isDone(touch) { model.notice = t("lesson.right") }
     }
 
     private func nextLesson() {
@@ -178,11 +179,11 @@ struct Lesson: Sendable {
     let more: String
     let isDone: @Sendable (PhoneTouch) -> Bool
 
-    static let all = [
-        Lesson(fingers: 1, title: "Rê một ngón để di chuột", more: "Chạm để bấm, chạm hai lần để mở. Chạm rồi chạm giữ và rê để kéo.") { if case .move = $0 { true } else { false } },
-        Lesson(fingers: 2, title: "Rê hai ngón để cuộn", more: "Chạm hai ngón để bấm chuột phải. Chụm để thu nhỏ. Vuốt ngang nhanh để về trang trước.") { if case .scroll = $0 { true } else { false } },
-        Lesson(fingers: 3, title: "Vuốt ba ngón để đổi màn hình", more: "Vuốt lên để xem mọi cửa sổ. Chụm bốn ngón để mở danh sách ứng dụng.") { if case .gesture = $0 { true } else { false } },
-    ]
+    static var all: [Lesson] {[
+        Lesson(fingers: 1, title: t("lesson.one"), more: t("lesson.oneMore")) { if case .move = $0 { true } else { false } },
+        Lesson(fingers: 2, title: t("lesson.two"), more: t("lesson.twoMore")) { if case .scroll = $0 { true } else { false } },
+        Lesson(fingers: 3, title: t("lesson.three"), more: t("lesson.threeMore")) { if case .gesture = $0 { true } else { false } },
+    ]}
 }
 
 struct LessonView: View {
@@ -200,7 +201,7 @@ struct LessonView: View {
             HStack(spacing: 6) {
                 ForEach(Lesson.all.indices, id: \.self) { Capsule().fill($0 == step ? Theme.accent : Theme.muted.opacity(0.4)).frame(width: $0 == step ? 22 : 8, height: 8) }
             }
-            .accessibilityLabel("Bước \(step + 1) trên \(Lesson.all.count)")
+            .accessibilityLabel(t("lesson.step", "\(step + 1)", "\(Lesson.all.count)"))
         }
     }
 }
@@ -233,11 +234,11 @@ struct PadMessage: View {
     }
 
     @ViewBuilder private var unpaired: some View {
-        Text("Ghép máy đầu tiên").font(.headline)
+        Text(t("first.title")).font(.headline)
         VStack(alignment: .leading, spacing: 6) {
-            Text("1. Trên máy tính, mở Lazy Control và vào Thêm máy.")
-            Text("2. Gõ địa chỉ hiện ở đó vào đây.")
-            Text("3. So 6 số trên hai máy.")
+            Text(t("first.one"))
+            Text(t("first.two"))
+            Text(t("first.three"))
         }
         .multilineTextAlignment(.leading).font(.subheadline).foregroundStyle(Theme.muted)
     }
@@ -245,18 +246,18 @@ struct PadMessage: View {
     @ViewBuilder private func state(_ target: DeviceView) -> some View {
         switch (target.link, target.permission) {
         case (.connected, .denied):
-            message("lock", "\(target.name) chưa cho phép", "Trên \(target.name): mở Lazy Control, vào Quyền, chọn \(Own.device) này, bật Được điều khiển máy này. Trang này tự đổi khi bật xong.")
-        case (.connected, .locked): message("lock.display", "\(target.name) đang khóa màn hình", "Mở khóa máy đó rồi dùng tiếp.")
-        case (.connected, _): ProgressView("Đang hỏi quyền…")
+            message("lock", t("pad.denied", target.name), t("pad.deniedHint", target.name, Own.device))
+        case (.connected, .locked): message("lock.display", t("pad.locked", target.name), t("pad.lockedHint"))
+        case (.connected, _): ProgressView(t("pad.asking"))
         case (_, _) where target.isReplaced:
-            message("exclamationmark.shield", "Máy khác đang trả lời thay \(target.name)", "App không nối vì đó không phải máy đã ghép. Nếu bạn vừa cài lại \(target.name) thì ghép lại máy đó.")
-            Button("Chọn máy khác") { model.panel = .computers }.frame(minHeight: Theme.touch)
+            message("exclamationmark.shield", t("pad.replaced", target.name), t("pad.replacedHint", target.name))
+            Button(t("phone.another")) { model.panel = .computers }.frame(minHeight: Theme.touch)
         case (_, _) where !isStuck:
-            message("arrow.triangle.2.circlepath", "Đang nối lại với \(target.name)", "App tự thử lại, không cần bấm gì. Chữ đang gõ vẫn giữ nguyên.")
+            message("arrow.triangle.2.circlepath", t("pad.again", target.name), t("pad.againHint"))
         default:
-            message("wifi.exclamationmark", "Chưa nối được \(target.name)", "Kiểm tra máy đó đang bật và Lazy Control đang chạy. Nếu dùng Tailscale, bật Tailscale trên \(Own.device) này.")
-            Button("Thử lại ngay") { model.reconnect(target.id) }.buttonStyle(LazyButton(look: .primary, fills: true))
-            Button("Chọn máy khác") { model.panel = .computers }.frame(minHeight: Theme.touch)
+            message("wifi.exclamationmark", t("pad.stuck", target.name), t("pad.stuckHint", Own.device))
+            Button(t("do.retryNow")) { model.reconnect(target.id) }.buttonStyle(LazyButton(look: .primary, fills: true))
+            Button(t("phone.another")) { model.panel = .computers }.frame(minHeight: Theme.touch)
         }
     }
 
