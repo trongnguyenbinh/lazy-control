@@ -36,11 +36,11 @@ interface PhoneLink {
 
     fun cancelPairing()
 
-    suspend fun allow(pcId: String, getsFiles: Boolean, sendsFiles: Boolean)
+    suspend fun allow(pcId: String, getsFiles: Boolean? = null, sendsFiles: Boolean? = null)
 
     suspend fun allowControl(pcId: String, isAllowed: Boolean)
 
-    suspend fun allowClipboard(pcId: String, getsClipboard: Boolean, sendsClipboard: Boolean)
+    suspend fun allowClipboard(pcId: String, getsClipboard: Boolean? = null, sendsClipboard: Boolean? = null)
 
     suspend fun allowManaging(pcId: String, isAllowed: Boolean)
 

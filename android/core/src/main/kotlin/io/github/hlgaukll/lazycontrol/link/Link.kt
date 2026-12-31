@@ -138,12 +138,13 @@ class Link(
 
     fun cancelPairing() = desk.cancel()
 
-    suspend fun allow(pcId: String, getsFiles: Boolean, sendsFiles: Boolean): Unit = edit(pcId) { it.copy(getsFiles = getsFiles, sendsFiles = sendsFiles) }
+    suspend fun allow(pcId: String, getsFiles: Boolean? = null, sendsFiles: Boolean? = null): Unit =
+        edit(pcId) { it.copy(getsFiles = getsFiles ?: it.getsFiles, sendsFiles = sendsFiles ?: it.sendsFiles) }
 
     suspend fun allowControl(pcId: String, isAllowed: Boolean): Unit = edit(pcId) { it.copy(controls = isAllowed) }
 
-    suspend fun allowClipboard(pcId: String, getsClipboard: Boolean, sendsClipboard: Boolean): Unit =
-        edit(pcId) { it.copy(getsClipboard = getsClipboard, sendsClipboard = sendsClipboard) }
+    suspend fun allowClipboard(pcId: String, getsClipboard: Boolean? = null, sendsClipboard: Boolean? = null): Unit =
+        edit(pcId) { it.copy(getsClipboard = getsClipboard ?: it.getsClipboard, sendsClipboard = sendsClipboard ?: it.sendsClipboard) }
 
     suspend fun allowManaging(pcId: String, isAllowed: Boolean): Unit = edit(pcId) { it.copy(managesPhone = isAllowed) }
 

@@ -21,6 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -83,6 +84,14 @@ class PhotosPageTest {
         rights(ContentRights(seesPhotos = true, whileLocked = true))
         shown { it.pcs.single().getsFiles }
         withTimeout(5_000) { preferences.choices.first { it.isFilesOn } }
+    }
+
+    @Test
+    fun `allowing files too leaves the other direction as it is`() = run {
+        link.paired.update { pcs -> pcs.map { it.copy(sendsFiles = true) } }
+        link.allow("a", sendsFiles = false)
+        model.allow("a", whileLocked = false, getsFiles = true)
+        assertEquals(false, shown { state -> state.pcs.any { it.getsFiles } }.pcs.single().sendsFiles)
     }
 
     @Test

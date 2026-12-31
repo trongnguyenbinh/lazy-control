@@ -37,7 +37,7 @@ class PhotosModel(
         link.allowContent(pcId) { ContentRights(seesPhotos = true, whileLocked = whileLocked) }
         content.allowAgain(pcId)
         if (getsFiles) {
-            link.allow(pcId, true, link.paired.value.any { it.id == pcId && it.sendsFiles })
+            link.allow(pcId, getsFiles = true)
             preferences.setFiles(true)
         }
     }

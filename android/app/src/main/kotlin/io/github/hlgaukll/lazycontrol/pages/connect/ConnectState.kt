@@ -38,9 +38,9 @@ interface ConnectActions {
 
     fun cancelPairing()
 
-    fun allow(pcId: String, getsFiles: Boolean, sendsFiles: Boolean)
+    fun allow(pcId: String, getsFiles: Boolean? = null, sendsFiles: Boolean? = null)
 
-    fun allowClipboard(pcId: String, getsClipboard: Boolean, sendsClipboard: Boolean)
+    fun allowClipboard(pcId: String, getsClipboard: Boolean? = null, sendsClipboard: Boolean? = null)
 
     fun allowManaging(pcId: String, isAllowed: Boolean)
 

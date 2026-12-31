@@ -79,9 +79,9 @@ class ConnectModel(
         pairing?.cancel()
     }
 
-    override fun allow(pcId: String, getsFiles: Boolean, sendsFiles: Boolean) = saving { link.allow(pcId, getsFiles, sendsFiles) }
+    override fun allow(pcId: String, getsFiles: Boolean?, sendsFiles: Boolean?) = saving { link.allow(pcId, getsFiles, sendsFiles) }
 
-    override fun allowClipboard(pcId: String, getsClipboard: Boolean, sendsClipboard: Boolean) =
+    override fun allowClipboard(pcId: String, getsClipboard: Boolean?, sendsClipboard: Boolean?) =
         saving { link.allowClipboard(pcId, getsClipboard, sendsClipboard) }
 
     override fun allowManaging(pcId: String, isAllowed: Boolean) = saving { link.allowManaging(pcId, isAllowed) }

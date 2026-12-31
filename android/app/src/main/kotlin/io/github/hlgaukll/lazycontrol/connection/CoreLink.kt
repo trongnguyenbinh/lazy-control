@@ -88,11 +88,11 @@ class CoreLink(
 
     override fun cancelPairing() = withLink { it.cancelPairing() }
 
-    override suspend fun allow(pcId: String, getsFiles: Boolean, sendsFiles: Boolean) = opened().allow(pcId, getsFiles, sendsFiles)
+    override suspend fun allow(pcId: String, getsFiles: Boolean?, sendsFiles: Boolean?) = opened().allow(pcId, getsFiles, sendsFiles)
 
     override suspend fun allowControl(pcId: String, isAllowed: Boolean) = opened().allowControl(pcId, isAllowed)
 
-    override suspend fun allowClipboard(pcId: String, getsClipboard: Boolean, sendsClipboard: Boolean) =
+    override suspend fun allowClipboard(pcId: String, getsClipboard: Boolean?, sendsClipboard: Boolean?) =
         opened().allowClipboard(pcId, getsClipboard, sendsClipboard)
 
     override suspend fun allowManaging(pcId: String, isAllowed: Boolean) = opened().allowManaging(pcId, isAllowed)
