@@ -53,6 +53,16 @@ diff --git a/x/Cargo.lock b/x/Cargo.lock
 @@ -1 +1 @@
 -old lock
 +new lock
+diff --git a/y/Cargo.lock b/y/Cargo.lock
+deleted file mode 100644
+--- a/y/Cargo.lock
++++ /dev/null
+@@ -1 +0,0 @@
+-gone lock
+diff --git a/moved.png b/b/moved.png
+similarity index 100%
+rename from moved.png
+rename to b/moved.png
 """
 
 ADDED = {path: lines for path, _, lines in own.changes_of(DIFF) if path and lines is not None}
@@ -112,11 +122,22 @@ class Test(unittest.TestCase):
             left_out = []
             _, files, diff = own.read_change(DIFF, Path(folder), left_out)
         self.assertEqual([name for name, _ in files], ["a.rs", "é.md"])
-        self.assertEqual([line.split(":")[0] for line in left_out], ["new.png", "pic one.png", "run.sh", "x/Cargo.lock"])
-        self.assertNotIn("new lock", diff)
+        self.assertEqual([line.split(":")[0] for line in left_out], ["x/Cargo.lock", "new.png", "pic one.png", "run.sh", "y/Cargo.lock", "b/moved.png"])
+        self.assertNotIn(" lock", diff)
         self.assertIn("-gone", diff)
         body = own.review({"summary": "", "findings": []}, {}, {}, "abc", [f"f{number}: no room" for number in range(33)])["body"]
         self.assertIn("3 more were not read", body)
+
+    def test_code_that_was_cut_is_named_before_the_pictures(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(own, "MOST_DIFF", 10):
+            left_out = []
+            own.read_change(DIFF, Path(folder), left_out)
+        names = [line.split(":")[0] for line in left_out]
+        self.assertLess(names.index("the diff"), names.index("new.png"))
+
+    def test_a_connection_that_drops_in_an_error_answer_leaves_its_code(self):
+        body = mock.Mock(read=mock.Mock(side_effect=http.client.IncompleteRead(b"")))
+        self.assertTrue(own.reason_of(urllib.error.HTTPError("u", 422, "m", {}, body)).startswith("HTTP 422"))
 
     def test_a_connection_that_drops_while_posting_is_told_in_one_line(self):
         for fault in (urllib.error.URLError("gone"), TimeoutError(), http.client.RemoteDisconnected()):

@@ -68,18 +68,27 @@ class Failed(Exception):
 def path_of(name):
     if name.startswith('"'):
         name = name.strip('"').encode("latin-1", "replace").decode("unicode_escape").encode("latin-1", "replace").decode("utf-8", "replace")
-    return None if name == "/dev/null" else name.removeprefix("b/")
+    return None if name == "/dev/null" else name
+
+
+def new_path(name):
+    path = path_of(name.rstrip("\t"))
+    return path and path.removeprefix("b/")
+
+
+def header_path(line):
+    names = line.removeprefix("diff --git ")
+    return new_path('"b/' + names.rsplit('"b/', 1)[1] if names.endswith('"') else names[len(names) // 2 + 1:])
 
 
 def section_path(head):
-    for start in ("+++ ", "rename to "):
+    for start, read in (("+++ ", new_path), ("rename to ", path_of)):
         for line in head:
             if line.startswith(start):
-                return path_of(line[len(start):].rstrip("\t"))
+                return read(line[len(start):])
     if any(re.fullmatch(r"Binary files .* and /dev/null differ", line) or line.startswith("deleted file") for line in head):
         return None
-    names = head[0].removeprefix("diff --git ")
-    return path_of('"b/' + names.rsplit('"b/', 1)[1] if names.endswith('"') else names[len(names) // 2 + 1:])
+    return header_path(head[0])
 
 
 def changes_of(diff):
@@ -140,12 +149,20 @@ def read_files(root, paths, left_out):
 
 
 def read_change(diff, root, left_out):
-    changes = changes_of(diff)
+    changes, shown, unread = changes_of(diff), [], []
     added = {path: lines for path, _, lines in changes if path and lines is not None}
-    left_out += [f"{path}: not text, or only its name or mode changed" for path, _, lines in changes if path and lines is None]
+    for path, part, lines in changes:
+        name = path or header_path(part.split("\n", 1)[0])
+        if Path(name).name not in NOT_READ:
+            shown.append(part)
+        elif not path:
+            unread.append(f"{name}: deleted, not read on purpose")
+        if path and lines is None:
+            unread.append(f"{path}: not text, or only its name or mode changed")
     files = read_files(root, added, left_out)
-    shown = "".join(part for path, part, _ in changes if not path or Path(path).name not in NOT_READ)
-    return added, files, cut(shown, MOST_DIFF, "the diff", left_out)
+    diff = cut("".join(shown), MOST_DIFF, "the diff", left_out)
+    left_out += unread
+    return added, files, diff
 
 
 def message(readme, title, body, diff, files, left_out):
@@ -236,7 +253,7 @@ def ask(url, headers, content=None, timeout=60):
 def reason_of(error):
     try:
         answer = json.loads(error.read())
-    except ValueError:
+    except (ValueError, *NETWORK):
         answer = {}
     return f"HTTP {error.code}, {told(answer)}"
 
@@ -305,8 +322,8 @@ def main(env):
             print(json.load(answer)["html_url"])
 
     diff = step("the diff", get_diff)
-    added, files, diff = read_change(diff, Path("change"), left_out)
     body = cut(pull["body"] or "", 20_000, "the text of the pull request", left_out)
+    added, files, diff = read_change(diff, Path("change"), left_out)
     text = message(Path("README.md").read_text(), pull["title"], body, diff, files, left_out)
     token = step("signing in", lambda: sign_in(env))
     said, reason, usage = step("Claude", lambda: think(token, text))
