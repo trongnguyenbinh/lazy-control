@@ -18,7 +18,7 @@ kb:
 
 # Flow: edge switching
 
-This describes the code in `desktop/src/LazyControl.Core`. It has not been tried with a real device. The user's view is in
+This describes the code in `windows/src/LazyControl.Core`. It has not been tried with a real device. The user's view is in
 [Control a device](../uc/control-a-device.md).
 
 ## States

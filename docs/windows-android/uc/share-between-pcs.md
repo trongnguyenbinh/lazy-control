@@ -20,7 +20,7 @@ kb:
 
 This describes the code. Two copies of the app on one PC have paired, connected and shared a text and a picture. It has not been
 tried with two PCs; see part J of the [hardware test](../hardware-test.md). The messages between the PCs are in the
-[contract](../../protocol/pc-link.md).
+[contract](../../../protocol/pc-link.md).
 
 ## Purpose
 
@@ -73,7 +73,7 @@ For files, see [files between PCs](files-between-pcs.md).
 ### With a phone or tablet
 
 An Android device that is paired over the network shares texts and pictures with the PC. This part has been tested only with a simulated phone; see part S of the [hardware test](../hardware-test.md).
-The [design](../superpowers/specs/2026-12-29-android-clipboard-and-manage-design.md) has the reasons.
+The design has the reasons.
 
 1. The user turns on `Shared clipboard with PCs and phones` on the PC. For the device, `Gets what I copy here` and `Sends what is copied there` are off at first, each for one direction.
 2. The app on the device has its own permissions for this PC, also off at first.

@@ -18,8 +18,8 @@ kb:
 
 # Use case: see the photos of a phone
 
-This describes the code of the Windows app. It has not been tried with a phone; see part AB of the [hardware test](../hardware-test.md). The messages are in the [contract](../../protocol/pc-link.md#content-of-a-phone), the reasons in the
-[design](../superpowers/specs/2026-12-29-phone-content-design.md).
+This describes the code of the Windows app. It has not been tried with a phone; see part AB of the [hardware test](../hardware-test.md). The messages are in the [contract](../../../protocol/pc-link.md#content-of-a-phone), the reasons in the
+design.
 
 The page shows only whether the photos of the phone can be seen. Albums, photos, the large view and *Save* do not exist yet. Where they will be, the page has the mark `Not available yet`.
 

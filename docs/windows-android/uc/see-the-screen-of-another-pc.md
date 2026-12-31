@@ -21,7 +21,7 @@ kb:
 Only the core exists: messages, permission, views, pace and the connection for the pictures. The app does not use it yet. It has no
 capture, no window that shows the pictures and no switch, so a user cannot see a screen today. Tests with two peers in one process
 and made-up pictures cover the core; it was not tried between two PCs. The messages are in the
-[contract](../../protocol/pc-link.md), the reasons in the [design](../superpowers/specs/2026-12-29-screen-view-design.md).
+[contract](../../../protocol/pc-link.md), the reasons in the design.
 
 ## Purpose
 

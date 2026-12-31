@@ -101,7 +101,7 @@ class WindowsFileTest {
     }
 
     private fun onWindows(limit: Long, folder: ReceivingFolder, test: suspend CoroutineScope.(Phone) -> Unit) {
-        assumeTrue(WindowsPeer.isBuilt, "LinkPeer is not built. Run: dotnet build desktop/tests/LinkPeer")
+        assumeTrue(WindowsPeer.isBuilt, "LinkPeer is not built. Run: dotnet build windows/tests/LinkPeer")
         transferTest(limit) {
             WindowsPeer.start().use {
                 val phone = Phone(folder, it).connect(this)

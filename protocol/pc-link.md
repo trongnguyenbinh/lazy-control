@@ -692,7 +692,7 @@ An older app of version 4 skips `share`. A new receiver gets nothing from it and
 ## Screens
 
 One PC can show another PC one of its screens or windows, and be controlled in that picture. The *watched* PC sends the pictures, the *watching* PC shows them. A *view* is one screen or window that one PC watches. Both PCs can watch each other at the same time.
-The design is in [the spec](../docs/superpowers/specs/2026-12-29-screen-view-design.md).
+The design is in a spec that is not in this repository.
 
 The watched PC shows its user for the whole time of a view who is watching, with a way to stop it. When it cannot show that, it ends the view with `failed`. What sections 2, 6 and 7 of the spec say about this sign, about the checks for a single window and about safety belongs to this contract.
 
@@ -836,7 +836,7 @@ An older app of version 4 skips `screenState` and never sends it. A new app ther
 ## Terminal
 
 One PC can open a terminal on another PC and type commands there. The *host* is the PC on which the shell runs, the *viewer* the PC on which the user types. A PC can be both at the same time, also towards the same PC.
-The design is in [the spec](../docs/superpowers/specs/2026-12-29-terminal-design.md). What its section 2 says about the permission, the sign that the user of the host sees, the record, the lock, elevation and company PCs belongs to this contract.
+The design is in a spec that is not in this repository. What its section 2 says about the permission, the sign that the user of the host sees, the record, the lock, elevation and company PCs belongs to this contract.
 
 These messages go only between two PCs. One from or to a phone is ignored when it is valid.
 
@@ -1170,7 +1170,7 @@ No message is new. The PC tells with `controlState` whether it takes input, and 
 
 ## Content of a phone
 
-A PC looks through the photos and videos of a phone and lets the phone send chosen ones. "Phone" is the side that gives content, "PC" the side that looks. The design is in [the spec](../docs/superpowers/specs/2026-12-29-phone-content-design.md).
+A PC looks through the photos and videos of a phone and lets the phone send chosen ones. "Phone" is the side that gives content, "PC" the side that looks. The design is in a spec that is not in this repository.
 Its later steps add folders, messages, contacts and calls. They need further values and types, and [Areas and values that come later](#areas-and-values-that-come-later) says what an app does with one that it does not know.
 
 The phone shows its user for the whole time who is looking, with a way to stop it, before the first content goes out. When it cannot show that, the state of every area is `missing`.

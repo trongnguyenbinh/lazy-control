@@ -19,7 +19,7 @@ kb:
 # Use case: share the clipboard with a phone
 
 This describes the code of the Android app. It has not been tried on a device; see part T of the [hardware test](../hardware-test.md). The messages are in the
-[contract](../../protocol/pc-link.md), the reasons in the [design](../superpowers/specs/2026-12-29-android-clipboard-and-manage-design.md). "Device" means an Android phone or tablet.
+[contract](../../../protocol/pc-link.md), the reasons in the design. "Device" means an Android phone or tablet.
 
 ## Purpose
 

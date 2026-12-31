@@ -19,7 +19,7 @@ kb:
 # Use case: control a PC with a phone
 
 This describes the code of the Windows app. It has been tested only with a simulated phone and without real input; see part V of the [hardware test](../hardware-test.md). The messages are in the
-[contract](../../protocol/pc-link.md#control-of-a-pc-by-a-phone), the reasons in the [design](../superpowers/specs/2026-12-29-phone-as-remote-design.md). The other side is in [Use the phone as touchpad](use-the-phone-as-touchpad.md).
+[contract](../../../protocol/pc-link.md#control-of-a-pc-by-a-phone), the reasons in the design. The other side is in [Use the phone as touchpad](use-the-phone-as-touchpad.md).
 
 ## Purpose
 

@@ -25,13 +25,13 @@ service. Work from top to bottom and write the results in [compatibility.md](com
 - Part N needs one PC, step 143 also a device, steps 144 and 145 the PCs of parts J and L.
 - Part Z needs a PC and an Android device with a debug build of the Android app, on the same Wi-Fi.
 - Part AA needs a PC and an Android device with a debug build of the Android app, on the same Wi-Fi. For steps 462 to 474 set `HAS_PHOTOS` in `Parts.kt` to `true` before the build, and use a Windows app that has the page *Photos and files*.
-- Part AB needs a PC and an Android device whose app has part AA, paired over the network. For steps 483 to 492 the app also needs step 1b-A of the [design](superpowers/specs/2026-12-29-phone-content-design.md), because it keeps photos off until then. Step 493 needs a second Android device.
+- Part AB needs a PC and an Android device whose app has part AA, paired over the network. For steps 483 to 492 the app also needs step 1b-A of the design, because it keeps photos off until then. Step 493 needs a second Android device.
 - Part Q needs a device with a position, step 202 a second PC.
 - Part O needs one PC and an Android device with a debug build of the Android app, both on the same Wi-Fi, and *One device* in the Windows app with a position for a phone.
 - Part Y needs two PCs, or a PC and an Android device whose app has notifications, paired over the network. Use messages without private content.
 - Part R needs one PC and an iPhone and an Android phone without the app on the same Wi-Fi. It needs no Bluetooth and no pairing.
 
-Run every command in PowerShell in the `desktop` folder. Do not run the Trial tool and the app at the same time.
+Run every command in PowerShell in the `windows` folder. Do not run the Trial tool and the app at the same time.
 
 Words in `code` or *italics* are the English texts of the app. Permissions are on the *Devices* page, under `Permissions` and under `One device`; `Options` on a tile opens `One device`.
 
@@ -331,7 +331,7 @@ Put the mouse aside. `Tab` and `Shift+Tab` move the focus, `Enter` or `Space` ch
 
 ## O. Control of an Android device over the network
 
-This is the trial of section 11 of the [design](superpowers/specs/2026-12-28-android-lan-control-design.md). The number of its question is in brackets. Pair the device over the network first, and turn Bluetooth off on it.
+This is the trial of section 11 of the design. The number of its question is in brackets. Pair the device over the network first, and turn Bluetooth off on it.
 Steps 154 to 156 need the debug build, USB debugging and the program `LazyControl.Trial` with the path of `adb.exe`: `lan <path of adb.exe> pair` once, then `click`, `drag` or `stop` in place of `pair`. The program is a PC of its own,
 so allow it to control the device as in steps 148 and 149. It opens the page of the delay test itself.
 For `pair` the device is on the same Wi-Fi as the PC and shows its page *Connect*. Choose *Exit* in the tray menu of the real Lazy Control on the PC before the program runs, and start it again for step 155 and after step 156.
@@ -368,7 +368,7 @@ The person who tries it does steps 148 to 153 without help. Texts are those of t
 
 ## P. Typing on an Android device over the network
 
-For Android 13 or later, tried on the Tab S9 after part O. Bluetooth stays off on the device. The number of the question in section 11 of the [design](superpowers/specs/2026-12-28-android-lan-control-design.md) is in brackets.
+For Android 13 or later, tried on the Tab S9 after part O. Bluetooth stays off on the device. The number of the question in section 11 of the design is in brackets.
 Turn the service of Lazy Control off and on once after the update. Use made-up text and a made-up password. All typing is done on the keyboard of the PC while it controls the device, unless a step says otherwise.
 
 | Step | Do | Expected |
@@ -469,7 +469,7 @@ The name of a page or setting on the device may differ from the one here.
 
 ## T. Phone clipboard and managing, Android
 
-The number of the trial in section 14 of the [design](superpowers/specs/2026-12-29-android-clipboard-and-manage-design.md) is in brackets. Use made-up content. Pair the PC and the device again or keep the pairing, and turn on *Stay connected*.
+The number of the trial in section 14 of the design is in brackets. Use made-up content. Pair the PC and the device again or keep the pairing, and turn on *Stay connected*.
 On the PC turn on `Shared clipboard with PCs and phones` and `Manage PCs and phones` under *Settings*, and the three permissions of the device on the *Devices* page. Save all work on the PC before steps 283 to 286.
 
 | Step | Do | Expected |
@@ -557,7 +557,7 @@ For a PC and an Android device that are paired over the network, with a version 
 
 ## W. Phone as touchpad, keyboard and presenter, Android
 
-The number of the trial in section 10 of the [design](superpowers/specs/2026-12-29-phone-as-remote-design.md) is in brackets. Use made-up text. Pair the PC and the device, and turn on `May control this PC` for the device on the *Devices* page of the PC, except for step 340.
+The number of the trial in section 10 of the design is in brackets. Use made-up text. Pair the PC and the device, and turn on `May control this PC` for the device on the *Devices* page of the PC, except for step 340.
 
 | Step | Do | Expected |
 |---|---|---|
@@ -637,7 +637,7 @@ This tries the use case [Share notifications and what is playing](uc/share-notif
 
 ## Z. Notifications and media on an Android device
 
-This tries the use case [Notifications on Android](uc/notifications-on-android.md). The number of the trial in section 10 of the [design](superpowers/specs/2026-12-29-notifications-and-media-design.md) is in brackets. It needs a paired PC whose app has part Y, and made-up messages from a second account. Steps 431 to 436 also need a PC that sends its own notifications. Leave them out when the Windows app cannot do that yet.
+This tries the use case [Notifications on Android](uc/notifications-on-android.md). The number of the trial in section 10 of the design is in brackets. It needs a paired PC whose app has part Y, and made-up messages from a second account. Steps 431 to 436 also need a PC that sends its own notifications. Leave them out when the Windows app cannot do that yet.
 
 | Step | Do | Expected |
 |---|---|---|

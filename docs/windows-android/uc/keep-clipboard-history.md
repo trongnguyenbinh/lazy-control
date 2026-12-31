@@ -20,7 +20,7 @@ kb:
 
 This describes the code. The list, its limits and the page have automated tests or were checked in a browser with sample content. It has not
 been tried with the real clipboard of Windows; see part M of the [hardware test](../hardware-test.md). The reasons are in the
-[design](../superpowers/specs/2026-12-28-clipboard-history-design.md).
+design.
 
 ## Purpose
 

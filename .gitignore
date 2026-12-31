@@ -7,3 +7,15 @@ device.key
 known.json
 ket-qua.txt
 __pycache__/
+/windows/**/bin/
+/windows/**/obj/
+/windows/**/.vs/
+/windows/publish/
+/windows/dist/
+*.user
+.idea/
+/android/.gradle/
+/android/.kotlin/
+/android/**/build/
+/android/local.properties
+!/windows/src/LazyControl.App/

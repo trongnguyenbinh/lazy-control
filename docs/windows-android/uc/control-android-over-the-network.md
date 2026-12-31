@@ -19,7 +19,7 @@ kb:
 # Use case: control an Android device over the network
 
 This describes the code of the Android app. A first trial on a Galaxy Tab S9 (SM-X710, Android 15, Vietnamese) showed that the owner could not find the switch of the service, see step 3 of the set up. The rest has no result here; see parts O and P of the [hardware test](../hardware-test.md). The reasons are in the
-[design](../superpowers/specs/2026-12-28-android-lan-control-design.md), the messages in the [contract](../../protocol/pc-link.md).
+design, the messages in the [contract](../../../protocol/pc-link.md).
 
 ## Purpose
 
