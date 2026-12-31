@@ -136,14 +136,15 @@ internal class Download(
             pause.awaitRunning()
             val current = link.filterNotNull().first { it !== lost }
             try {
-                return question(current).also { silence.end() }
+                return question(current).also { silence.end(current.number) }
             } catch (_: PausedException) {
                 continue
             } catch (_: ConnectionLostException) {
                 lost = current
-                if (current.isSilent) silence.note(current)
+                if (current.hasAnswered) silence.end(current.number)
+                if (current.isSilent) silence.note(current.number)
             } catch (error: ReadRefusedException) {
-                silence.end()
+                silence.end(current.number)
                 throw error
             } catch (error: NoAnswerException) {
                 withoutAnswer++

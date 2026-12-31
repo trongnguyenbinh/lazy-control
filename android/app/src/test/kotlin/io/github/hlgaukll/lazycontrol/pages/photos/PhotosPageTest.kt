@@ -16,7 +16,6 @@ import io.github.hlgaukll.lazycontrol.storage.Settings
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,7 +66,7 @@ class PhotosPageTest {
     }
 
     private fun run(rights: ContentRights = ContentRights(), use: suspend Fixture.() -> Unit) = runBlocking {
-        val scope = CoroutineScope(Dispatchers.Default + Job())
+        val scope = CoroutineScope(coroutineContext + Job())
         try {
             Fixture(folder, scope, rights).use()
         } finally {
@@ -83,6 +82,13 @@ class PhotosPageTest {
         rights(ContentRights(seesPhotos = true, whileLocked = true))
         shown { it.pcs.single().getsFiles }
         withTimeout(5_000) { preferences.choices.first { it.isFilesOn } }
+    }
+
+    @Test
+    fun `allowing files too leaves the other direction as it is`() = run {
+        model.allow("a", whileLocked = false, getsFiles = true)
+        shown { state -> state.pcs.any { it.getsFiles } }
+        assertEquals(listOf<Pair<Boolean?, Boolean?>>(true to null), link.filesAllowed)
     }
 
     @Test

@@ -62,6 +62,17 @@ class ConnectModelTest {
     }
 
     @Test
+    fun `two taps before the page is drawn again do not give back what the first one took`() = with { model ->
+        link.paired.value = listOf(PairedPc("a", "PC", getsFiles = true, getsClipboard = true))
+        model.allow("a", getsFiles = false)
+        model.allow("a", sendsFiles = true)
+        model.allowClipboard("a", getsClipboard = false)
+        model.allowClipboard("a", sendsClipboard = true)
+        val pc = model.shown { state -> state.paired.any { it.sendsClipboard } }.paired.single()
+        assertEquals(PairedPc("a", "PC", sendsFiles = true, sendsClipboard = true), pc)
+    }
+
+    @Test
     fun `the page has the addresses over the cable`() = with { model ->
         addresses.value = listOf("192.168.42.129")
         assertEquals(listOf("192.168.42.129"), model.shown { it.tetherAddresses.isNotEmpty() }.tetherAddresses)

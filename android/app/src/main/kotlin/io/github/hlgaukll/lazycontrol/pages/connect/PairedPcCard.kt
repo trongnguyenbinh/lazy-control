@@ -37,15 +37,15 @@ internal fun PairedPcCard(
             Hint(stringResource(textOf(pc.status(isFilesOn))))
         }
     }
-    SwitchRow(R.drawable.ic_gets_files, stringResource(R.string.connect_gets), pc.getsFiles) { actions.allow(pc.id, it, pc.sendsFiles) }
-    SwitchRow(R.drawable.ic_sends_files, stringResource(R.string.connect_sends), pc.sendsFiles) { actions.allow(pc.id, pc.getsFiles, it) }
+    SwitchRow(R.drawable.ic_gets_files, stringResource(R.string.connect_gets), pc.getsFiles) { actions.allow(pc.id, getsFiles = it) }
+    SwitchRow(R.drawable.ic_sends_files, stringResource(R.string.connect_sends), pc.sendsFiles) { actions.allow(pc.id, sendsFiles = it) }
     val sendsHint = stringResource(R.string.connect_sends_clipboard_hint)
     val managesHint = stringResource(R.string.connect_manages_hint)
     SwitchRow(R.drawable.ic_clipboard, stringResource(R.string.connect_gets_clipboard), pc.getsClipboard, stringResource(R.string.connect_gets_clipboard_hint)) {
-        actions.allowClipboard(pc.id, it, pc.sendsClipboard)
+        actions.allowClipboard(pc.id, getsClipboard = it)
     }
     SwitchRow(R.drawable.ic_clipboard, stringResource(R.string.connect_sends_clipboard), pc.sendsClipboard, sendsHint) {
-        actions.allowClipboard(pc.id, pc.getsClipboard, it)
+        actions.allowClipboard(pc.id, sendsClipboard = it)
     }
     SwitchRow(R.drawable.ic_ring, stringResource(R.string.connect_manages), pc.managesPhone, managesHint) {
         if (it) askForNotices()

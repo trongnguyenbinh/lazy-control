@@ -252,6 +252,24 @@ class HostilePcTest {
     }
 
     @Test
+    fun `an answer that nobody asked for does not start the count of silent connections again`() = transferTest {
+        val pc = Pc(this).connect()
+        pc.offer(first)
+        pc.answer(listOf(FileItem("a", 104_857_600, 0), FileItem("b", 104_857_600, 0)))
+        repeat(8) { pc.readRequest() }
+        pc.staySilent()
+        repeat(8) { pc.readRequest() }
+        pc.fail(4_000_000_000u, ReadFailureReason.UNREADABLE)
+        assertEquals("The answer belongs to no open request.", pc.serving.await())
+        pc.openFiles()
+        repeat(2) {
+            repeat(8) { pc.readRequest() }
+            pc.staySilent()
+        }
+        assertEquals(TransferProblem.NoAnswer, pc.phone.awaitState(TransferState.FAILED).problem)
+    }
+
+    @Test
     fun `a PC that never answers for the list ends the transfer`() = transferTest {
         val pc = Pc(this).connect()
         pc.offer(first)

@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,7 +57,7 @@ class CoreLink(
             val core = created.await()
             failed.value = core == null
             link.value = core
-            core?.events?.filterIsInstance<LinkEvent.PairAgain>()?.collect { event -> changed.update { it + event.id } }
+            if (core != null) pcsToPairAgain(core.events.filterIsInstance<LinkEvent.PairAgain>().map { it.id }, core.connected).collect { changed.value = it }
         }
     }
 
@@ -88,11 +87,11 @@ class CoreLink(
 
     override fun cancelPairing() = withLink { it.cancelPairing() }
 
-    override suspend fun allow(pcId: String, getsFiles: Boolean, sendsFiles: Boolean) = opened().allow(pcId, getsFiles, sendsFiles)
+    override suspend fun allow(pcId: String, getsFiles: Boolean?, sendsFiles: Boolean?) = opened().allow(pcId, getsFiles, sendsFiles)
 
     override suspend fun allowControl(pcId: String, isAllowed: Boolean) = opened().allowControl(pcId, isAllowed)
 
-    override suspend fun allowClipboard(pcId: String, getsClipboard: Boolean, sendsClipboard: Boolean) =
+    override suspend fun allowClipboard(pcId: String, getsClipboard: Boolean?, sendsClipboard: Boolean?) =
         opened().allowClipboard(pcId, getsClipboard, sendsClipboard)
 
     override suspend fun allowManaging(pcId: String, isAllowed: Boolean) = opened().allowManaging(pcId, isAllowed)

@@ -6,6 +6,7 @@ import io.github.hlgaukll.lazycontrol.link.MessageType
 import io.github.hlgaukll.lazycontrol.link.refuse
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -24,9 +25,13 @@ internal class FileLink(private val channel: FilesChannel, private val answers: 
     private val piecesInMemory = Semaphore(OpenRequests.MAX_REQUESTS)
     private val broken = CompletableDeferred<IOException>()
 
+    val number: Long = numbers.incrementAndGet()
+
     @Volatile
     var isSilent = false
         private set
+
+    val hasAnswered: Boolean get() = requests.hasAnswered
 
     suspend fun run(): Unit = coroutineScope {
         launch { throw broken.await() }
@@ -90,5 +95,6 @@ internal class FileLink(private val channel: FilesChannel, private val answers: 
 
     private companion object {
         const val ANSWER_LIMIT = 30_000L
+        val numbers = AtomicLong()
     }
 }

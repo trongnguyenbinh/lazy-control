@@ -189,6 +189,18 @@ class LinkSafetyTest {
     }
 
     @Test
+    fun `a change of one permission leaves the other as it is stored`() = runBlocking<Unit> {
+        val a = link(lower, listOf(KnownPc(higher.id, "Desk", getsFiles = true, sendsClipboard = true)))
+        fun saved() = a.store.saved.single()
+        a.link.allow(higher.id, getsFiles = false)
+        a.link.allow(higher.id, sendsFiles = true)
+        assertTrue(!saved().getsFiles && saved().sendsFiles)
+        a.link.allowClipboard(higher.id, sendsClipboard = false)
+        a.link.allowClipboard(higher.id, getsClipboard = true)
+        assertTrue(saved().getsClipboard && !saved().sendsClipboard)
+    }
+
+    @Test
     fun `a connection from outside the networks is closed`() = runBlocking<Unit> {
         val a = link(lower, known(higher))
         a.sockets.isOffline = true

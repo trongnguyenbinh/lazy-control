@@ -34,3 +34,7 @@ updates:
     groups:
       android-small-updates:
         update-types: [minor, patch]
+    ignore:
+      # Compose 1.13 needs compileSdk 37.1 and the new Slider. Remove this when we move to them.
+      - dependency-name: "androidx.compose:compose-bom"
+        versions: [">=2026.10.00"]

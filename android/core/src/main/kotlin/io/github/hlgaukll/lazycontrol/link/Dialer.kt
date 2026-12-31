@@ -34,7 +34,7 @@ internal class Dialer(
     }
 
     private suspend fun keepConnected(id: String) {
-        var isWarned = false
+        var warnedAfter: Int? = null
         while (true) {
             sessions.awaitNone(id)
             addressesOf(id).first { it.isNotEmpty() }
@@ -47,9 +47,10 @@ internal class Dialer(
             val round = DialRound(stored, addresses, seen, appearanceOf(id), clock, times.shortestRetry)
             ignoringLostConnection(events::failed) {
                 connector.trace.tell(LinkStep.ROUND, NotConnectedException())
+                val held = sessions.countOf(id)
                 val isWrong = dialEach(id, round)
-                if (isWrong && !isWarned) known.find(id)?.let { events.tell(LinkEvent.PairAgain(id, it.name)) }
-                isWarned = isWrong
+                if (isWrong && warnedAfter != held) known.find(id)?.let { events.tell(LinkEvent.PairAgain(id, it.name)) }
+                warnedAfter = held.takeIf { isWrong }
             }
             delay((round.lastDial ?: start) + times.shortestRetry - clock.milliseconds())
             withTimeoutOrNull(start + times.retry - clock.milliseconds()) {
