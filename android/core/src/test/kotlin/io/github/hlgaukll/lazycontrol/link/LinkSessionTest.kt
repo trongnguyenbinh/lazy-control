@@ -5,7 +5,10 @@ import io.github.hlgaukll.lazycontrol.files.OfferId
 import io.github.hlgaukll.lazycontrol.files.OfferKind
 import java.io.IOException
 import java.net.InetSocketAddress
+import java.net.ServerSocket
 import java.net.Socket
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -129,6 +132,29 @@ class LinkSessionTest {
         delay(100)
         assertEquals(listOf<LinkEvent>(LinkEvent.PairAgain(higher.id, "Desk")), events)
         listening.cancel()
+    }
+
+    @Test
+    fun `the user is told again when the certificate changes again after a session`() = runBlocking<Unit> {
+        val wrong = peer(TestIdentities.highest)
+        val server = wrong.listen()
+        val warnings = AtomicInteger()
+        val a = TestLink(lower, null, listOf(KnownPc(higher.id, "Desk", listOf(PcAddress("127.0.0.1", server.localPort))))).also { links += it }
+        val listening = launch(start = CoroutineStart.UNDISPATCHED) { a.link.events.collect { if (it is LinkEvent.PairAgain) warnings.incrementAndGet() } }
+        val serving = launch(Dispatchers.IO) { answerUntilClosed(wrong, server) }
+        try {
+            a.start()
+            eventually { warnings.get() == 1 }
+            val desk = peer(higher)
+            desk.openSession(a.address().port)
+            a.connectedTo(higher)
+            desk.close()
+            eventually { warnings.get() == 2 }
+        } finally {
+            server.close()
+            serving.join()
+            listening.cancel()
+        }
     }
 
     @Test
@@ -399,6 +425,16 @@ class LinkSessionTest {
     private fun known(identity: Identity) = listOf(KnownPc(identity.id, "Desk"))
 
     private fun peer(identity: Identity, version: Int = 4) = FakePeer(identity, version).also { peers += it }
+
+    private fun answerUntilClosed(peer: FakePeer, server: ServerSocket) {
+        while (!server.isClosed) {
+            try {
+                peer.accept(server)
+            } catch (_: IOException) {
+                continue
+            }
+        }
+    }
 
     private suspend fun link(identity: Identity, hub: DiscoveryHub?, known: List<KnownPc> = emptyList(), times: LinkTimes = quick) =
         TestLink(identity, hub, known, times).also {

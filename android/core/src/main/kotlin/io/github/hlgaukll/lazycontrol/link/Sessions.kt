@@ -12,10 +12,14 @@ internal class Sessions(private val ownId: String) {
     private val current = MutableStateFlow(emptyMap<String, Session>())
     private val views = MutableStateFlow(emptyMap<String, ConnectedPc>())
     private val shown = MutableStateFlow(emptyList<ConnectedPc>())
+    private val counts = HashMap<String, Int>()
 
     val connected: StateFlow<List<ConnectedPc>> = shown.asStateFlow()
 
     fun find(id: String): Session? = current.value[id]
+
+    @Synchronized
+    fun countOf(id: String): Int = counts[id] ?: 0
 
     suspend fun awaitControlSent(): Unit = coroutineScope {
         current.value.values.filter { it.isRunning }.forEach { launch { it.awaitControlSent() } }
@@ -49,6 +53,7 @@ internal class Sessions(private val ownId: String) {
         val old = find(session.pcId)
         if (old != null && isOpenedByLower(old) && !isOpenedByLower(session)) return session
         current.update { it + (session.pcId to session) }
+        counts[session.pcId] = countOf(session.pcId) + 1
         views.update { it - session.pcId }
         publish()
         return old

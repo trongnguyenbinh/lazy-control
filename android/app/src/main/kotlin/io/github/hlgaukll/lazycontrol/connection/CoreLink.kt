@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,7 +57,7 @@ class CoreLink(
             val core = created.await()
             failed.value = core == null
             link.value = core
-            core?.events?.filterIsInstance<LinkEvent.PairAgain>()?.collect { event -> changed.update { it + event.id } }
+            if (core != null) pcsToPairAgain(core.events.filterIsInstance<LinkEvent.PairAgain>().map { it.id }, core.connected).collect { changed.value = it }
         }
     }
 
