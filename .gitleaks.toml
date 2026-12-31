@@ -1,0 +1,26 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up tokens in the tests of the Windows app"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^windows/tests/LazyControl\.Tests/Content/ContentMessageTests\.cs$''',
+  '''^windows/tests/LazyControl\.Tests/Network/PcNetworkTests\.cs$''',
+]
+regexes = [
+  '''^0f1e2d3c4b5a69788796a5b4c3d2e1f0$''',
+  '''^00112233445566778899aabbccddeeff$''',
+]
+
+[[allowlists]]
+description = "The made-up password in the examples of the protocol"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^protocol/pc-link\.md$''',
+  '''^protocol/pc-link-samples\.json$''',
+  '''^windows/tests/LazyControl\.Tests/Files/Shared/ShareMessageTests\.cs$''',
+]
+regexes = ['''^aB3dEf-Gh4jKm-Np5qRs-Tu6vWx$''']

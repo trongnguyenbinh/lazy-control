@@ -88,6 +88,53 @@ jobs:
           xcodebuild build-for-testing -quiet -project LazyControlPhone.xcodeproj -scheme LazyControlPhone \
             -destination "generic/platform=iOS Simulator" -derivedDataPath ../target/sim CODE_SIGN_IDENTITY=-
 
+  windows:
+    name: Windows app and tests
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('windows/**/*.csproj') }}
+      - run: dotnet build tests/LinkPeer
+      - run: dotnet test tests/LazyControl.Tests --blame-hang-timeout 5m
+      - run: dotnet test tests/LazyControl.App.Tests --blame-hang-timeout 5m
+        if: ${{ !cancelled() }}
+      - run: dotnet test tests/LazyControl.Trial.Tests --blame-hang-timeout 5m
+        if: ${{ !cancelled() }}
+
+  android:
+    name: Android app and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew --no-daemon :core:build :app:testDebugUnitTest :app:assembleDebug
+
   dependencies:
     name: Dependencies
     runs-on: ubuntu-24.04

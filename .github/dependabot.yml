@@ -16,3 +16,21 @@ updates:
     groups:
       small-updates:
         update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directories: ["/windows/src/*", "/windows/tests/*", "/windows/trials/*"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      windows-small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      android-small-updates:
+        update-types: [minor, patch]
