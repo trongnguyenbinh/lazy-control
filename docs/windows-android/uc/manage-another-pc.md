@@ -19,8 +19,8 @@ kb:
 # Use case: manage another PC
 
 This describes the code. Tests with a replaced machine cover it. No command has been tried on a real PC; see part L of the
-[hardware test](../hardware-test.md). The messages are in the [contract](../../protocol/pc-link.md), the reasons in the
-[design](../superpowers/specs/2026-12-28-manage-pc-design.md).
+[hardware test](../hardware-test.md). The messages are in the [contract](../../../protocol/pc-link.md), the reasons in the
+design.
 
 ## Purpose
 
@@ -81,7 +81,7 @@ Waking depends on the network adapter and its settings on the other PC. Many ada
 
 ## With a phone or tablet
 
-This part has been tested only with a simulated phone; see part S of the [hardware test](../hardware-test.md). The [design](../superpowers/specs/2026-12-29-android-clipboard-and-manage-design.md) has the reasons.
+This part has been tested only with a simulated phone; see part S of the [hardware test](../hardware-test.md). The design has the reasons.
 The device is paired over the network, and `Manage PCs and phones` is on.
 
 **The phone manages this PC.** `May manage this PC` for the phone is off at first. With it, the phone sends the same commands as a managing PC, and this PC checks and answers them in the same way. The

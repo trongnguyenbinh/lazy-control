@@ -1,10 +1,9 @@
-# Documents
+# Windows and Android apps: documents
+
+[@hlgaukll](https://github.com/hlgaukll) wrote these documents for the Windows and Android apps. Where one of them names a design, a plan or a spec, it means an internal document of the original project that is not in this repository.
 
 | Document | Content | Status |
 |---|---|---|
-| [Design spec](superpowers/specs/2026-12-28-lazy-control-design.md) | Goal, platform limits, architecture, safety | Approved, changes listed in its section 11 |
-| [Full features design](superpowers/specs/2026-12-28-desktop-full-features-design.md) | Roadmap of the Windows app in 9 phases, design of phase 1 | Approved |
-| [Desktop plan](superpowers/plans/2026-12-28-lazy-control.md) | Tasks and milestones of the Windows app | In progress |
 | [Control a device](uc/control-a-device.md) | Use case: pair, allow, place, calibrate, control, return | Draft |
 | [Share between PCs](uc/share-between-pcs.md) | Use case: pair two PCs, share mouse, keyboard and clipboard | Draft |
 | [Files between PCs, use case](uc/files-between-pcs.md) | Use case: send files and folders to another PC | Draft |
@@ -25,24 +24,9 @@
 | [See the photos of a phone](uc/see-the-photos-of-a-phone.md) | Use case: look at the photos of an Android device on this PC; only the switch, the connection and the states of the page exist | Draft |
 | [Run automations](uc/run-automations.md) | Use case: lock, mute or show a message when a device connects, leaves, takes control or sends files | Draft |
 | [Use the window](uc/use-the-window.md) | Use case: menu, search, return button, theme | Draft |
-| [Clipboard history](superpowers/specs/2026-12-28-clipboard-history-design.md) | Design of the page *Clipboard* | Draft |
-| [Two PCs plan](superpowers/plans/2026-12-28-two-pcs.md) | Tasks of phase 1 of the full features design | Code finished, not tried with two PCs |
-| [Files between PCs](superpowers/specs/2026-12-28-files-between-pcs-design.md) | Design of the first part of phase 2: send, paste, drag, shelf | Approved |
-| [Files between PCs plan](superpowers/plans/2026-12-28-files-between-pcs.md) | Tasks of that design | In progress |
-| [Shared folder](superpowers/specs/2026-12-29-shared-folder-design.md) | Design of part 2C of phase 2: a folder of one PC as a network drive on others, also for iPhone and iPad | Approved |
-| [Managing the other PC](superpowers/specs/2026-12-28-manage-pc-design.md) | Design of the first part of phase 3: battery, volume, ring, lock, sleep, restart, shut down, wake | Approved |
-| [Managing the other PC plan](superpowers/plans/2026-12-28-manage-pc.md) | Tasks of that design | In progress |
 | [Edge switching](flows/edge-switching.md) | Flow: how input moves between the PC and a device | Draft |
-| [Android app](superpowers/specs/2026-12-28-android-app-design.md) | Parts of the Android app, design of the first one: connecting and files | Approved |
-| [Android app plan](superpowers/plans/2026-12-28-android-files.md) | Tasks of its first part: connecting and files | In progress |
-| [Android control over the network](superpowers/specs/2026-12-28-android-lan-control-design.md) | Mouse and keyboard for a paired Android device without Bluetooth | Draft |
-| [Android clipboard and managing](superpowers/specs/2026-12-29-android-clipboard-and-manage-design.md) | Clipboard between PC and phone, managing the PC from the phone, battery and ringing of the phone | Draft |
-| [Phone as a remote](superpowers/specs/2026-12-29-phone-as-remote-design.md) | Phone as touchpad, keyboard and presenter of a PC | Draft |
-| [Notifications and media](superpowers/specs/2026-12-29-notifications-and-media-design.md) | Notifications of the other device, what is playing there and its buttons | Draft |
-| [Screens](superpowers/specs/2026-12-29-screen-view-design.md) | See and control a screen or a window of another PC in a window | Approved |
-| [Terminal on the other PC](superpowers/specs/2026-12-29-terminal-design.md) | Open a terminal on a paired PC: security, contract, limits | Draft |
-| [Photos, files, calls and messages](superpowers/specs/2026-12-29-phone-content-design.md) | Photos, files, calls and messages of an Android phone on the PC: permissions, contract, order | Draft |
 | [Trial of screen capture](screen-trial.md) | Results of the first trials for the design of screens | Draft |
 | [Hardware test](hardware-test.md) | Ordered checklist for a person with a Bluetooth adapter and a device | Draft, not run yet |
 | [Compatibility](compatibility.md) | Results on real devices | Draft, no device tested yet |
-| [Protocol](../protocol/README.md) | Contract between the PC and the companion apps | Draft |
+| [Protocol over the network](../../protocol/pc-link.md) | Contract between paired computers and phones on the same network | Draft |
+| [Protocol over Bluetooth](../../protocol/README.md) | Contract between the PC and the companion apps | Draft |

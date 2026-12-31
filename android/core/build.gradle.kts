@@ -10,7 +10,7 @@ val androidTenApi = JvmTarget.JVM_1_8
 val testTarget = JvmTarget.JVM_17
 val protocolSamples = rootProject.layout.projectDirectory.file("../protocol/pc-link-samples.json").asFile
 val linkPeer = rootProject.layout.projectDirectory
-    .file("../desktop/tests/LinkPeer/bin/Debug/net10.0-windows10.0.22000.0/LinkPeer.exe").asFile
+    .file("../windows/tests/LinkPeer/bin/Debug/net10.0-windows10.0.22000.0/LinkPeer.exe").asFile
 
 dependencies {
     api(libs.coroutines.core)

@@ -18,8 +18,8 @@ kb:
 
 # Use case: share notifications and what is playing
 
-This describes the code of the Windows app. It has not been tried with a second device; see part Y of the [hardware test](../hardware-test.md). The messages are in the [contract](../../protocol/pc-link.md), the reasons in the
-[design](../superpowers/specs/2026-12-29-notifications-and-media-design.md).
+This describes the code of the Windows app. It has not been tried with a second device; see part Y of the [hardware test](../hardware-test.md). The messages are in the [contract](../../../protocol/pc-link.md), the reasons in the
+design.
 
 ## Purpose
 

@@ -20,7 +20,7 @@ kb:
 
 This describes the code. Two copies of the app on one PC have sent a file of 4.7 GB and a folder with 10,000 files, checked with SHA-256.
 It has not been tried with two PCs; see part K of the [hardware test](../hardware-test.md). The messages are in the
-[contract](../../protocol/pc-link.md), the reasons in the [design](../superpowers/specs/2026-12-28-files-between-pcs-design.md).
+[contract](../../../protocol/pc-link.md), the reasons in the design.
 
 ## Purpose
 

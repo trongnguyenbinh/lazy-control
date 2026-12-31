@@ -3,7 +3,7 @@
 - Status: draft
 - Date: 2026-12-28
 - Covers: the whole Windows app and the whole Android app, with pages for features that do not exist yet
-- Feature list: section 5 of the [full feature design](../superpowers/specs/2026-12-28-desktop-full-features-design.md) and the parts of the [Android app](../superpowers/specs/2026-12-28-android-app-design.md)
+- Feature list: section 5 of the full feature design and the parts of the Android app
 
 Open `windows.html` or `android.html` with a double click. They need no server and load nothing from the network. All content is invented.
 A button without an effect in the prototype says so in the dark bar at the top.
@@ -223,7 +223,7 @@ Not decided, and therefore not said in the texts of the app:
 
 | Row | Open point |
 |---|---|
-| Android, *Screen*, *Wireless debugging* | Whether the screen and apps in windows need it is decided in part A6. Mouse and keyboard over the network do not, see the [spec](../superpowers/specs/2026-12-28-android-lan-control-design.md) |
+| Android, *Screen*, *Wireless debugging* | Whether the screen and apps in windows need it is decided in part A6. Mouse and keyboard over the network do not, see the spec |
 | *Messages and calls*, iPhone over Bluetooth | Calls only after a trial, phase 9 |
 | *Remote and Deck*, gamepad as a real controller; *Sound and media*, microphone for other apps | Which driver, phase 7 |
 | *Screens*, AirPlay | Whether it is built, phase 9 |
@@ -236,7 +236,7 @@ page *General* is new, and the app says *this device* where the design still say
 | Page | Needs |
 |---|---|
 | Home, Connect, Files, Share page, notification of a transfer | Part A1: session, pairing, switch *Files*, two permissions per PC, transfers, shelf of the PC, *Stay connected* |
-| Home, card of the PC | A2: `manage` and `manageState` of the contract. The app shows them, see [clipboard and managing](../superpowers/specs/2026-12-29-android-clipboard-and-manage-design.md) |
+| Home, card of the PC | A2: `manage` and `manageState` of the contract. The app shows them, see clipboard and managing |
 | Clipboard, Notifications, Activity | A3: new messages in `protocol/` for notifications. `text` and `picture` go in both directions. The switch and the list of the page are not built |
 | Remote and Deck | A4: input from a phone is in the contract. The buttons of the Deck are missing |
 | Screen, Camera, Sound | A6 |

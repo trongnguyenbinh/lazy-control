@@ -100,7 +100,7 @@ Every address that is not part of the link gets the same answer 404, also with a
 
 ## API and database
 
-The app has no database. The web server answers `/<secret>` with the page and `/<secret>/<number>` with a file. This is not part of the [contract](../../protocol/README.md) between the apps.
+The app has no database. The web server answers `/<secret>` with the page and `/<secret>/<number>` with a file. This is not part of the [contract](../../../protocol/README.md) between the apps.
 
 ## Settings
 

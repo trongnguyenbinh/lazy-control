@@ -1,22 +1,13 @@
 use lazy_link::message::{Connection, Decoder, Kind};
 use lazy_link::pairing::{digits, sha256};
 use serde_json::Value;
-use std::io::Write;
 
 const FILE_TYPES: std::ops::RangeInclusive<u64> = 17..=23;
 
-fn samples() -> Option<Value> {
-    let read = std::env::var("PC_LINK_SAMPLES")
-        .map_err(|_| "PC_LINK_SAMPLES is not set".to_owned())
-        .and_then(|path| std::fs::read(&path).map_err(|error| format!("{path}: {error}")));
-    match read {
-        Ok(content) => Some(serde_json::from_slice(&content).unwrap()),
-        Err(reason) => {
-            let line = format!("\nSKIPPED {}: {reason}\n", std::thread::current().name().unwrap_or("samples"));
-            std::io::stderr().write_all(line.as_bytes()).unwrap();
-            None
-        }
-    }
+fn samples() -> Value {
+    let path = std::env::var("PC_LINK_SAMPLES").unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../protocol/pc-link-samples.json").to_owned());
+    let content = std::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
+    serde_json::from_slice(&content).unwrap()
 }
 
 fn bytes(text: &str) -> Vec<u8> {
@@ -74,37 +65,37 @@ fn invalid(samples: &Value, group: &str) -> usize {
 
 #[test]
 fn valid_messages() {
-    let Some(samples) = samples() else { return };
+    let samples = samples();
     assert_eq!(valid(&samples, "messages"), 30);
 }
 
 #[test]
 fn valid_messages_with_a_phone() {
-    let Some(samples) = samples() else { return };
+    let samples = samples();
     assert_eq!(valid(&samples, "phoneMessages"), 11);
 }
 
 #[test]
 fn valid_messages_of_a_remote_phone() {
-    let Some(samples) = samples() else { return };
+    let samples = samples();
     assert_eq!(valid(&samples, "remoteMessages"), 29);
 }
 
 #[test]
 fn invalid_messages() {
-    let Some(samples) = samples() else { return };
+    let samples = samples();
     assert_eq!(invalid(&samples, "invalid"), 38);
 }
 
 #[test]
 fn invalid_messages_with_a_phone() {
-    let Some(samples) = samples() else { return };
+    let samples = samples();
     assert_eq!(invalid(&samples, "phoneInvalid"), 3);
 }
 
 #[test]
 fn clipboard_content() {
-    let Some(samples) = samples() else { return };
+    let samples = samples();
     for (group, accepted) in [("accepted", true), ("refused", false)] {
         for sample in samples["clipboard"][group].as_array().unwrap() {
             let kind = Kind::of(sample["type"].as_u64().unwrap() as u8).unwrap();
@@ -116,7 +107,7 @@ fn clipboard_content() {
 
 #[test]
 fn pairing_digits() {
-    let Some(samples) = samples() else { return };
+    let samples = samples();
     for sample in samples["pairing"].as_array().unwrap() {
         let text = |name: &str| sample[name].as_str().unwrap();
         let (a, b) = (bytes(text("numberA")), bytes(text("numberB")));
@@ -131,9 +122,10 @@ fn pairing_digits() {
 #[cfg(target_os = "macos")]
 fn typing_of_a_phone() {
     use lazy_link::typing::TypedText;
+    use std::io::Write;
     use std::process::{Command, Stdio};
 
-    let Some(samples) = samples() else { return };
+    let samples = samples();
     let entries = samples["remoteTyping"].as_array().unwrap();
     let mut asked = Vec::new();
     for step in entries.iter().flat_map(|entry| entry["steps"].as_array().unwrap()) {

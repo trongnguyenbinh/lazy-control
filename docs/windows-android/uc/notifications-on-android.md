@@ -19,7 +19,7 @@ kb:
 # Use case: notifications on Android
 
 This describes the code of the Android app. It has not been tried on a device; see part Z of the [hardware test](../hardware-test.md). The messages are in the
-[contract](../../protocol/pc-link.md#notifications), the reasons in the [design](../superpowers/specs/2026-12-29-notifications-and-media-design.md). "Device" means an Android phone or tablet.
+[contract](../../../protocol/pc-link.md#notifications), the reasons in the design. "Device" means an Android phone or tablet.
 
 ## Purpose
 

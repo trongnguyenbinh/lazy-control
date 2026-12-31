@@ -41,7 +41,7 @@ class WindowsShareTest {
 
     @Test
     fun `clipboard, managing and ringing work with Windows`() = runBlocking<Unit> {
-        assumeTrue(WindowsPeer.isBuilt, "LinkPeer is not built. Run: dotnet build desktop/tests/LinkPeer")
+        assumeTrue(WindowsPeer.isBuilt, "LinkPeer is not built. Run: dotnet build windows/tests/LinkPeer")
         WindowsPeer.start().use { windows ->
             val (id, port) = windows.expect("ready").split(' ').drop(1)
             val phone = TestLink(TestIdentities.below(id), times = LinkTimes(), clock = clock, clipboard = clipboard, phone = managed, pcs = pcs)

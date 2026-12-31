@@ -18,8 +18,8 @@ kb:
 
 # Use case: use the phone as touchpad
 
-This describes the code of the Android app. It has not been tried on a device; see part W of the [hardware test](../hardware-test.md). The messages are in the [contract](../../protocol/pc-link.md), the reasons in the
-[design](../superpowers/specs/2026-12-29-phone-as-remote-design.md). "Device" means an Android phone or tablet. The other side is in [Control a PC with a phone](control-a-pc-with-a-phone.md).
+This describes the code of the Android app. It has not been tried on a device; see part W of the [hardware test](../hardware-test.md). The messages are in the [contract](../../../protocol/pc-link.md), the reasons in the
+design. "Device" means an Android phone or tablet. The other side is in [Control a PC with a phone](control-a-pc-with-a-phone.md).
 
 ## Purpose
 
@@ -98,7 +98,7 @@ goes to that one in the same way. It is deleted when its PC is removed. A passwo
 - The field asks the keyboard not to learn from it. The keyboard app sees everything that is typed, and the page says so.
 - The device never sends input while a PC controls it. Its pages are covered then.
 - A correction changes only text that was sent since the last click, wheel step or other key. The app does not see the cursor of the PC.
-  So it never finishes a correction after Windows stopped taking input or control ended: another window or place can have the cursor by then, and Backspace would delete text that the phone did not send. The [contract](../../protocol/pc-link.md#control-of-a-pc-by-a-phone) forbids it for the same reason.
+  So it never finishes a correction after Windows stopped taking input or control ended: another window or place can have the cursor by then, and Backspace would delete text that the phone did not send. The [contract](../../../protocol/pc-link.md#control-of-a-pc-by-a-phone) forbids it for the same reason.
 
 ## Not checked
 

@@ -26,7 +26,7 @@ class WindowsRemoteTest {
 
     @Test
     fun `the phone controls Windows, is refused, stopped and allowed again`() = runBlocking<Unit> {
-        assumeTrue(WindowsPeer.isBuilt, "LinkPeer is not built. Run: dotnet build desktop/tests/LinkPeer")
+        assumeTrue(WindowsPeer.isBuilt, "LinkPeer is not built. Run: dotnet build windows/tests/LinkPeer")
         WindowsPeer.start().use { windows ->
             val (id, port) = windows.expect("ready").split(' ').drop(1)
             val phone = TestLink(TestIdentities.below(id), times = LinkTimes(), clock = clock, controlled = device, steered = steered)

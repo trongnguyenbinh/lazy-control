@@ -2,8 +2,8 @@
 
 - Status: draft
 - Date: 2026-12-29
-- Answers trials 1 to 4 of the [design for screens](superpowers/specs/2026-12-29-screen-view-design.md), section 11
-- Program: `desktop/trials/ScreenTrial`. It is not part of the app and is not installed
+- Answers trials 1 to 4 of the design for screens, section 11
+- Program: `windows/trials/ScreenTrial`. It is not part of the app and is not installed
 
 Result: option C works inside one PC. At 1920 x 1080, with hardware coding and direct copy, it carried every picture that the test window drew, 53 to 59 per second, and at 2560 x 1600 it held 30 per second. So the next steps of the design use it. At 3840 x 2160 it reached 27.5 of 30 with too much delay.
 
@@ -63,7 +63,7 @@ Limits of these numbers:
 ## Run it again
 
 ```text
-cd desktop/trials/ScreenTrial
+cd windows/trials/ScreenTrial
 dotnet run -c Release -- run content=hard seconds=40 screen=-2560,2560
 dotnet run -c Release -- border seconds=15 screen=-2560,2560
 ```

@@ -19,7 +19,7 @@ kb:
 # Use case: connect over a USB cable
 
 This describes the code of the Android app, and of the Windows app for a disabled adapter. In the first trial, on a PC managed by an organisation, Windows recognised the adapter but it was disabled, so nothing connected. No other trial was made; see part X of the [hardware test](../hardware-test.md). The messages are those of the
-[contract](../../protocol/pc-link.md), which did not change. "Device" means an Android phone or tablet.
+[contract](../../../protocol/pc-link.md), which did not change. "Device" means an Android phone or tablet.
 
 ## Purpose
 

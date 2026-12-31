@@ -19,7 +19,7 @@ kb:
 # Use case: show photos to a PC
 
 This describes the code of the Android app. It has not been tried on a device; see part AA of the [hardware test](../hardware-test.md). The messages are in the
-[contract](../../protocol/pc-link.md#content-of-a-phone), the reasons in the [design](../superpowers/specs/2026-12-29-phone-content-design.md). "Device" means an Android phone or tablet.
+[contract](../../../protocol/pc-link.md#content-of-a-phone), the reasons in the design. "Device" means an Android phone or tablet.
 
 Only the first step exists: permissions, state, connection and notification. The app cannot list or send photos yet. Until it can, it tells every PC that photos are `off`, whatever the user allowed. The page says so.
 

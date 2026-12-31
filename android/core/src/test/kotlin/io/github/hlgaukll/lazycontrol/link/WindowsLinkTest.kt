@@ -22,7 +22,7 @@ class WindowsLinkTest {
 
     @BeforeEach
     fun start() = runBlocking {
-        assumeTrue(WindowsPeer.isBuilt, "LinkPeer is not built. Run: dotnet build desktop/tests/LinkPeer")
+        assumeTrue(WindowsPeer.isBuilt, "LinkPeer is not built. Run: dotnet build windows/tests/LinkPeer")
         windows = WindowsPeer.start()
         val ready = windows.expect("ready").split(' ')
         id = ready[1]
