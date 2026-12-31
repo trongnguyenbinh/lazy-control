@@ -78,7 +78,7 @@ final class Model {
             platform.model = self
             follow()
         } catch {
-            fault = t("open.failed", error.localizedDescription)
+            fault = error.localizedDescription
         }
     }
 

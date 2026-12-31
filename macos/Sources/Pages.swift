@@ -10,7 +10,7 @@ struct MainWindow: SwiftUI.View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     header
-                    if let fault = model.fault { Banner(tone: .bad, text: fault) }
+                    if let fault = model.fault { Banner(tone: .bad, text: t("open.failed", fault)) }
                     if !model.snapshot.isSaved { Banner(tone: .bad, text: Texts.unsaved) }
                     page
                 }

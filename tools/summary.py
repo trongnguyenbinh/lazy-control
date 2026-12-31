@@ -68,7 +68,7 @@ def main(folder):
     for machine in NAMES:
         rows.update(tally(machine, events(folder / machine)))
         reports += [f"{NAMES[machine]}: {path.name}" for path in sorted((folder / machine).glob("*")) if path.suffix in (".ips", ".txt")]
-    (folder / "summary.html").write_text(page(rows, reports))
+    print(page(rows, reports))
 
 
 def check():

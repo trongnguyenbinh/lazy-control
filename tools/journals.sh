@@ -35,4 +35,4 @@ else
     echo "iPhone: skipped, LAZY_PHONE is not set"
 fi
 
-python3 -I "$here/summary.py" "$to" && echo "$to/summary.html"
+python3 -I "$here/summary.py" "$to" > "$to/summary.html" && echo "$to/summary.html"

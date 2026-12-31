@@ -19,6 +19,8 @@ struct Window {
     window: adw::ApplicationWindow,
     title: adw::WindowTitle,
     body: gtk::Box,
+    language_place: gtk::Box,
+    language: Cell<Language>,
     add: gtk::Button,
     back: gtk::Button,
     is_pairing: Cell<bool>,
@@ -45,7 +47,9 @@ pub fn open(app: &adw::Application, parts: Parts, mut changes: UnboundedReceiver
         bar.pack_end(&picture);
     }
     bar.pack_start(&add);
-    let body = gtk::Box::builder()
+    let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(SPACING).build();
+    let language_place = gtk::Box::new(gtk::Orientation::Vertical, SPACING);
+    let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(SPACING)
         .margin_top(SPACING)
@@ -53,20 +57,36 @@ pub fn open(app: &adw::Application, parts: Parts, mut changes: UnboundedReceiver
         .margin_start(SPACING)
         .margin_end(SPACING)
         .build();
-    let clamp = adw::Clamp::builder().maximum_size(560).child(&body).build();
+    column.append(&body);
+    column.append(&language_place);
+    let clamp = adw::Clamp::builder().maximum_size(560).child(&column).build();
     let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&clamp).build();
     let all = gtk::Box::new(gtk::Orientation::Vertical, 0);
     all.append(&bar);
     all.append(&scroll);
     let window = adw::ApplicationWindow::builder().application(app).title("Lazy Control").default_width(520).default_height(680).content(&all).build();
     window.set_hide_on_close(true);
-    let own = Rc::new(Window { parts, window, title, body, add, back, is_pairing: Cell::new(false), typed: RefCell::default(), shown: RefCell::default() });
+    let language = Cell::new(Language::saved(&parts.folder));
+    let own = Rc::new(Window {
+        parts,
+        window,
+        title,
+        body,
+        language_place,
+        language,
+        add,
+        back,
+        is_pairing: Cell::new(false),
+        typed: RefCell::default(),
+        shown: RefCell::default(),
+    });
     for (button, is_pairing) in [(&own.add, true), (&own.back, false)] {
         let weak = Rc::downgrade(&own);
         button.connect_clicked(move |_| with(&weak, |own| own.go(is_pairing)));
     }
     let weak = Rc::downgrade(&own);
     app.connect_screensaver_active_notify(move |_| with(&weak, |own| own.tell_host(own.parts.access.now())));
+    own.draw_language(true);
     own.draw();
     own.window.present();
     let following = own.clone();
@@ -178,6 +198,7 @@ impl Window {
         name_button(&self.back, t("do.back"));
         self.add.set_visible(!is_pairing);
         self.back.set_visible(*is_pairing);
+        self.language_place.set_visible(!is_pairing);
         self.title.set_subtitle(&texts::control(snapshot));
         if *is_pairing {
             self.draw_pairing(snapshot);
@@ -229,7 +250,6 @@ impl Window {
         }
         let weak = Rc::downgrade(self);
         self.body.append(&button("journal", t("page.journal"), "", move || with(&weak, |own| crate::journal::open(&own.window, &own.parts.engine))));
-        self.body.append(&self.language_row());
         let app = self.window.application();
         let engine = self.parts.engine.clone();
         self.body.append(&button("quit", t("do.quit"), "flat", move || {
@@ -240,10 +260,15 @@ impl Window {
         }));
     }
 
-    fn language_row(self: &Rc<Self>) -> adw::PreferencesGroup {
+    fn draw_language(self: &Rc<Self>, is_saved: bool) {
+        while let Some(child) = self.language_place.first_child() {
+            self.language_place.remove(&child);
+        }
+        if !is_saved {
+            self.language_place.append(&note(t("saved.not"), "warning"));
+        }
         let names = gtk::StringList::new(&Language::ALL.map(Language::title));
-        let chosen = Language::saved(&self.parts.folder);
-        let place = Language::ALL.iter().position(|language| *language == chosen).unwrap_or(0);
+        let place = Language::ALL.iter().position(|language| *language == self.language.get()).unwrap_or(0);
         let row = adw::ComboRow::builder().name("language").title(t("language.title")).model(&names).selected(place as u32).build();
         let weak = Rc::downgrade(self);
         row.connect_selected_notify(move |row| {
@@ -252,14 +277,13 @@ impl Window {
         });
         let group = adw::PreferencesGroup::new();
         group.add(&row);
-        group
+        self.language_place.append(&group);
     }
 
     fn speak(self: &Rc<Self>, language: Language) {
-        if !language.save(&self.parts.folder) {
-            eprintln!("The language was not saved.");
-        }
+        self.language.set(language);
         language.apply();
+        self.draw_language(language.save(&self.parts.folder));
         *self.shown.borrow_mut() = None;
         self.draw();
     }
