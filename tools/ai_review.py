@@ -18,6 +18,7 @@ MOST_INLINE = 10
 NOT_READ = ("Cargo.lock", "LICENSE")
 RANKS = ("high", "medium", "low")
 TRY_AGAIN = (429, 500, 502, 503, 529)
+NETWORK = (urllib.error.URLError, http.client.HTTPException, OSError)
 
 SYSTEM = """You review one pull request of Lazy Control, which shares a mouse and keyboard between a Mac, an Ubuntu computer and an iPhone.
 
@@ -67,25 +68,51 @@ class Failed(Exception):
 def path_of(name):
     if name.startswith('"'):
         name = name.strip('"').encode("latin-1", "replace").decode("unicode_escape").encode("latin-1", "replace").decode("utf-8", "replace")
-    return None if name == "/dev/null" else name.removeprefix("b/")
+    return None if name == "/dev/null" else name
 
 
-def added_lines(diff):
-    added, path, number, old, new = {}, None, 0, 0, 0
-    for line in diff.split("\n"):
+def new_path(name):
+    path = path_of(name.rstrip("\t"))
+    return path and path.removeprefix("b/")
+
+
+def header_path(line):
+    names = line.removeprefix("diff --git ")
+    return new_path('"b/' + names.rsplit('"b/', 1)[1] if names.endswith('"') else names[len(names) // 2 + 1:])
+
+
+def section_path(head):
+    for start, read in (("+++ ", new_path), ("rename to ", path_of)):
+        for line in head:
+            if line.startswith(start):
+                return read(line[len(start):])
+    if any(re.fullmatch(r"Binary files .* and /dev/null differ", line) or line.startswith("deleted file") for line in head):
+        return None
+    return header_path(head[0])
+
+
+def changes_of(diff):
+    found = []
+    for part in re.split(r"(?m)^(?=diff --git )", diff)[1:]:
+        lines = part.split("\n")
+        start = next((at for at, line in enumerate(lines) if line.startswith("@@ ")), len(lines))
+        found.append((section_path(lines[:start]), part, added_lines(lines[start:])))
+    return found
+
+
+def added_lines(lines):
+    if not lines:
+        return None
+    added, number, old, new = set(), 0, 0, 0
+    for line in lines:
         if old > 0 or new > 0:
             if line.startswith("+"):
-                if path:
-                    added[path].add(number)
+                added.add(number)
                 number, new = number + 1, new - 1
             elif line.startswith("-"):
                 old -= 1
             elif not line.startswith("\\"):
                 number, old, new = number + 1, old - 1, new - 1
-        elif line.startswith("+++ "):
-            path = path_of(line[4:].rstrip("\t"))
-            if path:
-                added.setdefault(path, set())
         elif found := re.match(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line):
             old, number, new = int(found[1] or 1), int(found[2]), int(found[3] or 1)
     return added
@@ -119,6 +146,23 @@ def read_files(root, paths, left_out):
         total += len(text)
         files.append((name, "\n".join(f"{number}: {line}" for number, line in enumerate(text.split("\n"), 1))))
     return files
+
+
+def read_change(diff, root, left_out):
+    changes, shown, unread = changes_of(diff), [], []
+    added = {path: lines for path, _, lines in changes if path and lines is not None}
+    for path, part, lines in changes:
+        name = path or header_path(part.split("\n", 1)[0])
+        if Path(name).name not in NOT_READ:
+            shown.append(part)
+        elif not path:
+            unread.append(f"{name}: deleted, not read on purpose")
+        if path and lines is None:
+            unread.append(f"{path}: not text, or only its name or mode changed")
+    files = read_files(root, added, left_out)
+    diff = cut("".join(shown), MOST_DIFF, "the diff", left_out)
+    left_out += unread
+    return added, files, diff
 
 
 def message(readme, title, body, diff, files, left_out):
@@ -187,6 +231,8 @@ def review(result, added, usage, commit, left_out, may_inline=True):
         body.append(f"{len(rest) - 20} more are left out here.")
     if left_out:
         body.append("Not read, or not in full:\n" + "\n".join(f"- {quiet(line, 300)}" for line in left_out[:30]))
+    if len(left_out) > 30:
+        body.append(f"{len(left_out) - 30} more were not read.")
     body.append(f"<sub>{cost(usage)}</sub>")
     comments = [{"path": finding["path"], "line": finding["line"], "side": "RIGHT", "body": said(finding)} for finding in inline]
     return {"commit_id": commit, "event": "COMMENT", "body": "\n\n".join(body)[:60_000], "comments": comments}
@@ -207,7 +253,7 @@ def ask(url, headers, content=None, timeout=60):
 def reason_of(error):
     try:
         answer = json.loads(error.read())
-    except ValueError:
+    except (ValueError, *NETWORK):
         answer = {}
     return f"HTTP {error.code}, {told(answer)}"
 
@@ -217,7 +263,7 @@ def step(name, act):
         return act()
     except urllib.error.HTTPError as error:
         raise Failed(f"{name}: {reason_of(error)}") from None
-    except (urllib.error.URLError, http.client.HTTPException, OSError) as error:
+    except NETWORK as error:
         raise Failed(f"{name}: {type(error).__name__}") from None
 
 
@@ -276,10 +322,8 @@ def main(env):
             print(json.load(answer)["html_url"])
 
     diff = step("the diff", get_diff)
-    added = added_lines(diff)
-    files = read_files(Path("change"), added, left_out)
-    diff = cut(diff, MOST_DIFF, "the diff", left_out)
     body = cut(pull["body"] or "", 20_000, "the text of the pull request", left_out)
+    added, files, diff = read_change(diff, Path("change"), left_out)
     text = message(Path("README.md").read_text(), pull["title"], body, diff, files, left_out)
     token = step("signing in", lambda: sign_in(env))
     said, reason, usage = step("Claude", lambda: think(token, text))
@@ -292,6 +336,8 @@ def main(env):
             raise Failed(f"posting: {reason_of(error)}") from None
         print(f"Posting without comments at lines: {reason_of(error)}")
         step("posting", lambda: post(review(result, added, usage, commit, left_out, may_inline=False)))
+    except NETWORK as error:
+        raise Failed(f"posting: {type(error).__name__}") from None
 
 
 if __name__ == "__main__":
