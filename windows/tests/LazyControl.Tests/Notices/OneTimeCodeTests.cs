@@ -1,0 +1,67 @@
+using LazyControl.Core;
+
+namespace LazyControl.Tests.Notices;
+
+public sealed class OneTimeCodeTests
+{
+    [Theory]
+    [InlineData("Example", "Your code is 123456")]
+    [InlineData("Example", "4821 is your verification code.")]
+    [InlineData("OTP", "Use 12345678 to sign in")]
+    [InlineData("Example", "G-123456 is your verification code")]
+    [InlineData("Example", "Your code: 123-456")]
+    [InlineData("Example", "Your code: 123 456")]
+    [InlineData("Example", "Security code\nA1B2C3")]
+    [InlineData("Example", "PIN:0042")]
+    [InlineData("Ngân hàng", "Mã xác thực của bạn là 482913")]
+    [InlineData("Ngân hàng", "Ma xac thuc cua ban la 482913")]
+    [InlineData("Ngân hàng", "Mã OTP: 4829")]
+    [InlineData("Ngân hàng", "Ma\u0303 của bạn: 4829")]
+    [InlineData("Mật khẩu một lần", "482913")]
+    [InlineData("Bank", "Ma cua ban la 123456")]
+    [InlineData("Bank", "Ma kich hoat: 123456")]
+    [InlineData("Zalo", "Ma dang nhap Zalo cua ban: 1234")]
+    [InlineData("Bank", "MA GD 123456")]
+    [InlineData("Example", "Your code: 123\u00a0456")]
+    [InlineData("Example", "Your code: 123\u202f456")]
+    [InlineData("Example", "Your code: 123\u2013456")]
+    [InlineData("Example", "Your code: 123.456")]
+    [InlineData("Example", "Your code: 12 34 56")]
+    [InlineData("Example", "Your code: 12-34-56")]
+    [InlineData("Example", "Your code: 1 2 3 4 5 6")]
+    [InlineData("Example", "Your code: \uff11\uff12\uff13\uff14\uff15\uff16")]
+    [InlineData("Example", "Your code: 123\u200b456")]
+    [InlineData("Example", "Your co\u00adde: 123456")]
+    [InlineData("Example", "Your code: 123\u0001456")]
+    [InlineData("Example", "\ud83d\ude00 Your code: 1\ufe0f\u20e32\ufe0f\u20e33\ufe0f\u20e34\ufe0f\u20e3")]
+    [InlineData("Example", "Your security token: 123456")]
+    [InlineData("Example", "Confirmation number to enter: 123456")]
+    [InlineData("Example", "Your OTP123456")]
+    [InlineData("Example", "code123456")]
+    [InlineData("Example", "Your Slack code is ABC-123")]
+    [InlineData("Example", "Your code is ABC 123")]
+    [InlineData("Example", "Your code is ab12cd")]
+    [InlineData("Example", "Use 123456 to sign in")]
+    [InlineData("Example", "123456 is your authentication number")]
+    [InlineData("Example", "Enter 123456 to confirm your login")]
+    [InlineData("Example", "Verifying 123456")]
+    [InlineData("Example", "Your verified number 123456")]
+    [InlineData("Ngân hàng", "Mã kích hoạt: 123456")]
+    [InlineData("Zalo", "Dùng 123456 để đăng nhập")]
+    public void FindsACode(string title, string text) => Assert.True(OneTimeCode.IsIn(title, text));
+
+    [Theory]
+    [InlineData("Lan", "Are you coming at 7?")]
+    [InlineData("Lan", "The meeting is in 2026")]
+    [InlineData("Lan", "The code is in the drawer")]
+    [InlineData("Lan", "Your code is 123")]
+    [InlineData("Lan", "Your code is 123456789")]
+    [InlineData("Lan", "Mama paid 5000 for the decoder")]
+    [InlineData("Lan", "Em bảo mà, 5000 là đủ")]
+    [InlineData("Lan", "It starts at 19:30 in room 12")]
+    [InlineData(null, null)]
+    public void LeavesOtherTextsAlone(string? title, string? text) => Assert.False(OneTimeCode.IsIn(title, text));
+
+    [Fact]
+    public void HalfACharacterDoesNotStopTheSearch() => Assert.True(OneTimeCode.IsIn("Example", "\ud83d Your code is 123456"));
+}

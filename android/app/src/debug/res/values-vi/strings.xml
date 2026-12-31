@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="touch_test">Thử chạm</string>
+    <string name="touch_test_hint">Mỗi lần chạm ở đây đều được báo cho chương trình thử trên PC.</string>
+</resources>

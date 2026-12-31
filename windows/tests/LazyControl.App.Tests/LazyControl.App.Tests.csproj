@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Compile Include="..\LazyControl.Tests\Manage\ManualClock.cs" Link="ManualClock.cs" />
+    <Compile Include="..\LazyControl.Tests\Manage\Fakes.cs" Link="Fakes.cs" />
+    <Compile Include="..\LazyControl.Tests\Notices\NoticeFakes.cs" Link="NoticeFakes.cs" />
+    <Compile Include="..\LazyControl.Tests\PoolThreads.cs" Link="PoolThreads.cs" />
+    <ProjectReference Include="..\..\src\LazyControl.App\LazyControl.App.csproj" />
+  </ItemGroup>
+</Project>

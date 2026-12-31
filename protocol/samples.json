@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "frames": [
+    {
+      "name": "fits in one frame",
+      "maxFrame": 185,
+      "message": "{\"type\":\"hello\",\"version\":1,\"name\":\"iPad\"}",
+      "frames": [
+        "037b2274797065223a2268656c6c6f222c2276657273696f6e223a312c226e616d65223a2269506164227d"
+      ]
+    },
+    {
+      "name": "cut inside a UTF-8 character",
+      "maxFrame": 24,
+      "message": "{\"type\":\"clipboard\",\"text\":\"Café déjà vu 👋 naïve\"}",
+      "frames": [
+        "017b2274797065223a22636c6970626f617264222c227465",
+        "007874223a22436166c3a92064c3a96ac3a020767520f09f",
+        "02918b206e61c3af7665227d"
+      ]
+    },
+    {
+      "name": "fills one frame exactly",
+      "maxFrame": 44,
+      "message": "{\"type\":\"screen\",\"width\":820,\"height\":1180}",
+      "frames": [
+        "037b2274797065223a2273637265656e222c227769647468223a3832302c22686569676874223a313138307d"
+      ]
+    }
+  ],
+  "valid": [
+    "{\"type\":\"hello\",\"version\":1,\"name\":\"iPad\"}",
+    "{\"type\":\"screen\",\"width\":820,\"height\":1180}",
+    "{\"type\":\"screen\",\"width\":1,\"height\":10000}",
+    "{\"type\":\"clipboard\",\"text\":\"Café déjà vu 👋 naïve\"}",
+    "{\"type\":\"error\",\"code\":\"not_approved\"}",
+    "{\"type\":\"hello\",\"version\":2,\"name\":\"Pixel 9\",\"extra\":true}",
+    "{\"type\":\"hello\",\"version\":1,\"name\":\"👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋\"}"
+  ],
+  "ignored": [
+    "{\"type\":\"future\",\"value\":1}"
+  ],
+  "invalid": [
+    {
+      "message": "{ broken",
+      "error": "bad_message"
+    },
+    {
+      "message": "null",
+      "error": "bad_message"
+    },
+    {
+      "message": "[]",
+      "error": "bad_message"
+    },
+    {
+      "message": "{}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":1}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"hello\",\"version\":0,\"name\":\"iPad\"}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"hello\",\"version\":1}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"hello\",\"version\":1,\"name\":\"\"}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"hello\",\"version\":1,\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"hello\",\"version\":1,\"name\":\"👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋👋\"}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"hello\",\"version\":\"1\",\"name\":\"iPad\"}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"screen\",\"width\":0,\"height\":10}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"screen\",\"width\":10001,\"height\":10}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"screen\",\"width\":10.5,\"height\":10}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"clipboard\",\"text\":\"\"}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"clipboard\"}",
+      "error": "bad_message"
+    },
+    {
+      "message": "{\"type\":\"error\",\"code\":\"other\"}",
+      "error": "bad_message"
+    }
+  ],
+  "brokenFrames": [
+    {
+      "name": "later frame with no first frame",
+      "frames": [
+        "02616263",
+        "037b2274797065223a2268656c6c6f222c2276657273696f6e223a312c226e616d65223a2269506164227d"
+      ],
+      "messages": [
+        "{\"type\":\"hello\",\"version\":1,\"name\":\"iPad\"}"
+      ]
+    },
+    {
+      "name": "new message interrupts an unfinished one",
+      "frames": [
+        "017b2274797065223a22636c6970626f617264222c227465",
+        "037b2274797065223a2268656c6c6f222c2276657273696f6e223a312c226e616d65223a2269506164227d"
+      ],
+      "messages": [
+        "{\"type\":\"hello\",\"version\":1,\"name\":\"iPad\"}"
+      ]
+    },
+    {
+      "name": "reserved bit spoils the unfinished message",
+      "frames": [
+        "017b2274797065223a22636c6970626f617264222c227465",
+        "0461",
+        "007874223a22436166c3a92064c3a96ac3a020767520f09f",
+        "02918b206e61c3af7665227d",
+        "037b2274797065223a2268656c6c6f222c2276657273696f6e223a312c226e616d65223a2269506164227d"
+      ],
+      "messages": [
+        "{\"type\":\"hello\",\"version\":1,\"name\":\"iPad\"}"
+      ]
+    },
+    {
+      "name": "empty frame spoils the unfinished message",
+      "frames": [
+        "017b2274797065223a22636c6970626f617264222c227465",
+        "",
+        "007874223a22436166c3a92064c3a96ac3a020767520f09f",
+        "02918b206e61c3af7665227d",
+        "037b2274797065223a2268656c6c6f222c2276657273696f6e223a312c226e616d65223a2269506164227d"
+      ],
+      "messages": [
+        "{\"type\":\"hello\",\"version\":1,\"name\":\"iPad\"}"
+      ]
+    }
+  ]
+}

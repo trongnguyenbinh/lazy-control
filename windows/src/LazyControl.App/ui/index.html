@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lazy Control</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="parts.js" defer></script>
+  <script src="shell.js" defer></script>
+  <script src="devices.js" defer></script>
+  <script src="manage.js" defer></script>
+  <script src="files.js" defer></script>
+  <script src="share.js" defer></script>
+  <script src="clipboard.js" defer></script>
+  <script src="activity.js" defer></script>
+  <script src="automations.js" defer></script>
+  <script src="notices.js" defer></script>
+  <script src="photos.js" defer></script>
+  <script src="home.js" defer></script>
+  <script src="search.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="icon-devices" viewBox="0 0 24 24"><path d="M10 14v4" /> <path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7" /> <path d="M7 18h4" /> <rect x="15" y="9" width="7" height="12" rx="2" /></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+    <symbol id="icon-add" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+    <symbol id="icon-shortcuts" viewBox="0 0 24 24"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol>
+    <symbol id="icon-pc" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+    <symbol id="icon-place" viewBox="0 0 24 24"><path d="M12 2v20" /> <path d="m15 19-3 3-3-3" /> <path d="m19 9 3 3-3 3" /> <path d="M2 12h20" /> <path d="m5 9-3 3 3 3" /> <path d="m9 5 3-3 3 3" /></symbol>
+    <symbol id="icon-controlsThisPc" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol>
+    <symbol id="icon-receivesClipboard" viewBox="0 0 24 24"><path d="M12 14h8" /> <path d="M16 4h2a2 2 0 0 1 2 2v2.37" /> <path d="m17 17 3-3-3-3" /> <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37" /> <rect x="8" y="2" width="8" height="4" rx="1" /></symbol>
+    <symbol id="icon-sendsClipboard" viewBox="0 0 24 24"><path d="m15 11-3 3 3 3" /> <path d="M16 4h2a2 2 0 0 1 2 2v4" /> <path d="M20 14h-8" /> <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /> <rect x="8" y="2" width="8" height="4" rx="1" /></symbol>
+    <symbol id="icon-calibrate" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M14 15H9v-5" /> <path d="M16 3h5v5" /> <path d="M21 3 9 15" /></symbol>
+    <symbol id="icon-speed" viewBox="0 0 24 24"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol>
+    <symbol id="icon-reverseScroll" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4" /> <path d="M17 20V4" /> <path d="m3 8 4-4 4 4" /> <path d="M7 4v16" /></symbol>
+    <symbol id="icon-swapCtrlCmd" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" /></symbol>
+    <symbol id="icon-remove" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+    <symbol id="icon-startup" viewBox="0 0 24 24"><path d="M12 2v10" /> <path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></symbol>
+    <symbol id="icon-sharedClipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></symbol>
+    <symbol id="icon-language" viewBox="0 0 24 24"><path d="m5 8 6 6" /> <path d="m4 14 6-6 2-3" /> <path d="M2 5h12" /> <path d="M7 2h1" /> <path d="m22 22-5-10-5 10" /> <path d="M14 18h6" /></symbol>
+    <symbol id="icon-firewall" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+    <symbol id="icon-address" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" /></symbol>
+    <symbol id="icon-nearby" viewBox="0 0 24 24"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol>
+    <symbol id="icon-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="M21 4v16" /> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+    <symbol id="icon-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /></symbol>
+    <symbol id="icon-paste" viewBox="0 0 24 24"><path d="M12 4v16" /> <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /> <path d="M9 20h6" /></symbol>
+    <symbol id="icon-files" viewBox="0 0 24 24"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" /> <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" /> <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" /></symbol>
+    <symbol id="icon-receivesFiles" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 12v6" /> <path d="m15 15-3-3-3 3" /></symbol>
+    <symbol id="icon-sendsFiles" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" /></symbol>
+    <symbol id="icon-shelf" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" /></symbol>
+    <symbol id="icon-fetch" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /> <path d="M20.7 3.3 9.34 14.66" /></symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+    <symbol id="icon-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /></symbol>
+    <symbol id="icon-resume" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+    <symbol id="icon-cancel" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+    <symbol id="icon-incoming" viewBox="0 0 24 24"><path d="M12 17V3" /> <path d="m6 11 6 6 6-6" /> <path d="M19 21H5" /></symbol>
+    <symbol id="icon-outgoing" viewBox="0 0 24 24"><path d="m18 9-6-6-6 6" /> <path d="M12 3v14" /> <path d="M5 21h14" /></symbol>
+    <symbol id="icon-managesThisPc" viewBox="0 0 24 24"><path d="M12 17v4" /> <path d="m14.305 7.53.923-.382" /> <path d="m15.228 4.852-.923-.383" /> <path d="m16.852 3.228-.383-.924" /> <path d="m16.852 8.772-.383.923" /> <path d="m19.148 3.228.383-.924" /> <path d="m19.53 9.696-.382-.924" /> <path d="m20.772 4.852.924-.383" /> <path d="m20.772 7.148.924.383" /> <path d="M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" /> <path d="M8 21h8" /> <circle cx="18" cy="6" r="3" /></symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>
+    <symbol id="icon-muted" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol>
+    <symbol id="icon-sleep" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+    <symbol id="icon-ring" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M22 8c0-2.3-.8-4.3-2-6" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /> <path d="M4 2C2.8 3.7 2 5.7 2 8" /></symbol>
+    <symbol id="icon-stopRing" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /> <path d="m2 2 20 20" /> <path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" /></symbol>
+    <symbol id="icon-wake" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
+    <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+    <symbol id="icon-shutDown" viewBox="0 0 24 24"><path d="M12 2v10" /> <path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </symbol>
+    <symbol id="icon-notifications" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /> </symbol>
+    <symbol id="icon-activity" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /> </symbol>
+    <symbol id="icon-continue" viewBox="0 0 24 24"><circle cx="12" cy="17" r="1" /> <path d="M21 7v6h-6" /> <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" /> </symbol>
+    <symbol id="icon-screens" viewBox="0 0 24 24"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m17 8 5-5" /> <path d="M17 3h5v5" /> </symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /> </symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /> </symbol>
+    <symbol id="icon-remote" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /> </symbol>
+    <symbol id="icon-terminal" viewBox="0 0 24 24"><path d="m7 11 2-2-2-2" /> <path d="M11 13h4" /> <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> </symbol>
+    <symbol id="icon-automations" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /> </symbol>
+    <symbol id="icon-messages" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /> </symbol>
+    <symbol id="icon-photos" viewBox="0 0 24 24"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" /> </symbol>
+    <symbol id="icon-plugins" viewBox="0 0 24 24"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /> </symbol>
+    <symbol id="icon-browser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /> </symbol>
+    <symbol id="icon-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /> </symbol>
+    <symbol id="icon-appearance" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> </symbol>
+    <symbol id="icon-features" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /> </symbol>
+    <symbol id="icon-textSize" viewBox="0 0 24 24"><path d="m15 16 2.536-7.328a1.02 1.02 1 0 1 1.928 0L22 16" /> <path d="M15.697 14h5.606" /> <path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16" /> <path d="M3.304 13h6.392" /> </symbol>
+    <symbol id="icon-animation" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /> </symbol>
+    <symbol id="icon-protected" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> </symbol>
+    <symbol id="icon-general" viewBox="0 0 24 24"><path d="M10 8h4" /> <path d="M12 21v-9" /> <path d="M12 8V3" /> <path d="M17 16h4" /> <path d="M19 12V3" /> <path d="M19 21v-5" /> <path d="M3 14h4" /> <path d="M5 10V3" /> <path d="M5 21v-7" /> </symbol>
+    <symbol id="icon-about" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /> <line x1="12" x2="12" y1="16" y2="12" /> <line x1="12" x2="12.01" y1="8" y2="8" /> </symbol>
+    <symbol id="icon-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /> </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /> </symbol>
+    <symbol id="icon-battery" viewBox="0 0 24 24"><path d="M10 14v-4" /> <path d="M22 14v-4" /> <path d="M6 14v-4" /> <rect x="2" y="6" width="16" height="12" rx="2" /> </symbol>
+    <symbol id="icon-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7" /> <path d="M12 6v4" /> </symbol>
+    <symbol id="icon-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01" /><path d="M12 12h.01" /><path d="M14 8h.01" /><path d="M16 12h.01" /><path d="M18 8h.01" /><path d="M6 8h.01" /><path d="M7 16h10" /><path d="M8 12h.01" /><rect width="20" height="16" x="2" y="4" rx="2" /></symbol>
+    <symbol id="icon-sharedFolder" viewBox="0 0 24 24"><path d="M10 16h.01" /> <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> <path d="M21.946 12.013H2.054" /> <path d="M6 16h.01" /> </symbol>
+    <symbol id="icon-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" /> </symbol>
+    <symbol id="icon-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <line x1="21" x2="16.65" y1="21" y2="16.65" /> <line x1="11" x2="11" y1="8" y2="14" /> <line x1="8" x2="14" y1="11" y2="11" /> </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+    <symbol id="icon-previousTrack" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /><path d="M3 20V4" /></symbol>
+    <symbol id="icon-nextTrack" viewBox="0 0 24 24"><path d="M21 4v16" /><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></symbol>
+    <symbol id="icon-reply" viewBox="0 0 24 24"><path d="M20 18v-2a4 4 0 0 0-4-4H4" /><path d="m9 17-5-5 5-5" /></symbol>
+    <symbol id="icon-repliesToNotices" viewBox="0 0 24 24"><path d="M20 18v-2a4 4 0 0 0-4-4H4" /><path d="m9 17-5-5 5-5" /></symbol>
+    <symbol id="icon-quiet" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /><path d="m2 2 20 20" /><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" /></symbol>
+    <symbol id="icon-media" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M6 12c0-1.7.7-3.2 1.8-4.2" /><circle cx="12" cy="12" r="2" /><path d="M18 12c0 1.7-.7 3.2-1.8 4.2" /></symbol>
+    <symbol id="icon-seesPlaying" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M6 12c0-1.7.7-3.2 1.8-4.2" /><circle cx="12" cy="12" r="2" /><path d="M18 12c0 1.7-.7 3.2-1.8 4.2" /></symbol>
+    <symbol id="icon-sendsNotices" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+    <symbol id="icon-receivesNotices" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M22 8c0-2.3-.8-4.3-2-6" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /><path d="M4 2C2.8 3.7 2 5.7 2 8" /></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /> </symbol>
+  </svg>
+  <aside>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#7a5cf0" />
+        <rect x="8" y="14" width="34" height="25" rx="5" fill="#fff" />
+        <rect x="18" y="42" width="14" height="4" rx="2" fill="#fff" />
+        <rect x="37" y="23" width="19" height="30" rx="5" fill="#c3b7ff" stroke="#7a5cf0" stroke-width="3" />
+        <path d="M27 21v19l5-4.3 3.5 7.3 4-1.9-3.4-7.1 6.9-.6z" fill="#2a1c6b" stroke="#fff" stroke-width="2" stroke-linejoin="round" />
+      </svg>
+      <span>Lazy Control</span>
+    </div>
+    <nav id="menu" data-label="nav.label"></nav>
+    <div id="menu-foot" class="foot"></div>
+  </aside>
+
+  <header>
+    <div>
+      <h1 id="title" tabindex="-1"></h1>
+      <p id="status" class="status" aria-live="polite"></p>
+    </div>
+    <div class="header-tools">
+      <button id="search-open" type="button" class="button" data-label="palette.title" aria-keyshortcuts="Control+K"><svg class="line" aria-hidden="true"><use href="#icon-search" /></svg><span class="long" data-text="palette.short"></span><kbd>Ctrl+K</kbd></button>
+      <button id="return" type="button" class="button"><svg class="line" aria-hidden="true"><use href="#icon-return" /></svg><span id="return-text" class="long"></span><kbd id="return-key">Ctrl+Alt+Q</kbd></button>
+      <div class="window">
+        <button type="button" class="glyph" data-action="minimize" data-label="window.minimize">&#xE921;</button>
+        <button type="button" class="glyph" data-action="maximize" data-label="window.maximize">&#xE922;</button>
+        <button type="button" class="glyph" data-action="close" data-label="window.close">&#xE8BB;</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p id="notice" class="card" aria-live="polite" hidden></p>
+    <p id="countdowns" class="card spoken" role="status"></p>
+    <section id="page-home">
+      <div id="home-start" class="card" hidden>
+        <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-add" /></svg><span data-text="home.start"></span></h2>
+        <p class="hint" data-text="home.startHint"></p>
+        <ol class="steps"><li><span data-text="home.step1"></span></li><li><span data-text="home.step2"></span></li><li><span data-text="home.step3"></span></li></ol>
+        <div class="choices"><button type="button" id="home-pair" class="button primary" data-go="pairing" data-text="nav.pairing"></button></div>
+      </div>
+      <div id="home-players" class="stack"></div>
+      <div class="grid">
+        <div class="stack">
+          <div id="home-devices-card" class="card list">
+            <div class="card-head"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-devices" /></svg><span data-text="home.devices"></span></h2><button type="button" id="home-devices-all" class="button quiet" data-go="devices" data-go-tab="map" data-text="home.all" data-of="nav.devices"></button></div>
+            <div id="home-devices" class="list-rows"></div>
+          </div>
+          <div id="home-clipboard" class="card list" hidden>
+            <div class="card-head"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-clipboard" /></svg><span data-text="nav.clipboard"></span></h2><button type="button" id="home-clipboard-all" class="button quiet" data-go="clipboard" data-text="home.all" data-of="nav.clipboard"></button></div>
+            <p id="home-kept-empty" class="hint" data-text="clipboard.empty"></p>
+            <div id="home-kept" class="list-rows"></div>
+          </div>
+        </div>
+        <div class="stack">
+          <div id="home-drop" class="card drop">
+            <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-send" /></svg><span data-text="files.send"></span></h2>
+            <label id="home-receiver-row" class="row"><span data-text="files.receiver"></span> <select id="home-receiver"></select></label>
+            <p class="hint" data-text="files.drop"></p>
+            <div class="choices">
+              <button id="home-choose-files" type="button" class="button primary" data-text="files.chooseFiles"></button>
+              <button id="home-choose-folders" type="button" class="button" data-text="files.chooseFolders"></button>
+            </div>
+          </div>
+          <div id="home-files-off" class="card">
+            <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-send" /></svg><span data-text="files.send"></span></h2>
+            <p id="home-files-hint" class="hint"></p>
+            <div class="choices"><button type="button" class="button " data-go="files" data-go-tab="send" data-text="ui.open" data-of="nav.files"></button></div>
+          </div>
+          <div id="home-transfers" class="card list">
+            <div class="card-head"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-files" /></svg><span data-text="home.transfers"></span></h2><button type="button" id="home-transfers-all" class="button quiet" data-go="files" data-go-tab="send" data-text="home.all" data-of="nav.files"></button></div>
+            <div id="home-exchanges" class="list-rows"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-devices" hidden>
+      <div class="tabs" data-tabs="devices"></div>
+      <p id="cable-said" class="spoken" role="status"></p>
+      <div id="devices-map" class="stack">
+        <div id="cable-disabled" class="card" hidden><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-error" /></svg><span data-text="cable.disabled"></span></h2><p class="hint" data-text="cable.disabledHint"></p></div>
+        <div class="card">
+          <h2 data-text="map.title"></h2>
+          <p class="hint" data-text="map.hint"></p>
+          <div id="map"></div>
+        </div>
+        <div id="devices" class="grid tiles"></div>
+      </div>
+      <div id="devices-permissions" class="stack">
+        <div class="card">
+          <p class="hint" data-text="permission.hint"></p>
+          <p id="permissions-control" class="hint" data-text="remote.hint"></p>
+          <div id="permissions" class="table-scroll" role="region" tabindex="0" data-label="devices.permissions"></div>
+        </div>
+        <p id="permissions-empty" class="hint" data-text="permission.none"></p>
+      </div>
+      <div id="devices-mouse" class="stack">
+        <div class="card list"><h2 data-text="devices.crossing"></h2><div class="list-rows">
+          <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-lock" /></svg><span><span data-text="devices.pointerLock"></span><span class="hint block" data-text="devices.pointerLockHint"></span></span></span> <input id="pointer-lock" type="checkbox" role="switch" class="switch" data-switch="pointerLock"></label>
+          <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-keyboard" /></svg><span><span data-text="devices.holdKey"></span><span class="hint block" data-text="devices.holdKeyHint"></span></span></span> <select id="crossing-key"><option value="None" data-text="devices.holdNone"></option><option value="Ctrl">Ctrl</option><option value="Shift">Shift</option><option value="Alt">Alt</option></select></label>
+        </div></div>
+        <div class="card list"><div class="list-rows">
+          <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-search" /></svg><span><span data-text="devices.shake"></span><span class="hint block" data-text="devices.shakeHint"></span></span></span> <input id="find-pointer" type="checkbox" role="switch" class="switch" data-switch="findPointer"></label>
+        </div></div>
+      </div>
+      <div id="devices-detail" class="stack">
+        <div id="detail-picker" class="segmented" role="radiogroup" data-label="ui.device"></div>
+        <div id="detail" class="grid"></div>
+        <div id="detail-empty" class="card state"><span class="state-icon"><svg class="line" aria-hidden="true"><use href="#icon-devices" /></svg></span><h2 data-text="detail.none"></h2><div class="choices"><button type="button" class="button primary" data-go="pairing" data-text="nav.pairing"></button></div></div>
+      </div>
+    </section>
+
+    <section id="page-pairing" hidden>
+      <div class="card">
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-nearby" /></svg><span><b data-text="pcs.title"></b><span class="hint block" data-text="pcs.hint"></span><span class="hint block" data-text="pcs.appOpen"></span></span></span> <input id="other-pcs" type="checkbox" role="switch" class="switch" data-switch="otherPcs"></label>
+        <div id="pcs" class="list-rows" hidden>
+          <div class="group">
+            <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-devices" /></svg><span data-text="pcs.nearby"></span></h2>
+            <p id="nearby-empty" class="hint" data-text="pcs.empty"></p>
+            <div id="nearby"></div>
+          </div>
+          <form id="pair-form" class="row">
+            <label class="label" for="pair-host"><svg class="line" aria-hidden="true"><use href="#icon-address" /></svg><span><span data-text="pcs.address"></span><span id="own-address" class="hint block"></span></span></label>
+            <span class="join"><input id="pair-host" type="text" maxlength="270" spellcheck="false" autocomplete="off" required><button id="pair-start" type="submit" class="button" data-text="pcs.pair"></button></span>
+          </form>
+          <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-firewall" /></svg><span class="hint" data-text="pcs.firewallHint"></span></span> <button id="firewall" type="button" class="button" data-send="allowFirewall" data-text="pcs.firewall"></button></div>
+        </div>
+      </div>
+      <div class="grid stretch">
+        <div class="card"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-phone" /></svg>iPhone, iPad</h2><p class="hint" data-text="help.bluetooth"></p><p class="hint" data-text="help.iphone"></p></div>
+        <div class="card"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-phone" /></svg><span id="android-help" tabindex="-1">Android</span></h2><p class="hint" data-text="help.bluetooth"></p><p class="hint" data-text="help.android"></p></div>
+      </div>
+    </section>
+
+    <section id="page-files" hidden>
+      <label class="card row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-files" /></svg><span><span data-text="settings.files"></span><span class="hint block" data-text="settings.filesHint"></span></span></span> <input id="files-switch" type="checkbox" role="switch" class="switch" data-switch="files"></label>
+      <div class="tabs" data-tabs="files"></div>
+      <div id="files-send" class="stack">
+        <p id="files-hint" class="card" hidden></p>
+        <div id="waiting" class="card" hidden>
+          <h2 id="waiting-title"></h2>
+          <label class="row"><span data-text="files.receiver"></span> <select id="waiting-receiver"></select></label>
+          <div class="choices">
+            <button id="waiting-send" type="button" class="button primary" data-text="files.sendNow"></button>
+            <button id="waiting-cancel" type="button" class="button" data-text="files.cancel"></button>
+          </div>
+        </div>
+        <div class="grid stretch">
+          <div id="drop" class="card drop">
+            <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-send" /></svg><span data-text="files.send"></span></h2>
+            <label id="receiver-row" class="row"><span data-text="files.receiver"></span> <select id="receiver"></select></label>
+          <p class="hint" data-text="files.drop"></p>
+          <div class="choices">
+            <button id="choose-files" type="button" class="button primary" data-text="files.chooseFiles"></button>
+            <button id="choose-folders" type="button" class="button" data-text="files.chooseFolders"></button>
+          </div>
+          </div>
+          <div id="shelf" class="card drop">
+            <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-shelf" /></svg><span data-text="files.shelf"></span></h2>
+            <p class="hint" data-text="files.shelfHint"></p>
+            <div class="choices">
+              <button id="shelve-files" type="button" class="button" data-text="files.chooseFiles"></button>
+              <button id="shelve-folders" type="button" class="button" data-text="files.chooseFolders"></button>
+            </div>
+            <div id="shelved" class="list-rows"></div>
+          </div>
+        </div>
+        <div class="card row">
+          <span class="label"><svg class="line" aria-hidden="true"><use href="#icon-folder" /></svg><span><span data-text="files.folder"></span><span id="folder" class="hint block"></span></span></span>
+          <span class="choices"><button id="folder-open" type="button" class="button" data-send="openFolder" data-text="files.open"></button><button id="folder-change" type="button" class="button" data-send="changeFolder" data-text="files.change" data-of="files.folder"></button></span>
+        </div>
+        <h2 data-text="files.transfers"></h2>
+        <p id="exchanges-empty" class="hint" data-text="files.none"></p>
+        <div id="exchanges" class="rows"></div>
+      </div>
+      <div id="files-shared" class="stack"><div class="card state"><span class="state-icon"><svg class="line" aria-hidden="true"><use href="#icon-sharedFolder" /></svg></span><h2 data-text="files.tab.shared"></h2><span class="mark" data-text="mark.planned"></span><p class="hint" data-text="planned.sharedFolders"></p></div></div>
+      <div id="files-qr" class="stack">
+        <p id="share-note" role="status"></p>
+        <p id="share-problem" role="alert"></p>
+        <div id="share-make" class="card">
+          <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-qr" /></svg><span data-text="share.title"></span></h2>
+          <p class="hint" data-text="share.hint"></p>
+          <p class="hint" data-text="share.notEncrypted"></p>
+          <div class="choices"><button id="share-files" type="button" class="button primary" data-text="files.chooseFiles"></button></div>
+          <form id="share-form">
+            <label for="share-text" data-text="share.text"></label>
+            <textarea id="share-text" rows="5" spellcheck="false" autocomplete="off"></textarea>
+            <button type="submit" class="button" data-text="share.make"></button>
+          </form>
+        </div>
+        <div id="share-now" class="card" hidden>
+          <h2 id="share-title" class="label" tabindex="-1"><svg class="line" aria-hidden="true"><use href="#icon-qr" /></svg><span data-text="share.open"></span></h2>
+          <div class="share-parts">
+            <svg id="share-code" role="img" data-label="share.code"><path /></svg>
+            <div class="stack">
+              <div id="share-link" class="stack">
+                <p data-text="share.scan"></p>
+                <p><span class="hint block" data-text="share.address"></span><b id="share-address"></b></p>
+                <label id="share-network-row" class="row"><span data-text="share.network"></span> <select id="share-network"></select></label>
+                <p class="hint" data-text="share.notEncrypted"></p>
+              </div>
+              <ul id="share-names"></ul>
+              <p id="share-left-out" class="hint"></p>
+              <p id="share-ends"></p>
+              <p id="share-downloads"></p>
+              <div class="choices"><button id="share-stop" type="button" class="button danger" data-text="share.stop"></button></div>
+            </div>
+          </div>
+        </div>
+        <div id="share-firewall" class="card row" hidden><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-firewall" /></svg><span class="hint" data-text="share.firewall"></span></span> <button type="button" class="button" data-send="allowFirewall" data-text="pcs.firewall"></button></div>
+      </div>
+    </section>
+
+    <section id="page-clipboard" hidden>
+      <div class="card list"><div class="list-rows">
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-clipboard" /></svg><span><span data-text="clipboard.keep"></span><span class="hint block" data-text="clipboard.keepHint"></span></span></span> <input id="keep-clipboard" type="checkbox" role="switch" class="switch" data-switch="keepClipboard"></label>
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-sharedClipboard" /></svg><span><span data-text="settings.sharedClipboard"></span><span class="hint block" data-text="settings.sharedClipboardHint"></span></span></span> <input id="shared-clipboard" type="checkbox" role="switch" class="switch" data-switch="sharedClipboard"></label>
+      </div></div>
+      <div id="kept-list" class="card" hidden>
+        <div class="card-head"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-clipboard" /></svg><span data-text="clipboard.list"></span></h2><button id="kept-clear" type="button" class="button" data-text="clipboard.clear"></button></div>
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-search" /></svg><span data-text="clipboard.search"></span></span><input id="kept-search" type="text" maxlength="200" spellcheck="false" autocomplete="off"></label>
+        <p id="kept-empty" class="hint" aria-live="polite" hidden></p>
+        <div id="kept" class="list-rows"></div>
+      </div>
+      <div id="clipboard-permissions-card" class="card">
+        <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-firewall" /></svg><span data-text="devices.permissions"></span></h2>
+        <p class="hint" data-text="permission.hint"></p>
+        <div id="clipboard-permissions" class="table-scroll" role="region" tabindex="0" data-label="clipboard.permissions"></div>
+      </div>
+    </section>
+
+    <section id="page-notifications" hidden>
+      <div class="card list"><div class="list-rows">
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-notifications" /></svg><span><span data-text="notices.switch"></span><span class="hint block" data-text="notices.hint"></span></span></span> <input id="sharedNotices" type="checkbox" role="switch" class="switch" data-switch="sharedNotices"></label>
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-media" /></svg><span><span data-text="notices.players"></span><span class="hint block" data-text="notices.playersHint"></span></span></span> <input id="shownPlayers" type="checkbox" role="switch" class="switch" data-switch="shownPlayers"></label>
+      </div></div>
+      <div class="tabs" data-tabs="notifications"></div>
+      <div id="notifications-recent" class="stack">
+        <div id="notices-access" class="card" hidden>
+          <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-info" /></svg><span data-text="notices.access"></span></h2>
+          <p id="notices-access-text" class="hint"></p>
+          <div class="choices"><button id="notices-ask" type="button" class="button primary" data-send="allowNotices" data-text="notices.access.ask"></button></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-notifications" /></svg><span data-text="notices.list"></span></h2><button id="notices-clear" type="button" class="button" data-text="notices.clear"></button></div>
+          <ul id="notices" class="list-rows" data-label="notices.list"></ul>
+          <div id="notices-empty" class="state"><span class="state-icon"><svg class="line" aria-hidden="true"><use href="#icon-notifications" /></svg></span><h3 data-text="notices.empty"></h3><p class="hint" data-text="notices.emptyHint"></p></div>
+        </div>
+        <div id="notices-permissions-card" class="card">
+          <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-firewall" /></svg><span data-text="notices.permissions"></span></h2>
+          <p class="hint" data-text="permission.hint"></p>
+          <p class="hint" data-text="tile.receivesNoticesHint"></p>
+          <div id="notices-permissions" class="table-scroll" role="region" tabindex="0" data-label="notices.permissions"></div>
+        </div>
+      </div>
+      <div id="notifications-rules" class="stack">
+        <div id="notices-damaged" class="card" role="alert" hidden>
+          <h2 data-text="notices.damaged"></h2>
+          <p class="hint" data-text="notices.damagedHint"></p>
+          <div class="choices"><button type="button" class="button" data-send="resetRules" data-text="notices.reset"></button></div>
+        </div>
+        <div class="card list"><h2 data-text="notices.when"></h2><div class="list-rows">
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-quiet" /></svg><span><span data-text="notices.quiet"></span><span class="hint block" data-text="notices.quietHint"></span></span></span> <input id="quietNotices" type="checkbox" role="switch" class="switch" data-switch="quietNotices"></label>
+          <p class="hint row" data-text="notices.recording"></p>
+        </div></div>
+        <div class="card list"><h2 data-text="notices.apps"></h2><p class="hint" data-text="notices.appsHint"></p>
+          <div id="notices-apps" class="list-rows"></div>
+          <p id="notices-apps-empty" class="hint" data-text="notices.appsEmpty"></p>
+        </div>
+        <div class="card list"><h2 data-text="notices.ownApps"></h2><p class="hint" data-text="notices.ownAppsHint"></p>
+          <div id="notices-own" class="list-rows"></div>
+          <p id="notices-own-empty" class="hint" data-text="notices.ownAppsEmpty"></p>
+        </div>
+      </div>
+      <p id="notices-said" class="spoken" role="status"></p>
+    </section>
+
+    <section id="page-automations" hidden>
+      <div class="card">
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-automations" /></svg><span><span data-text="auto.switch"></span><span class="hint block" data-text="auto.hint"></span></span></span> <input id="automations" type="checkbox" role="switch" class="switch" data-switch="automations"></label>
+      </div>
+      <form id="auto-form" class="card">
+        <h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-add" /></svg><span data-text="auto.new"></span></h2>
+        <p class="hint" data-text="auto.leaveHint"></p>
+        <div class="filters">
+          <label><span data-text="auto.whenLabel"></span> <select id="auto-when"></select></label>
+          <label><span data-text="ui.device"></span> <select id="auto-device"></select></label>
+          <label><span data-text="auto.doLabel"></span> <select id="auto-do"></select></label>
+        </div>
+        <div class="choices"><button id="auto-add" type="submit" class="button primary" data-text="auto.add"></button></div>
+      </form>
+      <div class="card">
+        <div class="card-head"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-automations" /></svg><span data-text="auto.own"></span></h2></div>
+        <ul id="auto-rules" class="list-rows" data-label="auto.own"></ul>
+        <div id="auto-empty" class="state"><span class="state-icon"><svg class="line" aria-hidden="true"><use href="#icon-automations" /></svg></span><h3 data-text="auto.empty"></h3></div>
+      </div>
+      <p id="auto-said" class="spoken" role="status"></p>
+    </section>
+
+    <section id="page-activity" hidden>
+      <div class="card">
+        <div class="card-head"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-activity" /></svg><span data-text="activity.list"></span></h2><button id="activity-clear" type="button" class="button" data-text="activity.clear"></button></div>
+        <p class="hint" data-text="activity.privacy"></p>
+        <div class="filters">
+          <label><span data-text="ui.device"></span> <select id="activity-device"></select></label>
+          <label><span data-text="activity.kind"></span> <select id="activity-kind"><option value="" data-text="activity.all"></option><option value="Connections" data-text="activity.kind.Connections"></option><option value="Control" data-text="activity.kind.Control"></option><option value="Files" data-text="activity.kind.Files"></option><option value="Managing" data-text="activity.kind.Managing"></option><option value="Permissions" data-text="activity.kind.Permissions"></option></select></label>
+        </div>
+        <ul id="activity" class="list-rows" data-label="activity.list"></ul>
+        <p id="activity-none" class="hint" data-text="activity.noMatch" hidden></p>
+        <div id="activity-empty" class="state"><span class="state-icon"><svg class="line" aria-hidden="true"><use href="#icon-activity" /></svg></span><h3 data-text="activity.empty"></h3><p class="hint" data-text="activity.emptyHint"></p></div>
+      </div>
+      <p id="activity-said" class="spoken" role="status"></p>
+    </section>
+
+    <section id="page-shortcuts" hidden>
+      <div class="card row return-card"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-return" /></svg><span><span data-text="help.return"></span><span class="hint block" data-text="shortcuts.returnHint"></span></span></span> <kbd>Ctrl+Alt+Q</kbd></div>
+      <div class="card list"><h2 data-text="shortcuts.control"></h2><div class="list-rows">
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-next" /></svg><span><span data-text="help.next"></span></span></span> <kbd>Ctrl+Alt+CapsLock</kbd></div>
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-lock" /></svg><span><span data-text="help.lock"></span></span></span> <kbd>Ctrl+Alt+ScrollLock</kbd></div>
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-rotate" /></svg><span><span data-text="help.rotate"></span></span></span> <kbd>Ctrl+Alt+R</kbd></div>
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-paste" /></svg><span><span data-text="help.paste"></span></span></span> <kbd>Ctrl+Alt+V</kbd></div>
+      </div></div>
+      <div class="card list"><h2 data-text="shortcuts.app"></h2><div class="list-rows">
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-search" /></svg><span><span data-text="palette.title"></span></span></span> <kbd>Ctrl+K</kbd></div>
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-zoom" /></svg><span><span data-text="shortcuts.zoom"></span></span></span> <kbd>Ctrl + &minus; 0</kbd></div>
+      </div></div>
+      <p class="hint" data-text="help.admin"></p>
+    </section>
+
+    <section id="page-photos" hidden>
+      <p id="photos-said" class="spoken" role="status"></p>
+      <div class="card list"><div class="list-rows">
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-photos" /></svg><span><span data-text="photos.switch"></span><span class="hint block" data-text="photos.hint"></span></span></span> <input id="phonePhotos" type="checkbox" role="switch" class="switch" data-switch="phonePhotos"></label>
+        <label id="photos-phone-row" class="row" hidden><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-phone" /></svg><span data-text="photos.phone"></span></span> <select id="photos-phone"></select></label>
+      </div></div>
+      <div id="photos-state" class="card state" hidden>
+        <span class="state-icon"><svg class="line" aria-hidden="true"><use href="#icon-photos" /></svg></span>
+        <h2 id="photos-title"></h2>
+        <p id="photos-text" class="hint"></p>
+        <p id="photos-some" class="hint" data-text="photos.some" hidden></p>
+        <span id="photos-planned" class="mark" data-text="mark.planned" hidden></span>
+        <p id="photos-later" class="hint" data-text="photos.later" hidden></p>
+        <div class="choices"><button id="photos-retry" type="button" class="button primary" data-text="photos.retry" hidden></button><button id="photos-pair" type="button" class="button" data-go="pairing" data-text="nav.pairing" hidden></button></div>
+      </div>
+    </section>
+
+    <section id="page-settings" hidden>
+      <div class="tabs" data-tabs="settings"></div>
+      <div id="settings-general" class="stack"><div class="card list"><div class="list-rows">
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-startup" /></svg><span><span data-text="settings.startup"></span></span></span> <input id="startup" type="checkbox" role="switch" class="switch" data-switch="startup"></label>
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-language" /></svg><span><span data-text="settings.language"></span></span></span> <select id="language"></select></label>
+      </div></div></div>
+      <div id="settings-features" class="stack"><div class="card list"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-features" /></svg><span data-text="settings.switches"></span></h2><p class="hint" data-text="settings.featuresHint"></p><div class="list-rows">
+        <div class="row"><label class="label" for="set-otherPcs"><svg class="line" aria-hidden="true"><use href="#icon-nearby" /></svg><span data-text="pcs.title"></span></label><span class="choices"><button type="button" class="button quiet" data-go="pairing" data-text="ui.open" data-of="pcs.title"></button><input id="set-otherPcs" type="checkbox" role="switch" class="switch" data-switch="otherPcs"></span></div>
+        <div class="row"><label class="label" for="set-sharedClipboard"><svg class="line" aria-hidden="true"><use href="#icon-sharedClipboard" /></svg><span data-text="settings.sharedClipboard"></span></label><span class="choices"><button type="button" class="button quiet" data-go="clipboard" data-text="ui.open" data-of="settings.sharedClipboard"></button><input id="set-sharedClipboard" type="checkbox" role="switch" class="switch" data-switch="sharedClipboard"></span></div>
+        <div class="row"><label class="label" for="set-keepClipboard"><svg class="line" aria-hidden="true"><use href="#icon-clipboard" /></svg><span data-text="clipboard.keep"></span></label><span class="choices"><button type="button" class="button quiet" data-go="clipboard" data-text="ui.open" data-of="clipboard.keep"></button><input id="set-keepClipboard" type="checkbox" role="switch" class="switch" data-switch="keepClipboard"></span></div>
+        <div class="row"><label class="label" for="set-files"><svg class="line" aria-hidden="true"><use href="#icon-files" /></svg><span data-text="settings.files"></span></label><span class="choices"><button type="button" class="button quiet" data-go="files" data-text="ui.open" data-of="settings.files"></button><input id="set-files" type="checkbox" role="switch" class="switch" data-switch="files"></span></div>
+        <div class="row"><label class="label" for="set-sharedNotices"><svg class="line" aria-hidden="true"><use href="#icon-notifications" /></svg><span data-text="notices.switch"></span></label><span class="choices"><button type="button" class="button quiet" data-go="notifications" data-text="ui.open" data-of="notices.switch"></button><input id="set-sharedNotices" type="checkbox" role="switch" class="switch" data-switch="sharedNotices"></span></div>
+        <div class="row"><label class="label" for="set-shownPlayers"><svg class="line" aria-hidden="true"><use href="#icon-media" /></svg><span data-text="notices.players"></span></label><span class="choices"><button type="button" class="button quiet" data-go="notifications" data-text="ui.open" data-of="notices.players"></button><input id="set-shownPlayers" type="checkbox" role="switch" class="switch" data-switch="shownPlayers"></span></div>
+        <div class="row"><label class="label" for="set-phonePhotos"><svg class="line" aria-hidden="true"><use href="#icon-photos" /></svg><span data-text="photos.switch"></span></label><span class="choices"><button type="button" class="button quiet" data-go="photos" data-text="ui.open" data-of="photos.switch"></button><input id="set-phonePhotos" type="checkbox" role="switch" class="switch" data-switch="phonePhotos"></span></div>
+        <div class="row"><label class="label" for="set-automations"><svg class="line" aria-hidden="true"><use href="#icon-automations" /></svg><span data-text="auto.switch"></span></label><span class="choices"><button type="button" class="button quiet" data-go="automations" data-text="ui.open" data-of="auto.switch"></button><input id="set-automations" type="checkbox" role="switch" class="switch" data-switch="automations"></span></div>
+        <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-managesThisPc" /></svg><span><span data-text="settings.managePcs"></span><span class="hint block" data-text="settings.managePcsHint"></span></span></span> <input id="manage-pcs" type="checkbox" role="switch" class="switch" data-switch="managePcs"></label>
+      </div></div></div>
+      <div id="settings-appearance" class="stack"><div class="card list"><div class="list-rows">
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-appearance" /></svg><span><span data-text="settings.theme"></span></span></span> <div id="theme" class="segmented" role="radiogroup" data-label="settings.theme"></div></div>
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-textSize" /></svg><span><span data-text="settings.zoom"></span><span class="hint block" data-text="settings.zoomHint"></span></span></span> <kbd>Ctrl + &minus; 0</kbd></div>
+        <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-animation" /></svg><span><span data-text="settings.motion"></span><span class="hint block" data-text="settings.motionHint"></span></span></span></div>
+      </div></div></div>
+      <div id="settings-network" class="stack">
+        <div class="card list"><div class="list-rows">
+          <label class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-nearby" /></svg><span><span data-text="pcs.title"></span><span class="hint block" data-text="pcs.hint"></span></span></span> <input type="checkbox" role="switch" class="switch" data-switch="otherPcs"></label>
+          <div id="network-address-row" class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-address" /></svg><span><span data-text="settings.address"></span><span id="network-address" class="hint block"></span></span></span></div>
+          <div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-firewall" /></svg><span class="hint" data-text="pcs.firewallHint"></span></span> <button type="button" class="button" data-send="allowFirewall" data-text="pcs.firewall"></button></div>
+        </div></div>
+        <div class="card"><h2 class="label"><svg class="line" aria-hidden="true"><use href="#icon-protected" /></svg><span data-text="settings.noServer"></span></h2><p class="hint" data-text="settings.noServerHint"></p></div>
+      </div>
+      <div id="settings-protected" class="stack"><div class="card state"><span class="state-icon"><svg class="line" aria-hidden="true"><use href="#icon-protected" /></svg></span><h2 data-text="settings.protected"></h2><span class="mark" data-text="mark.planned"></span><p class="hint" data-text="planned.protected"></p></div></div>
+      <div id="settings-about" class="stack">
+        <div class="card entry"><span class="brand-mark">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" fill="#7a5cf0" />
+        <rect x="8" y="14" width="34" height="25" rx="5" fill="#fff" />
+        <rect x="18" y="42" width="14" height="4" rx="2" fill="#fff" />
+        <rect x="37" y="23" width="19" height="30" rx="5" fill="#c3b7ff" stroke="#7a5cf0" stroke-width="3" />
+        <path d="M27 21v19l5-4.3 3.5 7.3 4-1.9-3.4-7.1 6.9-.6z" fill="#2a1c6b" stroke="#fff" stroke-width="2" stroke-linejoin="round" />
+      </svg>
+        </span><div class="about"><h2>Lazy Control</h2><p id="version" class="hint"></p></div></div>
+        <div class="card list"><div class="list-rows"><div class="row"><span class="label"><svg class="line" aria-hidden="true"><use href="#icon-about" /></svg><span><span data-text="about.licence"></span><span class="hint block" data-text="about.licenceHint"></span></span></span></div></div></div>
+      </div>
+    </section>
+
+    <section id="page-planned" hidden>
+      <div class="card state"><span id="planned-icon" class="state-icon"></span><h2 id="planned-title"></h2><span class="mark" data-text="mark.planned"></span><p id="planned-text" class="hint"></p></div>
+    </section>
+    <p id="kept-done" class="spoken" role="status"></p>
+  </main>
+  <p id="toast" aria-hidden="true" hidden></p>
+
+  <dialog id="calibration" aria-labelledby="calibration-title">
+    <h2 id="calibration-title"></h2>
+    <p id="calibration-text" aria-live="assertive"></p>
+    <div class="actions">
+      <button id="calibration-cancel" type="button" class="button" data-text="calibration.cancel"></button>
+      <button id="calibration-hit" type="button" class="button primary" data-text="calibration.hit"></button>
+    </div>
+  </dialog>
+
+  <dialog id="pairing" aria-labelledby="pairing-title" aria-describedby="pairing-digits pairing-text">
+    <h2 id="pairing-title"></h2>
+    <p id="pairing-digits"></p>
+    <p id="pairing-text" aria-live="polite"></p>
+    <div class="actions">
+      <button id="pairing-cancel" type="button" class="button" data-text="calibration.cancel"></button>
+      <button id="pairing-same" type="button" class="button primary" data-text="pairing.same"></button>
+    </div>
+  </dialog>
+
+  <dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text"></p>
+    <div class="actions">
+      <button id="ask-cancel" type="button" class="button" data-text="calibration.cancel"></button>
+      <button id="ask-confirm" type="button" class="button primary"></button>
+    </div>
+  </dialog>
+  <dialog id="reply" aria-labelledby="reply-title" aria-describedby="reply-about">
+    <form id="reply-form">
+      <h2 id="reply-title"></h2>
+      <p id="reply-about" class="notice-text"></p>
+      <label for="reply-text" data-text="notices.replyText"></label>
+      <textarea id="reply-text" rows="4" maxlength="1000" autocomplete="off"></textarea>
+      <p id="reply-state" class="hint" role="status"></p>
+      <div class="actions">
+        <button id="reply-close" type="button" class="button" data-text="notices.replyClose"></button>
+        <button id="reply-send" type="submit" class="button primary" data-text="notices.replySend"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="palette" closedby="any" aria-labelledby="palette-title">
+    <h2 id="palette-title" class="spoken" data-text="palette.title"></h2>
+    <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-results" aria-labelledby="palette-title" autocomplete="off" spellcheck="false" maxlength="100">
+    <ul id="palette-results" role="listbox" data-label="palette.results"></ul>
+    <p id="palette-none" class="hint" role="status" hidden></p>
+  </dialog>
+</body>
+</html>
