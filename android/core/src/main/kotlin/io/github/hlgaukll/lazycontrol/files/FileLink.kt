@@ -6,6 +6,7 @@ import io.github.hlgaukll.lazycontrol.link.MessageType
 import io.github.hlgaukll.lazycontrol.link.refuse
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -24,8 +25,14 @@ internal class FileLink(private val channel: FilesChannel, private val answers: 
     private val piecesInMemory = Semaphore(OpenRequests.MAX_REQUESTS)
     private val broken = CompletableDeferred<IOException>()
 
+    val number: Long = numbers.incrementAndGet()
+
     @Volatile
     var isSilent = false
+        private set
+
+    @Volatile
+    var hasAnswered = false
         private set
 
     suspend fun run(): Unit = coroutineScope {
@@ -81,14 +88,20 @@ internal class FileLink(private val channel: FilesChannel, private val answers: 
         when (message.type) {
             MessageType.LIST -> answers.answer(this, ListRequest.read(message.content))
             MessageType.READ -> answers.answer(this, ReadRequest.read(message.content))
-            MessageType.ITEMS -> ItemsPage.read(message.content).let { requests.complete(it.request, Answer.Items(it)) }
-            MessageType.BYTES -> Piece.read(message.content).let { requests.complete(it.request, Answer.Content(it.data)) }
-            MessageType.READ_FAILED -> ReadFailure.read(message.content).let { requests.complete(it.request, Answer.Failed(it.reason)) }
+            MessageType.ITEMS -> ItemsPage.read(message.content).let { answered(it.request, Answer.Items(it)) }
+            MessageType.BYTES -> Piece.read(message.content).let { answered(it.request, Answer.Content(it.data)) }
+            MessageType.READ_FAILED -> ReadFailure.read(message.content).let { answered(it.request, Answer.Failed(it.reason)) }
             else -> refuse("${message.type} does not belong on the files connection.")
         }
     }
 
+    private fun answered(number: UInt, answer: Answer) {
+        hasAnswered = true
+        requests.complete(number, answer)
+    }
+
     private companion object {
         const val ANSWER_LIMIT = 30_000L
+        val numbers = AtomicLong()
     }
 }

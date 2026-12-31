@@ -16,7 +16,6 @@ import io.github.hlgaukll.lazycontrol.storage.Settings
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,7 +67,7 @@ class PhotosPageTest {
     }
 
     private fun run(rights: ContentRights = ContentRights(), use: suspend Fixture.() -> Unit) = runBlocking {
-        val scope = CoroutineScope(Dispatchers.Default + Job())
+        val scope = CoroutineScope(coroutineContext + Job())
         try {
             Fixture(folder, scope, rights).use()
         } finally {

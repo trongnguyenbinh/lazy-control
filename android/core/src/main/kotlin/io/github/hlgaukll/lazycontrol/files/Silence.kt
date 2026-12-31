@@ -1,19 +1,19 @@
 package io.github.hlgaukll.lazycontrol.files
 
 internal class Silence {
-    private var last: FileLink? = null
-    private var links = 0
+    private val silent = mutableSetOf<Long>()
+    private var answered = 0L
 
     @Synchronized
-    fun note(link: FileLink) {
-        if (link !== last) links++
-        last = link
-        if (links == MAX_LINKS) throw SilentPcException()
+    fun note(link: Long) {
+        if (link >= answered) silent += link
+        if (silent.size == MAX_LINKS) throw SilentPcException()
     }
 
     @Synchronized
-    fun end() {
-        links = 0
+    fun end(link: Long) {
+        answered = maxOf(answered, link)
+        silent.removeAll { it < answered }
     }
 
     private companion object {
