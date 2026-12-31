@@ -1,0 +1,98 @@
+namespace LazyControl.Core;
+
+[Flags]
+public enum Modifiers : byte
+{
+    None = 0,
+    LeftCtrl = 0x01,
+    LeftShift = 0x02,
+    LeftAlt = 0x04,
+    LeftGui = 0x08,
+    RightCtrl = 0x10,
+    RightShift = 0x20,
+    RightAlt = 0x40,
+    RightGui = 0x80
+}
+
+[Flags]
+public enum MouseButtons : byte
+{
+    None = 0,
+    Left = 0x01,
+    Right = 0x02,
+    Middle = 0x04,
+    Back = 0x08,
+    Forward = 0x10
+}
+
+public static class Hid
+{
+    public const byte KeyboardId = 1;
+    public const byte MouseId = 2;
+    public const byte ConsumerId = 3;
+
+    internal const byte FirstModifierUsage = 0xE0;
+
+    private const int CtrlMask = (int)(Modifiers.LeftCtrl | Modifiers.RightCtrl);
+    private const int GuiMask = (int)(Modifiers.LeftGui | Modifiers.RightGui);
+    private const int CtrlToGuiShift = 3;
+
+    public static readonly byte[] ReportMap =
+    [
+        0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x85, KeyboardId,
+        0x05, 0x07, 0x19, 0xE0, 0x29, 0xE7, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x08, 0x81, 0x02,
+        0x75, 0x08, 0x95, 0x01, 0x81, 0x01,
+        0x05, 0x08, 0x19, 0x01, 0x29, 0x05, 0x75, 0x01, 0x95, 0x05, 0x91, 0x02,
+        0x75, 0x03, 0x95, 0x01, 0x91, 0x01,
+        0x05, 0x07, 0x19, 0x00, 0x29, 0xA4, 0x15, 0x00, 0x26, 0xA4, 0x00, 0x75, 0x08, 0x95, 0x06, 0x81, 0x00,
+        0xC0,
+
+        0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x85, MouseId, 0x09, 0x01, 0xA1, 0x00,
+        0x05, 0x09, 0x19, 0x01, 0x29, 0x05, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x05, 0x81, 0x02,
+        0x75, 0x03, 0x95, 0x01, 0x81, 0x01,
+        0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x16, 0x01, 0x80, 0x26, 0xFF, 0x7F, 0x75, 0x10, 0x95, 0x02, 0x81, 0x06,
+        0x09, 0x38, 0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x01, 0x81, 0x06,
+        0x05, 0x0C, 0x0A, 0x38, 0x02, 0x95, 0x01, 0x81, 0x06,
+        0xC0, 0xC0,
+
+        0x05, 0x0C, 0x09, 0x01, 0xA1, 0x01, 0x85, ConsumerId,
+        0x19, 0x00, 0x2A, 0xFF, 0x03, 0x15, 0x00, 0x26, 0xFF, 0x03, 0x75, 0x10, 0x95, 0x01, 0x81, 0x00,
+        0xC0
+    ];
+
+    public static byte[] Keyboard(Modifiers modifiers, params byte[] usages)
+    {
+        var report = new byte[8];
+        report[0] = (byte)modifiers;
+        usages.AsSpan(0, Math.Min(6, usages.Length)).CopyTo(report.AsSpan(2));
+        return report;
+    }
+
+    public static byte[] Mouse(MouseButtons buttons, int dx, int dy, int wheel = 0, int pan = 0)
+    {
+        var x = Math.Clamp(dx, -32767, 32767);
+        var y = Math.Clamp(dy, -32767, 32767);
+        return
+        [
+            (byte)buttons,
+            unchecked((byte)x), unchecked((byte)(x >> 8)),
+            unchecked((byte)y), unchecked((byte)(y >> 8)),
+            unchecked((byte)Math.Clamp(wheel, -127, 127)),
+            unchecked((byte)Math.Clamp(pan, -127, 127))
+        ];
+    }
+
+    public static (MouseButtons Buttons, int Dx, int Dy, int Wheel, int Pan) ReadMouse(byte[] report) =>
+        ((MouseButtons)report[0], (short)(report[1] | report[2] << 8), (short)(report[3] | report[4] << 8), (sbyte)report[5], (sbyte)report[6]);
+
+    public static byte[] Consumer(ushort usage) => [unchecked((byte)usage), (byte)(usage >> 8)];
+
+    public static byte[] SwapCtrlCmd(byte[] report)
+    {
+        var swapped = (byte[])report.Clone();
+        var modifiers = report[0];
+        swapped[0] = (byte)((modifiers & ~(CtrlMask | GuiMask))
+            | ((modifiers & CtrlMask) << CtrlToGuiShift) | ((modifiers & GuiMask) >> CtrlToGuiShift));
+        return swapped;
+    }
+}

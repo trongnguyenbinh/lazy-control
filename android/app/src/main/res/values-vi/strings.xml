@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="page_home">Trang chính</string>
+    <string name="page_connect">Kết nối</string>
+    <string name="page_files">File</string>
+    <string name="page_general">Chung</string>
+    <string name="page_licences">Giấy phép</string>
+    <string name="back">Quay lại</string>
+    <string name="cancel">Hủy</string>
+    <string name="close">Đóng</string>
+
+    <string name="home_none">Chưa kết nối PC nào</string>
+    <string name="home_none_hint">Hãy ghép PC ở trang Kết nối, hoặc mở Lazy Control trên PC đã ghép.</string>
+    <string name="home_open_connect">Mở trang Kết nối</string>
+    <string name="home_all">Xem tất cả</string>
+    <string name="home_latest">Gửi nhận gần đây</string>
+
+    <string name="status_connected">Đã kết nối</string>
+    <string name="status_offline">Chưa kết nối. Hãy mở Lazy Control trên PC và kiểm tra hai bên cùng mạng.</string>
+    <string name="status_no_files">Đã kết nối, nhưng PC này chưa có chức năng gửi file. Hãy cập nhật Lazy Control trên đó.</string>
+    <string name="status_files_off">Đã kết nối. PC này đang tắt Gửi file với PC và điện thoại. Hãy bật ở trang Cài đặt trên đó.</string>
+    <string name="status_older">Đã kết nối. Lazy Control trên PC này cũ hơn trên thiết bị này. Hãy cập nhật để dùng đủ chức năng.</string>
+    <string name="status_newer">Đã kết nối. Lazy Control trên thiết bị này cũ hơn trên PC. Hãy cập nhật để dùng đủ chức năng.</string>
+    <string name="status_pair_again">PC này đã đổi danh tính. Nếu bạn vừa cài lại Lazy Control trên máy đó thì ghép lại. Nếu không, có thể máy khác đang mượn tên của nó.</string>
+
+    <string name="connect_no_network">Thiết bị này chưa vào Wi-Fi hoặc mạng dây. Hãy kết nối cùng mạng với PC, hoặc dùng cáp USB.</string>
+    <string name="connect_stopped">Phần kết nối chưa khởi động xong nên hiện chưa ghép được.</string>
+    <string name="connect_failed">Lazy Control không mở được khóa của nó trên thiết bị này nên không kết nối được. Hãy khởi động lại thiết bị. Nếu vẫn bị, hãy xóa dữ liệu của Lazy Control trong cài đặt của thiết bị rồi ghép lại.</string>
+    <string name="connect_paired">PC đã ghép</string>
+    <string name="connect_no_paired">Chưa ghép PC nào.</string>
+    <string name="connect_nearby">PC trong mạng</string>
+    <string name="connect_no_nearby">Chưa thấy PC nào. Trên PC, hãy mở trang Thêm thiết bị và bật Qua mạng.</string>
+    <string name="connect_not_found">Nếu không thấy PC, hãy nhập địa chỉ của nó ở dưới. Tường lửa trên PC hoặc mạng dành cho khách cũng có thể là nguyên nhân.</string>
+    <string name="cable_title">Kết nối bằng cáp USB</string>
+    <string name="cable_steps">Dùng khi Wi-Fi không cho các thiết bị thấy nhau: cắm cáp nối thiết bị này với PC, rồi bật Chia sẻ kết nối qua USB trong cài đặt của thiết bị, thường nằm ở mục Điểm phát sóng và chia sẻ kết nối. Không phải máy tính bảng nào cũng có.</string>
+    <string name="cable_notes">Khi đó PC có thể dùng internet của thiết bị này, kể cả dữ liệu di động. Nếu không thấy PC, hãy đặt mạng mới thành mạng riêng tư trong cài đặt của Windows.</string>
+    <string name="cable_own_address">Địa chỉ của thiết bị này qua cáp hoặc điểm phát sóng: %1$s. Nếu PC không thấy thiết bị này, hãy nhập địa chỉ đó trên PC.</string>
+    <string name="cable_open">Mở cài đặt mạng</string>
+    <string name="connect_address">Hoặc nhập địa chỉ</string>
+    <string name="connect_address_field">Địa chỉ của PC</string>
+    <string name="connect_address_hint">PC hiện địa chỉ này ở trang Thêm thiết bị.</string>
+    <string name="connect_address_wrong">Đây không phải địa chỉ. Địa chỉ có dạng 192.168.1.20.</string>
+    <string name="connect_pair">Ghép</string>
+    <string name="connect_stay">Luôn kết nối</string>
+    <string name="connect_stay_hint">Giữ kết nối khi đã đóng ứng dụng, có thông báo đi kèm. Tốn pin hơn. Nếu vẫn bị ngắt, hãy cho Lazy Control không bị tiết kiệm pin trong cài đặt của thiết bị này.</string>
+    <string name="connect_gets">Nhận file từ thiết bị này</string>
+    <string name="connect_sends">Gửi file sang thiết bị này</string>
+    <string name="connect_remove">Bỏ ghép PC này</string>
+    <string name="connect_remove_title">Bỏ ghép %1$s?</string>
+    <string name="connect_remove_text">Muốn dùng lại thì phải ghép lại.</string>
+    <string name="connect_remove_confirm">Bỏ ghép</string>
+    <string name="connect_offer_title">Đã ghép với %1$s</string>
+    <string name="connect_offer_text">Bật File, và cho PC này nhận file từ thiết bị này cũng như gửi file sang đây? Trên PC, hãy bật Gửi file với PC và điện thoại và cho phép cả thiết bị này.</string>
+    <string name="connect_offer_accept">Bật</string>
+    <string name="connect_offer_refuse">Để sau</string>
+
+    <string name="pairing_connecting">Đang kết nối tới PC</string>
+    <string name="pairing_title">Ghép với %1$s</string>
+    <string name="pairing_check">Hai thiết bị có hiện cùng dãy số này không? Nếu khác nhau thì bấm Hủy, có thể có máy lạ chen vào.</string>
+    <string name="pairing_waiting">Giờ hãy xác nhận trên thiết bị kia.</string>
+    <string name="pairing_same">Số khớp nhau</string>
+    <string name="pairing_failed">Không ghép được. Hãy mở trang Thêm thiết bị trên PC, kiểm tra hai bên cùng mạng rồi thử lại.</string>
+    <string name="pairing_busy">Đang ghép với máy khác, hoặc đã ghép hỏng quá nhiều lần. Hãy thử lại sau.</string>
+
+    <string name="files_switch">File</string>
+    <string name="files_switch_hint">Bật trên cả hai thiết bị. Mỗi thiết bị còn cần cho phép thiết bị kia.</string>
+    <string name="files_send">Gửi file</string>
+    <string name="files_receiver">Gửi tới</string>
+    <string name="files_off">File đang tắt. Hãy bật để gửi và nhận.</string>
+    <string name="files_no_receiver">Chưa có PC nào nhận được file từ đây. Hãy bật Gửi file với PC và điện thoại trên PC, rồi bật Nhận file từ thiết bị này ở trang Kết nối tại đây.</string>
+    <string name="files_choose_files">Chọn file</string>
+    <string name="files_choose_folder">Chọn thư mục</string>
+    <string name="files_not_sent">Chưa gửi được file. Hãy kiểm tra PC có đang kết nối không.</string>
+    <string name="files_too_many">Chưa gửi được file. Đang có quá nhiều lượt gửi hoặc quá nhiều file với PC này.</string>
+    <string name="files_not_read">Chưa gửi được vì không đọc được file.</string>
+    <string name="files_reading_folder">Đang đọc thư mục</string>
+    <string name="files_shelf">Kệ của PC</string>
+    <string name="files_get">Lấy về</string>
+    <string name="files_take_off">Bỏ khỏi kệ</string>
+    <string name="files_transfers">Danh sách gửi nhận</string>
+    <string name="files_none">Chưa gửi nhận file nào từ khi mở Lazy Control.</string>
+    <string name="files_open_folder">Mở mục Tải xuống</string>
+    <string name="files_folder">File nhận được nằm trong Download/Lazy Control.</string>
+    <string name="files_pause">Tạm dừng</string>
+    <string name="files_resume">Tiếp tục</string>
+    <string name="files_hide">Bỏ khỏi danh sách</string>
+    <string name="files_from">Từ %1$s</string>
+    <string name="files_to">Tới %1$s</string>
+    <string name="files_progress">%1$s trên %2$s</string>
+    <string name="files_action">%1$s: %2$s</string>
+    <string name="files_missing">Chưa nhận được: %1$s</string>
+    <string name="files_left_out">Bỏ qua vì không gửi được: %1$s</string>
+    <plurals name="files_name_and_others">
+        <item quantity="other">%1$s và %2$d mục khác</item>
+    </plurals>
+
+    <string name="state_preparing">Đang đọc danh sách file</string>
+    <string name="state_offered">Đang chờ trả lời</string>
+    <string name="state_waiting">Đang chờ kết nối lại</string>
+    <string name="state_running">Đang chạy</string>
+    <string name="state_publishing">Đang lưu file vào thiết bị này</string>
+    <string name="state_paused">Tạm dừng</string>
+    <string name="state_done">Xong</string>
+    <string name="state_failed">Chưa đủ</string>
+    <string name="state_refused">Thiết bị kia không nhận</string>
+    <string name="state_cancelled">Đã hủy</string>
+
+    <string name="problem_no_space">Thiết bị này không đủ chỗ. Cần thêm %1$s.</string>
+    <string name="problem_storage_full">Bộ nhớ đã đầy. Hãy dọn bớt rồi bấm Tiếp tục.</string>
+    <string name="problem_storage_unavailable">Không lưu được file trên thiết bị này.</string>
+    <string name="problem_gone">Thiết bị kia không còn gửi các file này.</string>
+    <string name="problem_no_answer">Thiết bị kia không còn trả lời.</string>
+    <string name="problem_invalid_list">Thiết bị kia không theo đúng quy tắc gửi file.</string>
+    <string name="problem_files_missing">Một số file đã bị sửa, không đọc hoặc không lưu được.</string>
+    <string name="problem_see_other">Thiết bị kia cho biết lý do.</string>
+
+    <plurals name="share_count">
+        <item quantity="other">%1$d file</item>
+    </plurals>
+    <plurals name="share_left_out">
+        <item quantity="other">%1$d mục không gửi được từ đây.</item>
+    </plurals>
+    <string name="share_title">Gửi bằng Lazy Control</string>
+    <string name="share_nothing">Ở đây không có gì Lazy Control gửi được.</string>
+    <string name="share_send">Gửi</string>
+    <string name="share_waiting">Đang chờ PC đã ghép</string>
+    <string name="share_no_pc">Chưa có PC nào nhận được các file này. Hãy kiểm tra Lazy Control đang chạy trên PC, hai bên cùng mạng, File đã bật ở cả hai và PC được phép nhận file từ thiết bị này.</string>
+    <string name="share_sent">Đang gửi tới %1$s. Bạn có thể đóng trang này.</string>
+
+    <string name="notice_channel">Gửi nhận và kết nối</string>
+    <string name="notice_ready">Sẵn sàng cho PC đã ghép</string>
+    <string name="notice_waiting">Đang chờ kết nối lại</string>
+    <string name="notice_paused">Đang tạm dừng gửi nhận</string>
+    <plurals name="notice_running">
+        <item quantity="other">%1$d lượt gửi nhận</item>
+    </plurals>
+    <string name="notice_speed">%1$s/s</string>
+    <string name="notice_refused">Android không cho Lazy Control hiện thông báo. Việc gửi nhận vẫn chạy, nhưng tiến độ chỉ hiện trong ứng dụng.</string>
+
+    <string name="open_settings">Mở cài đặt</string>
+    <string name="general_name">Tên thiết bị này</string>
+    <string name="general_name_hint">Lấy từ cài đặt của thiết bị.</string>
+    <string name="general_background">Chạy nền</string>
+    <string name="general_battery">Tiết kiệm pin</string>
+    <string name="general_battery_hint">Hãy bỏ tiết kiệm pin cho Lazy Control nếu kết nối tự ngắt.</string>
+    <string name="general_notices">Thông báo của ứng dụng này</string>
+    <string name="general_notices_hint">Hiện tiến độ gửi nhận.</string>
+    <string name="general_licences_hint">Lazy Control: GPL-3.0. Biểu tượng: Lucide, ISC.</string>
+    <string name="general_no_server">Không qua máy chủ</string>
+    <string name="general_no_server_hint">Các thiết bị nói chuyện trực tiếp với nhau, có mã hóa. Không cần tài khoản và không gửi dữ liệu sử dụng.</string>
+
+    <string name="control_title">Chuột của PC này</string>
+    <string name="control_switch">PC này được điều khiển thiết bị này</string>
+    <string name="control_meaning">Khi bật, PC làm được gần như mọi việc ngón tay làm được trên thiết bị này, kể cả trong ứng dụng khác và phần cài đặt của Android. Từ Android 13, PC còn gõ chữ được. PC không dùng được các trang của Lazy Control ở đây. Một thanh trên màn hình cho biết ai đang điều khiển và có nút Dừng. Khóa thiết bị luôn ngắt điều khiển.</string>
+    <string name="control_off">Đang tắt. PC này không điều khiển được thiết bị này.</string>
+    <string name="control_service_off">Đã cho phép, nhưng dịch vụ ở dưới đang tắt.</string>
+    <string name="control_stopped">Điều khiển đã bị dừng trên thiết bị này.</string>
+    <string name="control_stopped_hint">Không PC nào điều khiển được thiết bị này cho tới khi bạn cho phép lại.</string>
+    <string name="control_allow_again">Cho phép lại</string>
+    <string name="control_not_yet">Hiện chưa làm được. Hãy thử lại sau giây lát.</string>
+    <string name="control_offline">Đã cho phép. PC chưa kết nối.</string>
+    <string name="control_pc_old">Đã cho phép, nhưng Lazy Control trên PC này quá cũ. Hãy cập nhật trên đó.</string>
+    <string name="control_ready">Sẵn sàng. Trên PC, hãy đặt thiết bị này vào một cạnh màn hình rồi đẩy chuột qua cạnh đó.</string>
+    <string name="control_service">Dịch vụ của Lazy Control</string>
+    <string name="control_service_on">Đang bật.</string>
+    <string name="control_service_steps">Android cần bạn bật một dịch vụ được phép chạm màn hình thay bạn.</string>
+    <string name="control_step_open">Bấm “%1$s” ở dưới.</string>
+    <string name="control_step_list">Tìm Ứng dụng đã tải xuống và mở ra nếu đó chưa phải là danh sách. Bản Android cũ có thể dùng tên hơi khác.</string>
+    <string name="control_step_list_samsung">Chọn Ứng dụng đã cài đặt. Mục này có thể có chấm cam khi có ứng dụng mới.</string>
+    <string name="control_step_choose">Chọn Lazy Control. Trạng thái ở đó là Tắt.</string>
+    <string name="control_step_turn_on">Bật công tắc và đồng ý với những gì Android hỏi.</string>
+    <string name="control_service_warning">Android cảnh báo rằng dịch vụ như vậy có thể đọc màn hình. Lazy Control không xin quyền đó.</string>
+    <string name="control_open_service">Mở Hỗ trợ tiếp cận</string>
+    <string name="control_open_service_samsung">Mở Hỗ trợ</string>
+    <string name="control_restricted">Nếu Android không cho bật</string>
+    <string name="control_restricted_steps">Android có thể hạn chế cài đặt này với ứng dụng không cài từ cửa hàng.</string>
+    <string name="control_restricted_try">Làm theo các bước ở trên một lần để Android hiện thông báo của nó.</string>
+    <string name="control_restricted_open">Quay lại đây và bấm “%1$s” ở dưới.</string>
+    <string name="control_restricted_allow">Chọn nút ba chấm ở trên cùng, rồi chọn Cho phép các chế độ cài đặt bị hạn chế. Tên mục có thể hơi khác trên thiết bị này.</string>
+    <string name="control_restricted_again">Quay lại đây và làm lại các bước ở trên.</string>
+    <string name="control_open_app">Mở trang của ứng dụng</string>
+    <string name="control_protected">Khi bật Bảo vệ nâng cao, Android không cho dùng dịch vụ này. Khi đó hãy dùng Bluetooth.</string>
+    <string name="control_stay_hint">Nếu tắt, PC chỉ tới được thiết bị này khi Lazy Control đang mở ở đây.</string>
+    <string name="control_typing">Gõ chữ bằng bàn phím của PC</string>
+    <string name="control_typing_hint">Trước tiên hãy bấm chuột vào một ô nhập chữ trên thiết bị này. Phím theo bàn phím kiểu Mỹ. Bàn phím trên màn hình vẫn dùng được. Để có con trỏ chuột thật, hãy ghép thêm PC này trong cài đặt Bluetooth của thiết bị. Khi đó thiết bị hiện hai lần trên PC.</string>
+    <string name="control_telex">Tiếng Việt kiểu Telex</string>
+    <string name="control_telex_hint">Chữ thành tiếng Việt ngay khi gõ. Không áp dụng trong ô mật khẩu, ô số và ô địa chỉ e-mail. Để đặt dấu cho một từ, ứng dụng so các chữ ngay trước con trỏ với từ vừa gõ. Ứng dụng không giữ lại gì.</string>
+    <string name="control_no_typing">Ở đây muốn gõ chữ phải dùng Bluetooth</string>
+    <string name="control_no_typing_hint">Gõ chữ qua mạng cần Android 13 trở lên. Ở đây chỉ dùng được chuột và vài phím qua mạng, như Esc để quay lại. Để gõ chữ và có con trỏ chuột thật, hãy ghép thêm PC này trong cài đặt Bluetooth của thiết bị. Khi đó thiết bị hiện hai lần trên PC.</string>
+    <string name="control_sign">%1$s đang điều khiển thiết bị này</string>
+    <string name="control_stop">Dừng</string>
+    <string name="control_move">Dời chỗ</string>
+    <string name="control_cover">Các trang của Lazy Control được đóng lại khi có PC đang điều khiển thiết bị này.</string>
+    <string name="control_choice_refused">Chưa gửi file, vì có PC điều khiển thiết bị này trong lúc chọn. Hãy chọn lại.</string>
+    <string name="control_service_summary">Cho PC bạn đã cho phép điều khiển thiết bị này</string>
+    <string name="control_service_description">Lazy Control dùng dịch vụ này để hiện con trỏ của PC đã ghép và để chạm, vuốt, quay lại thay cho PC đó. Từ Android 13, dịch vụ còn gõ những gì PC gửi và không giữ lại gì. Việc này chỉ dành cho PC bạn đã cho phép trong Lazy Control. Dịch vụ không đọc màn hình. Để đặt dấu cho một từ tiếng Việt, dịch vụ so các chữ ngay trước con trỏ với từ vừa gõ và không giữ lại gì.</string>
+
+    <string name="connect_gets_clipboard">Nhận clipboard của thiết bị này</string>
+    <string name="connect_gets_clipboard_hint">Chỉ khi bạn chọn Gửi clipboard. Không có gì tự gửi đi.</string>
+    <string name="connect_sends_clipboard">Gửi clipboard của nó sang thiết bị này</string>
+    <string name="connect_sends_clipboard_hint">Nội dung bạn copy trên PC dán được ngay ở đây. Từ Android 13, mỗi lần như vậy Android hiện bản xem trước.</string>
+    <string name="connect_manages">Xem pin và cho thiết bị này đổ chuông</string>
+    <string name="connect_manages_hint">PC có thể cho thiết bị này đổ chuông tối đa 30 giây để bạn tìm, kể cả khi đang để im lặng.</string>
+
+    <string name="tile_hint">Để gửi từ mọi ứng dụng, hãy thêm Gửi clipboard vào cài đặt nhanh.</string>
+    <string name="tile_add">Thêm vào cài đặt nhanh</string>
+    <string name="tile_by_hand">Vuốt xuống hai lần từ mép trên màn hình, chọn Chỉnh sửa rồi kéo ô Gửi clipboard vào cùng các ô khác.</string>
+    <string name="tile_already_there">Gửi clipboard đã có trong cài đặt nhanh.</string>
+    <string name="tile_failed">Android chưa thêm được. Hãy mở cài đặt nhanh, chọn Chỉnh sửa rồi thêm Gửi clipboard ở đó.</string>
+
+    <string name="clipboard_send">Gửi clipboard</string>
+    <string name="clipboard_ask">Gửi chữ hoặc ảnh bạn vừa copy tới các PC đang kết nối và được phép nhận.</string>
+    <string name="clipboard_again">Thử lại</string>
+    <string name="clipboard_sent">Đã gửi tới %1$s</string>
+    <string name="clipboard_private">Chưa gửi. Ứng dụng nơi bạn copy đã đánh dấu nội dung này là riêng tư.</string>
+    <string name="clipboard_from_pc">Chưa gửi. Nội dung này đến từ PC.</string>
+    <string name="clipboard_nothing">Clipboard không có chữ hoặc ảnh. Hãy copy trước.</string>
+    <string name="clipboard_files">Không gửi file theo cách này được. Hãy dùng Chia sẻ trong ứng dụng kia rồi chọn Lazy Control.</string>
+    <string name="clipboard_text_too_large">Chưa gửi. Đoạn chữ lớn hơn 1 MB.</string>
+    <string name="clipboard_picture_too_large">Chưa gửi. Ảnh quá lớn cho clipboard. Hãy dùng Chia sẻ trong ứng dụng kia rồi chọn Lazy Control để gửi dạng file.</string>
+    <string name="clipboard_not_read">Chưa gửi vì không đọc được nội dung. Hãy copy lại.</string>
+    <string name="clipboard_not_allowed">Chưa có PC nào được nhận clipboard. Ở trang Kết nối, hãy bật Nhận clipboard của thiết bị này cho PC của bạn.</string>
+    <string name="clipboard_pc_refuses">PC không nhận. Trên PC, hãy bật Dùng chung clipboard với PC và điện thoại ở trang Cài đặt và Gửi nội dung copy sang máy này ở trang Thiết bị.</string>
+    <string name="clipboard_pc_too_old">Lazy Control trên PC quá cũ để làm việc này. Hãy cập nhật trên đó.</string>
+    <string name="clipboard_not_connected">Chưa có PC nào được phép nhận đang kết nối. Hãy kiểm tra Lazy Control đang chạy trên PC và hai bên cùng mạng.</string>
+    <string name="clipboard_lost">Chưa gửi được vì mất kết nối hoặc kết nối đang bận việc khác. Hãy thử lại.</string>
+    <string name="clipboard_controlled">Chưa gửi, vì có PC điều khiển thiết bị này trong lúc đó.</string>
+    <string name="clipboard_received_too_long">Đoạn chữ vừa copy trên PC quá dài cho clipboard của thiết bị này.</string>
+    <string name="clipboard_received_refused">Android không nhận nội dung vừa copy trên PC. Hãy copy lại trên đó.</string>
+
+    <string name="manage_battery">Pin %1$d%%</string>
+    <string name="manage_charging">Pin %1$d%%, đang sạc</string>
+    <string name="manage_volume">Âm lượng</string>
+    <string name="manage_level">%1$d%%</string>
+    <string name="manage_mute">Tắt tiếng</string>
+    <string name="manage_unmute">Bật tiếng</string>
+    <string name="manage_lock">Khóa</string>
+    <string name="manage_locked">Đã khóa</string>
+    <string name="manage_sleep">Ngủ</string>
+    <string name="manage_ring">Đổ chuông</string>
+    <string name="manage_stop_ring">Ngừng đổ chuông</string>
+    <string name="manage_power">Nguồn</string>
+    <string name="manage_restart">Khởi động lại</string>
+    <string name="manage_shut_down">Tắt máy</string>
+    <string name="manage_restart_title">Khởi động lại %1$s?</string>
+    <string name="manage_shut_down_title">Tắt %1$s?</string>
+    <string name="manage_power_text">PC đếm ngược 30 giây trước. Bạn có thể hủy ở đây hoặc trên PC. Việc chưa lưu có thể bị mất.</string>
+    <string name="manage_countdown_restart">PC này sẽ khởi động lại khi đếm ngược xong.</string>
+    <string name="manage_countdown_shut_down">PC này sẽ tắt khi đếm ngược xong.</string>
+    <string name="manage_countdown_other">Một thiết bị khác đã bắt đầu đếm ngược.</string>
+    <string name="countdown_interrupted">Mất kết nối trong lúc đếm ngược nên PC dừng đếm và vẫn bật.</string>
+    <string name="manage_not_allowed">Để quản lý PC này từ đây, hãy bật Quản lý PC và điện thoại ở trang Cài đặt trên PC và Được quản lý máy này ở trang Thiết bị trên đó.</string>
+    <string name="manage_pc_too_old">Để quản lý PC này từ đây, hãy cập nhật Lazy Control trên đó.</string>
+    <string name="manage_not_confirmed">%1$s chưa xác nhận lệnh. Lệnh vẫn có thể có hiệu lực.</string>
+    <string name="manage_cancelled">%1$s đã dừng đếm ngược và vẫn bật.</string>
+    <string name="manage_restarting">%1$s đang khởi động lại.</string>
+    <string name="manage_shutting_down">%1$s đang tắt.</string>
+    <string name="manage_refused">%1$s không cho phép việc này.</string>
+    <string name="manage_busy">%1$s đang bận nên chưa thực hiện lệnh. Hãy thử lại sau giây lát.</string>
+    <string name="manage_unavailable">%1$s hiện không làm được việc này. Nếu đang chỉnh âm lượng hoặc đổ chuông, hãy kiểm tra máy đó có loa hoặc tai nghe không.</string>
+    <string name="manage_pc_locked">%1$s đang khóa nên không thực hiện được việc này.</string>
+    <string name="manage_stopped">%1$s chưa khởi động lại hoặc tắt. Một ứng dụng hoặc người dùng trên máy đó đã dừng việc này, hoặc máy đó xử lý quá lâu.</string>
+    <string name="manage_failed">%1$s không thực hiện được lệnh vì hệ thống trên máy đó báo lỗi.</string>
+    <string name="section_open">Đang mở</string>
+    <string name="section_closed">Đang đóng</string>
+
+    <string name="ringing_channel">Đổ chuông</string>
+    <string name="ringing_text">%1$s đang tìm thiết bị này</string>
+    <string name="ringing_stop">Dừng</string>
+
+    <string name="share_text_hint">Đoạn chữ sẽ nằm trên clipboard của PC.</string>
+    <string name="share_withheld">Chưa gửi gì, vì có PC điều khiển thiết bị này lúc chia sẻ. Hãy chia sẻ lại.</string>
+    <plurals name="share_characters">
+        <item quantity="other">Đoạn chữ %1$d ký tự</item>
+    </plurals>
+
+    <string name="settings_not_saved">Không lưu được thay đổi.</string>
+
+    <string name="remote_title">Remote</string>
+    <string name="remote_pc">PC cần điều khiển</string>
+    <string name="remote_touchpad">Bàn di chuột</string>
+    <string name="remote_keyboard">Bàn phím</string>
+    <string name="remote_presentation">Trình chiếu</string>
+    <string name="remote_none">Chưa ghép PC nào. Hãy ghép ở trang Kết nối.</string>
+    <string name="remote_waiting">Đang chờ %1$s trả lời</string>
+    <string name="remote_pc_too_old">Để điều khiển %1$s từ đây, hãy cập nhật Lazy Control trên đó.</string>
+    <string name="remote_off">Trên %1$s, hãy bật “Được điều khiển máy này” cho thiết bị này ở trang Thiết bị. Nếu việc điều khiển đã bị dừng ở đó, hãy chọn Cho phép lại.</string>
+    <string name="remote_locked">%1$s đang khóa. Hãy mở khóa ở đó trước.</string>
+    <string name="remote_ready">%1$s đã sẵn sàng</string>
+    <string name="remote_controls">Bạn đang điều khiển %1$s</string>
+    <string name="remote_refused">%1$s đang được thiết bị khác dùng. Hãy thử lại sau giây lát.</string>
+    <string name="remote_taken_back">%1$s đã kết thúc việc điều khiển</string>
+    <string name="remote_blocked">Windows không nhận thao tác từ thiết bị này trong cửa sổ đó. Hãy tiếp tục trên PC.</string>
+    <string name="remote_no_typing">%1$s hiện không nhận văn bản. Các phím bên dưới vẫn dùng được.</string>
+    <string name="remote_too_long">Chỉ 5000 ký tự đầu được gõ. Với văn bản dài hơn, hãy copy rồi dùng Gửi clipboard.</string>
+    <string name="remote_pad_hint">Một ngón để di chuyển, hai ngón để cuộn, chạm để bấm</string>
+    <string name="remote_move_left">Di chuyển con trỏ sang trái</string>
+    <string name="remote_move_right">Di chuyển con trỏ sang phải</string>
+    <string name="remote_move_up">Di chuyển con trỏ lên</string>
+    <string name="remote_move_down">Di chuyển con trỏ xuống</string>
+    <string name="remote_left">Trái</string>
+    <string name="remote_middle">Giữa</string>
+    <string name="remote_right">Phải</string>
+    <string name="remote_scroll_up">Cuộn lên</string>
+    <string name="remote_scroll_down">Cuộn xuống</string>
+    <string name="remote_scroll_left">Cuộn trái</string>
+    <string name="remote_scroll_right">Cuộn phải</string>
+    <string name="remote_speed">Tốc độ con trỏ</string>
+    <string name="remote_reversed">Đảo chiều cuộn</string>
+    <string name="remote_field">Gõ trên PC</string>
+    <string name="remote_send">Gửi</string>
+    <string name="remote_at_once">Gửi ngay từng chữ cái</string>
+    <string name="remote_password">Mật khẩu</string>
+    <string name="remote_password_hint">Ẩn nội dung ở đây và gửi ngay từng chữ cái. Tự tắt sau khi bấm Enter.</string>
+    <string name="remote_keyboard_hint">Nội dung gõ ở đây sẽ hiện trên PC sau mỗi từ. Ứng dụng bàn phím của thiết bị này thấy mọi thứ bạn gõ, như trong mọi ứng dụng.</string>
+    <string name="remote_latch_hint">Chạm Ctrl, Alt, Shift hoặc Win một lần để dùng cho phím kế tiếp, hai lần để giữ phím, lần thứ ba để nhả.</string>
+    <string name="remote_latch_off">Không nhấn</string>
+    <string name="remote_latch_once">Nhấn cho phím kế tiếp</string>
+    <string name="remote_latch_stays">Đang giữ</string>
+    <string name="remote_start_menu">Start</string>
+    <string name="remote_copy">Copy</string>
+    <string name="remote_paste">Dán</string>
+    <string name="remote_undo">Hoàn tác</string>
+    <string name="remote_next">Tiếp</string>
+    <string name="remote_previous">Trước</string>
+    <string name="remote_start">Bắt đầu</string>
+    <string name="remote_black">Tắt hình</string>
+    <string name="remote_end">Kết thúc</string>
+    <string name="remote_slides">Google Slides</string>
+    <string name="remote_slides_hint">Khi bật, Bắt đầu sẽ chiếu từ trang hiện tại. Khi tắt, PowerPoint chiếu từ trang đầu tiên.</string>
+    <string name="remote_time">Thời gian</string>
+    <string name="remote_time_hint">Từ lúc bấm Bắt đầu, chỉ hiện ở đây</string>
+    <string name="remote_media">Nhạc và video trên PC</string>
+    <string name="remote_play">Phát hoặc tạm dừng</string>
+    <string name="remote_media_previous">Bài trước</string>
+    <string name="remote_media_next">Bài tiếp</string>
+    <string name="remote_quieter">Nhỏ hơn</string>
+    <string name="remote_louder">To hơn</string>
+    <string name="key_left">Mũi tên trái</string>
+    <string name="key_right">Mũi tên phải</string>
+    <string name="key_up">Mũi tên lên</string>
+    <string name="key_down">Mũi tên xuống</string>
+
+    <string name="notices_title">Thông báo</string>
+    <string name="notices_app_and_title">%1$s: %2$s</string>
+    <string name="notices_app_and_time">%1$s, %2$s</string>
+    <string name="notices_cover">%1$s: %2$s</string>
+    <string name="notices_channel">Thông báo của PC</string>
+    <string name="notices_channel_quiet">Thông báo của PC, im lặng</string>
+    <string name="notices_dismiss">Bỏ qua</string>
+    <string name="notices_dismiss_from">Bỏ qua thông báo của %1$s</string>
+    <string name="notices_refused">Android không cho Lazy Control hiện thông báo. Thông báo của PC chỉ được liệt kê ở đây.</string>
+    <string name="notices_none_shown">Chưa có PC nào hiện thông báo ở đây. Ở trang Kết nối, hãy mở Thông báo và nhạc trên thẻ của PC rồi bật Hiện thông báo của nó ở đây.</string>
+    <string name="notices_offline">PC chưa kết nối.</string>
+    <string name="notices_empty">Không có thông báo.</string>
+    <string name="notices_not_current">Chưa kết nối. Đây là trạng thái biết được lần cuối.</string>
+    <string name="notices_flood">%1$s gửi quá nhiều thông báo. Đã tắt hiện thông báo của PC này. Bạn có thể bật lại ở trang Kết nối.</string>
+    <string name="notices_flood_short">Một PC gửi quá nhiều thông báo. Đã tắt hiện thông báo của PC đó.</string>
+    <string name="notices_not_allowed">Bên đó không cho phép</string>
+    <string name="notices_not_possible">Không còn làm được</string>
+    <string name="notices_not_confirmed">Chưa được xác nhận</string>
+    <string name="notices_settings">Cài đặt</string>
+    <string name="notices_hide_text">Ẩn nội dung khi điện thoại đang khóa</string>
+    <string name="notices_hide_text_hint">Khi đang khóa, chỉ hiện số thông báo và tên ứng dụng của PC. Nếu tắt mục này, cài đặt của Android quyết định.</string>
+    <string name="notices_quiet">Theo chế độ Không làm phiền</string>
+    <string name="notices_quiet_hint">PC im lặng khi điện thoại đang bật chế độ này.</string>
+    <string name="notices_players">Hiện nhạc đang phát trên PC</string>
+    <string name="notices_players_hint">Ở Trang chủ, khi ứng dụng đang mở. PC phải cho phép.</string>
+    <string name="apps_title">Ứng dụng mà PC thấy</string>
+    <string name="apps_row_hint">Chọn những ứng dụng mà thông báo và nhạc chỉ ở lại thiết bị này.</string>
+    <string name="apps_hint">Tắt một ứng dụng để thông báo và nhạc của nó chỉ ở lại thiết bị này. Ứng dụng bạn cài sau này vẫn được gửi cho đến khi bạn tắt.</string>
+    <string name="apps_codes">Nếu thông báo có mã dùng một lần, chỉ tên ứng dụng được gửi. Cách này không tìm ra mọi mã. Hãy tắt ứng dụng có mã không được rời thiết bị này.</string>
+    <string name="apps_confirm_hint">Không có gì được gửi trước khi bạn xác nhận danh sách này.</string>
+    <string name="apps_confirm">Xác nhận và cho phép</string>
+    <string name="apps_loading">Đang đọc danh sách ứng dụng…</string>
+    <string name="mirror_title">Thông báo và nhạc</string>
+    <string name="mirror_from_here">Từ thiết bị này sang PC</string>
+    <string name="mirror_to_here">Từ PC</string>
+    <string name="mirror_gets">Nhận thông báo của điện thoại này</string>
+    <string name="mirror_gets_hint">PC thấy tiêu đề và nội dung, kể cả khi thiết bị này đang khóa, và được bỏ qua thông báo. Nếu Android tắt mọi thông báo trên màn hình khóa, PC có thể không nhận được thông báo nào.</string>
+    <string name="mirror_replies">Được trả lời thông báo</string>
+    <string name="mirror_replies_hint">Người dùng PC có thể nhắn tin dưới tên bạn.</string>
+    <string name="mirror_player">Được xem và điều khiển nhạc đang phát ở đây</string>
+    <string name="mirror_player_hint">PC thấy tên bài, nghệ sĩ, ảnh bìa và vị trí phát, và được phát, tạm dừng, chuyển bài.</string>
+    <string name="mirror_shows">Hiện thông báo của nó ở đây</string>
+    <string name="mirror_shows_hint">PC cũng phải cho thiết bị này nhận thông báo.</string>
+    <string name="mirror_off">Đang tắt. PC này không nhận thông báo và nhạc.</string>
+    <string name="mirror_not_supported">Thiết bị này không cho ứng dụng đọc thông báo.</string>
+    <string name="mirror_no_access">Đã cho phép, nhưng Android chưa cho Lazy Control truy cập thông báo.</string>
+    <string name="mirror_apps_unchecked">Đã cho phép, nhưng chưa gửi gì cho đến khi bạn xác nhận danh sách ứng dụng.</string>
+    <string name="mirror_offline">Đã cho phép. PC chưa kết nối.</string>
+    <string name="mirror_pc_old">Đã cho phép, nhưng Lazy Control trên PC này quá cũ. Hãy cập nhật trên đó.</string>
+    <string name="mirror_pc_refuses">Đã cho phép, nhưng PC không hiện. Hãy bật thông báo trong Lazy Control trên PC.</string>
+    <string name="mirror_ready">Đang bật.</string>
+    <string name="mirror_access">Quyền truy cập thông báo</string>
+    <string name="mirror_access_on">Android đã cho Lazy Control truy cập.</string>
+    <string name="mirror_access_why">Để gửi thông báo và nhạc đang phát, Lazy Control cần quyền truy cập thông báo của thiết bị này. Chỉ bạn mới bật được, trong cài đặt của Android.</string>
+    <string name="mirror_access_warning">Android cảnh báo rằng ứng dụng có quyền này đọc được mọi thông báo. Lazy Control chỉ gửi đến PC bạn cho phép, trực tiếp và có mã hóa, và không ghi thông báo nào vào tệp.</string>
+    <string name="mirror_access_open">Mở quyền truy cập thông báo</string>
+    <string name="mirror_step_choose">Chọn Lazy Control nếu Android hiện danh sách.</string>
+    <string name="mirror_step_turn_on">Bật công tắc và đồng ý với những gì Android hỏi.</string>
+    <string name="mirror_no_page">Thiết bị này không có trang quyền truy cập thông báo.</string>
+    <string name="photos_title">Tin nhắn, cuộc gọi, ảnh</string>
+    <string name="photos_card">Ảnh và video</string>
+    <string name="photos_channel">PC đang xem ảnh của bạn</string>
+    <string name="photos_looking">%1$s đang xem ảnh của bạn</string>
+    <string name="photos_stop">Dừng</string>
+    <string name="photos_sees">Được xem ảnh</string>
+    <string name="photos_sees_hint">PC xem được ảnh và video mà Android cho Lazy Control đọc. Khi PC đang xem, ở đây có thông báo.</string>
+    <string name="photos_locked">Cả khi thiết bị này đang khóa</string>
+    <string name="photos_locked_hint">Khi tắt, PC chỉ xem được ảnh lúc thiết bị này đã mở khóa.</string>
+    <string name="photos_allow_title">Cho %1$s xem ảnh của bạn?</string>
+    <string name="photos_allow_text">PC xem được ảnh và video của bạn, cùng ngày chụp và album. Dữ liệu đi thẳng sang PC này và được mã hóa. Bạn dừng lúc nào cũng được.</string>
+    <string name="photos_files_hint">Đồng thời bật File. PC cần quyền này để lưu ảnh.</string>
+    <string name="photos_allow_next">Sau đó Android có thể hỏi Lazy Control được đọc ảnh nào và có được hiện thông báo không.</string>
+    <string name="photos_allow">Cho phép</string>
+    <string name="photos_off">Đang tắt. PC này không xem được ảnh.</string>
+    <string name="photos_stopped">Đã dừng. PC này không xem được ảnh cho tới khi bạn cho phép lại.</string>
+    <string name="photos_stopped_hint">Bạn đã dừng việc PC này xem ảnh.</string>
+    <string name="photos_no_access">Đã cho phép, nhưng Android chưa cho Lazy Control đọc ảnh.</string>
+    <string name="photos_no_notice">Đã cho phép, nhưng PC chưa xem được vì Lazy Control không hiện được thông báo.</string>
+    <string name="photos_not_built">Đã cho phép, nhưng phiên bản này chưa hiện được ảnh trên PC.</string>
+    <string name="photos_some">Đang bật, chỉ với những ảnh bạn đã chọn.</string>
+    <string name="photos_ready">Đang bật.</string>
+    <string name="photos_access">Quyền đọc ảnh của Android</string>
+    <string name="photos_access_all">Tất cả ảnh</string>
+    <string name="photos_access_some">Chỉ những ảnh đã chọn</string>
+    <string name="photos_access_none">Chưa cho phép</string>
+    <string name="photos_ask">Cho phép đọc ảnh</string>
+    <string name="photos_change">Đổi lựa chọn</string>
+    <string name="photos_refused">Nếu Android không hỏi nữa, hãy mở trang của ứng dụng, chọn Quyền, rồi chọn Ảnh và video hoặc Bộ nhớ.</string>
+    <string name="photos_controlled">Không đổi được khi PC đang điều khiển thiết bị này.</string>
+    <string name="photos_notice">Thông báo khi PC đang xem</string>
+    <string name="photos_notice_why">PC chỉ xem được ảnh khi thiết bị này báo được là PC đang xem. Hãy bật thông báo của Lazy Control, cả loại có tên PC đang xem ảnh của bạn.</string>
+    <string name="player_title">Đang phát trên %1$s</string>
+    <string name="player_flood">%1$s gửi quá nhiều thay đổi của trình phát nên trình phát đã được ẩn.</string>
+    <string name="player_show_again">Hiện lại</string>
+    <string name="player_position">Vị trí phát</string>
+    <string name="player_times">%1$s trên %2$s</string>
+    <string name="player_play">Phát</string>
+    <string name="player_pause">Tạm dừng</string>
+    <plurals name="notices_count">
+        <item quantity="other">%1$d thông báo</item>
+    </plurals>
+    <string-array name="code_words">
+        <item>mã</item>
+        <item>otp</item>
+        <item>mật khẩu</item>
+        <item>xác nhận</item>
+        <item>xác thực</item>
+        <item>xác minh</item>
+        <item>mật mã</item>
+        <item>kích hoạt</item>
+        <item>đăng nhập</item>
+        <item>đăng ký</item>
+        <item>đăng kí</item>
+        <item>bảo mật</item>
+        <item>giao dịch</item>
+        <item>một lần</item>
+        <item>truy cập</item>
+        <item>khôi phục</item>
+        <item>đặt lại</item>
+        <item>thiết lập lại</item>
+        <item>ủy quyền</item>
+        <item>uỷ quyền</item>
+        <item>cấp quyền</item>
+        <item>chứng thực</item>
+        <item>định danh</item>
+        <item>phê duyệt</item>
+        <item>chấp thuận</item>
+        <item>hai bước</item>
+        <item>hai lớp</item>
+        <item>hai yếu tố</item>
+        <item>2 bước</item>
+        <item>2 lớp</item>
+        <item>2 yếu tố</item>
+        <item>mở khóa</item>
+        <item>mở khoá</item>
+        <item>bí mật</item>
+        <item>hợp lệ</item>
+        <item>hiệu lực</item>
+    </string-array>
+</resources>

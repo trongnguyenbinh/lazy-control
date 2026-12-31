@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Lazy Control</string>
+    <string name="page_home">Home</string>
+    <string name="page_connect">Connect</string>
+    <string name="page_files">Files</string>
+    <string name="page_general">General</string>
+    <string name="page_licences">Licences</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+
+    <string name="home_none">No PC connected</string>
+    <string name="home_none_hint">Pair a PC on the Connect page, or start Lazy Control on a paired one.</string>
+    <string name="home_open_connect">Open Connect</string>
+    <string name="home_all">Show all</string>
+    <string name="home_latest">Latest transfers</string>
+
+    <string name="status_connected">Connected</string>
+    <string name="status_offline">Not connected. Start Lazy Control on the PC, and check that both are on the same network.</string>
+    <string name="status_no_files">Connected, but this PC has no file transfer. Update Lazy Control on it.</string>
+    <string name="status_files_off">Connected. Files with PCs and phones is off on this PC. Turn it on there under Settings.</string>
+    <string name="status_older">Connected. Lazy Control on this PC is older than on this device. Update it to use every feature.</string>
+    <string name="status_newer">Connected. Lazy Control on this device is older than on the PC. Update it to use every feature.</string>
+    <string name="status_pair_again">This PC now has another identity. If you reinstalled Lazy Control on it, pair it again. If not, another computer may be using its name.</string>
+
+    <string name="connect_no_network">This device is not on Wi-Fi or Ethernet. Connect it to the same network as the PC, or use a USB cable.</string>
+    <string name="connect_stopped">Connections have not started yet, so pairing is not possible right now.</string>
+    <string name="connect_failed">Lazy Control cannot open its key on this device, so it cannot connect. Restart the device. If that does not help, clear the data of Lazy Control in the settings of the device, then pair again.</string>
+    <string name="connect_paired">Paired PCs</string>
+    <string name="connect_no_paired">No PC is paired yet.</string>
+    <string name="connect_nearby">PCs nearby</string>
+    <string name="connect_no_nearby">None found yet. On the PC, open Add a device and turn on Over the network.</string>
+    <string name="connect_not_found">If the PC does not appear, type its address below. A firewall on the PC or a guest network can also be the cause.</string>
+    <string name="cable_title">Connect with a USB cable</string>
+    <string name="cable_steps">For a Wi-Fi that keeps devices apart: connect this device to the PC with the cable, then turn on USB tethering in its settings, often under Hotspot and tethering. Not every tablet offers it.</string>
+    <string name="cable_notes">The PC can then use the internet of this device, also its mobile data. If the PC does not appear, set the new network to private in the settings of Windows.</string>
+    <string name="cable_own_address">Address of this device over the cable or its hotspot: %1$s. If the PC does not find this device, type it on the PC.</string>
+    <string name="cable_open">Open network settings</string>
+    <string name="connect_address">Or type its address</string>
+    <string name="connect_address_field">Address of the PC</string>
+    <string name="connect_address_hint">The PC shows it on Add a device.</string>
+    <string name="connect_address_wrong">This is not an address. It looks like 192.168.1.20.</string>
+    <string name="connect_pair">Pair</string>
+    <string name="connect_stay">Stay connected</string>
+    <string name="connect_stay_hint">Keeps the connection while the app is closed, with a notification. Uses more battery. If the connection still ends, exempt Lazy Control from battery saving in the settings of this device.</string>
+    <string name="connect_gets">Gets files from this device</string>
+    <string name="connect_sends">Sends files to this device</string>
+    <string name="connect_remove">Remove this PC</string>
+    <string name="connect_remove_title">Remove %1$s?</string>
+    <string name="connect_remove_text">To use it again, you have to pair it again.</string>
+    <string name="connect_remove_confirm">Remove</string>
+    <string name="connect_offer_title">%1$s is paired</string>
+    <string name="connect_offer_text">Turn on Files, and let this PC get files from this device and send files to it? On the PC, turn on Files with PCs and phones and allow this device too.</string>
+    <string name="connect_offer_accept">Turn on</string>
+    <string name="connect_offer_refuse">Not now</string>
+
+    <string name="pairing_connecting">Connecting to the PC</string>
+    <string name="pairing_title">Pair with %1$s</string>
+    <string name="pairing_check">Do both devices show the same digits? If not, cancel: another computer may be in between.</string>
+    <string name="pairing_waiting">Now confirm on the other device.</string>
+    <string name="pairing_same">Digits match</string>
+    <string name="pairing_failed">Could not pair. Open Add a device on the PC, check that both are on the same network, and try again.</string>
+    <string name="pairing_busy">Another pairing is running, or too many failed. Try again later.</string>
+
+    <string name="files_switch">Files</string>
+    <string name="files_switch_hint">Turn it on for both devices. Each one also needs permission for the other.</string>
+    <string name="files_send">Send files</string>
+    <string name="files_receiver">Send to</string>
+    <string name="files_off">Files is off. Turn it on to send and receive.</string>
+    <string name="files_no_receiver">No connected PC can get files from here. Turn on Files with PCs and phones on the PC, and Gets files from this device on the Connect page here.</string>
+    <string name="files_choose_files">Choose files</string>
+    <string name="files_choose_folder">Choose folder</string>
+    <string name="files_not_sent">The files were not sent. Check that the PC is connected.</string>
+    <string name="files_too_many">The files were not sent. Too many transfers or files are open with this PC.</string>
+    <string name="files_not_read">The files were not sent, because they cannot be read.</string>
+    <string name="files_reading_folder">Reading the folder</string>
+    <string name="files_shelf">Shelf of the PC</string>
+    <string name="files_get">Get</string>
+    <string name="files_take_off">Remove</string>
+    <string name="files_transfers">Transfers</string>
+    <string name="files_none">No transfers since Lazy Control was started.</string>
+    <string name="files_open_folder">Open Downloads</string>
+    <string name="files_folder">Received files are in Download/Lazy Control.</string>
+    <string name="files_pause">Pause</string>
+    <string name="files_resume">Resume</string>
+    <string name="files_hide">Remove from list</string>
+    <string name="files_from">From %1$s</string>
+    <string name="files_to">To %1$s</string>
+    <string name="files_progress">%1$s of %2$s</string>
+    <string name="files_action">%1$s: %2$s</string>
+    <string name="files_missing">Did not arrive: %1$s</string>
+    <string name="files_left_out">Left out, because they cannot be sent: %1$s</string>
+    <plurals name="files_name_and_others">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+
+    <string name="state_preparing">Reading the list of files</string>
+    <string name="state_offered">Waiting for an answer</string>
+    <string name="state_waiting">Waiting for the connection</string>
+    <string name="state_running">In progress</string>
+    <string name="state_publishing">Saving the files on this device</string>
+    <string name="state_paused">Paused</string>
+    <string name="state_done">Done</string>
+    <string name="state_failed">Not complete</string>
+    <string name="state_refused">Not accepted by the other device</string>
+    <string name="state_cancelled">Cancelled</string>
+
+    <string name="problem_no_space">There is not enough space on this device. %1$s more is needed.</string>
+    <string name="problem_storage_full">The storage is full. Free some space, then resume.</string>
+    <string name="problem_storage_unavailable">The files cannot be saved on this device.</string>
+    <string name="problem_gone">The other device no longer offers these files.</string>
+    <string name="problem_no_answer">The other device stopped answering.</string>
+    <string name="problem_invalid_list">The other device broke the rules for sending files.</string>
+    <string name="problem_files_missing">Some files were changed or could not be read or saved.</string>
+    <string name="problem_see_other">The other device shows the reason.</string>
+
+    <plurals name="share_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="share_left_out">
+        <item quantity="one">%1$d item cannot be sent from here.</item>
+        <item quantity="other">%1$d items cannot be sent from here.</item>
+    </plurals>
+    <string name="share_title">Send with Lazy Control</string>
+    <string name="share_nothing">There is nothing here that Lazy Control can send.</string>
+    <string name="share_send">Send</string>
+    <string name="share_waiting">Waiting for a paired PC</string>
+    <string name="share_no_pc">No PC can get these files. Check that Lazy Control runs on the PC, that both are on the same network, that Files is on for both, and that the PC may get files from this device.</string>
+    <string name="share_sent">Sending to %1$s. You can close this page.</string>
+
+    <string name="notice_channel">Transfers and connection</string>
+    <string name="notice_ready">Ready for paired PCs</string>
+    <string name="notice_waiting">Waiting for the connection</string>
+    <string name="notice_paused">Transfers are paused</string>
+    <plurals name="notice_running">
+        <item quantity="one">%1$d transfer</item>
+        <item quantity="other">%1$d transfers</item>
+    </plurals>
+    <string name="notice_speed">%1$s/s</string>
+    <string name="notice_refused">Android does not let Lazy Control show notifications. Transfers still run, but their progress is only shown in the app.</string>
+
+    <string name="open_settings">Open settings</string>
+    <string name="general_name">Name of this device</string>
+    <string name="general_name_hint">From the settings of the device.</string>
+    <string name="general_background">In the background</string>
+    <string name="general_battery">Battery saving</string>
+    <string name="general_battery_hint">Exempt Lazy Control if the connection ends by itself.</string>
+    <string name="general_notices">Notifications of this app</string>
+    <string name="general_notices_hint">Shows the progress of transfers.</string>
+    <string name="general_licences_hint">Lazy Control: GPL-3.0. Icons: Lucide, ISC.</string>
+    <string name="general_no_server">No server in between</string>
+    <string name="general_no_server_hint">Devices talk to each other directly, encrypted. There is no account and no usage data is sent.</string>
+
+    <string name="control_title">Mouse of this PC</string>
+    <string name="control_switch">This PC can control this device</string>
+    <string name="control_meaning">With this on, the PC can do almost everything a finger can do on this device, also in other apps and in the settings of Android. From Android 13 on, it can also type. It cannot use the pages of Lazy Control here. A sign on the screen shows who controls the device and has a Stop button. Locking the device always ends control.</string>
+    <string name="control_off">Off. This PC cannot control this device.</string>
+    <string name="control_service_off">Allowed, but the service below is off.</string>
+    <string name="control_stopped">Control is stopped on this device.</string>
+    <string name="control_stopped_hint">No PC can control this device until you allow it again.</string>
+    <string name="control_allow_again">Allow again</string>
+    <string name="control_not_yet">Not possible right now. Try again in a moment.</string>
+    <string name="control_offline">Allowed. The PC is not connected.</string>
+    <string name="control_pc_old">Allowed, but Lazy Control on this PC is too old for it. Update it there.</string>
+    <string name="control_ready">Ready. On the PC, give this device a place at the edge of the screen, then push the pointer over that edge.</string>
+    <string name="control_service">Service of Lazy Control</string>
+    <string name="control_service_on">On.</string>
+    <string name="control_service_steps">Android asks you to turn on a service that may touch the screen for you.</string>
+    <string name="control_step_open">Press “%1$s” below.</string>
+    <string name="control_step_list">Find Downloaded apps, and open it if it is not a list already. An older version of Android can use a slightly different name.</string>
+    <string name="control_step_list_samsung">Choose Installed apps. An orange dot can mark it when something in it is new.</string>
+    <string name="control_step_choose">Choose Lazy Control. Its state is Off.</string>
+    <string name="control_step_turn_on">Turn on the switch and agree to what Android asks.</string>
+    <string name="control_service_warning">Android warns that such a service can read the screen. Lazy Control does not ask for that.</string>
+    <string name="control_open_service">Open Accessibility</string>
+    <string name="control_open_service_samsung">Open Accessibility</string>
+    <string name="control_restricted">If Android does not let you turn it on</string>
+    <string name="control_restricted_steps">Android can restrict this setting for an app that does not come from a store.</string>
+    <string name="control_restricted_try">Follow the steps above once, so that Android shows its message.</string>
+    <string name="control_restricted_open">Come back here and press “%1$s” below.</string>
+    <string name="control_restricted_allow">Choose the menu with three dots at the top, then Allow restricted settings. The name can differ a little on this device.</string>
+    <string name="control_restricted_again">Come back here and follow the steps above again.</string>
+    <string name="control_open_app">Open the page of the app</string>
+    <string name="control_protected">With Advanced Protection, Android does not allow this service. Use Bluetooth then.</string>
+    <string name="control_stay_hint">Without it, the PC reaches this device only while Lazy Control is open here.</string>
+    <string name="control_typing">Typing with the keyboard of the PC</string>
+    <string name="control_typing_hint">First click a text field on this device. The keys are those of a US keyboard. The keyboard on the screen keeps working. For a real mouse pointer, also pair this PC in the Bluetooth settings of this device. The device then appears twice on the PC.</string>
+    <string name="control_telex">Vietnamese with Telex</string>
+    <string name="control_telex_hint">Letters become Vietnamese while you type. Not in fields for passwords, numbers and e-mail addresses. To set the accents of a word, the app compares the letters before the cursor with the word it has just typed. It keeps nothing.</string>
+    <string name="control_no_typing">Typing needs Bluetooth here</string>
+    <string name="control_no_typing_hint">Typing over the network needs Android 13 or later. Here only the mouse and a few keys, such as Esc for Back, work over the network. To type, and to use a real mouse pointer, also pair this PC in the Bluetooth settings of this device. The device then appears twice on the PC.</string>
+    <string name="control_sign">%1$s controls this device</string>
+    <string name="control_stop">Stop</string>
+    <string name="control_move">Move</string>
+    <string name="control_cover">The pages of Lazy Control are closed while a PC controls this device.</string>
+    <string name="control_choice_refused">The files were not sent, because a PC controlled this device while they were being chosen. Choose them again.</string>
+    <string name="control_service_summary">Lets a PC you allow control this device</string>
+    <string name="control_service_description">Lazy Control uses this service to show the pointer of a paired PC and to touch, swipe and go back for it. From Android 13 on, it also types what the PC sends and keeps none of it. It does this only for a PC that you allowed in Lazy Control. It does not read the screen. To set the accents of a Vietnamese word, it compares the letters before the cursor with the word it has just typed, and keeps nothing.</string>
+
+    <string name="connect_gets_clipboard">Gets the clipboard of this device</string>
+    <string name="connect_gets_clipboard_hint">Only when you choose Send clipboard. Nothing is sent by itself.</string>
+    <string name="connect_sends_clipboard">Sends its clipboard to this device</string>
+    <string name="connect_sends_clipboard_hint">What you copy on the PC can be pasted here at once. From Android 13 on, Android shows a preview each time.</string>
+    <string name="connect_manages">Sees the battery and rings this device</string>
+    <string name="connect_manages_hint">The PC can let this device ring for up to 30 seconds so that you find it, also when it is on silent.</string>
+
+    <string name="tile_hint">To send from any app, add Send clipboard to the quick settings.</string>
+    <string name="tile_add">Add to quick settings</string>
+    <string name="tile_by_hand">Swipe down twice from the top of the screen, choose Edit, and move the Send clipboard tile to the others.</string>
+    <string name="tile_already_there">Send clipboard is already in the quick settings.</string>
+    <string name="tile_failed">Android did not add it. Open the quick settings, choose Edit and add Send clipboard there.</string>
+
+    <string name="clipboard_send">Send clipboard</string>
+    <string name="clipboard_ask">Sends the text or picture you copied last to the connected PCs that may get it.</string>
+    <string name="clipboard_again">Try again</string>
+    <string name="clipboard_sent">Sent to %1$s</string>
+    <string name="clipboard_private">Not sent. The app you copied from marked this content as private.</string>
+    <string name="clipboard_from_pc">Not sent. This content came from a PC.</string>
+    <string name="clipboard_nothing">There is no text or picture on the clipboard. Copy something first.</string>
+    <string name="clipboard_files">Files cannot be sent this way. Use Share in the other app and choose Lazy Control.</string>
+    <string name="clipboard_text_too_large">Not sent. The text is larger than 1 MB.</string>
+    <string name="clipboard_picture_too_large">Not sent. The picture is too large for the clipboard. Use Share in the other app and choose Lazy Control to send it as a file.</string>
+    <string name="clipboard_not_read">Not sent, because the content cannot be read. Copy it again.</string>
+    <string name="clipboard_not_allowed">No PC may get the clipboard. On the Connect page, turn on Gets the clipboard of this device for your PC.</string>
+    <string name="clipboard_pc_refuses">The PC does not take it. On the PC, turn on Shared clipboard with PCs and phones under Settings and Sends what is copied there on the Devices page.</string>
+    <string name="clipboard_pc_too_old">Lazy Control on the PC is too old for this. Update it there.</string>
+    <string name="clipboard_not_connected">No PC that may get it is connected. Check that Lazy Control runs on the PC and that both are on the same network.</string>
+    <string name="clipboard_lost">Not sent, because the connection ended or was busy with something else. Try again.</string>
+    <string name="clipboard_controlled">Not sent, because a PC controlled this device meanwhile.</string>
+    <string name="clipboard_received_too_long">The text copied on the PC is too long for the clipboard of this device.</string>
+    <string name="clipboard_received_refused">Android did not take the content copied on the PC. Copy it there again.</string>
+
+    <string name="manage_battery">Battery %1$d%%</string>
+    <string name="manage_charging">Battery %1$d%%, charging</string>
+    <string name="manage_volume">Volume</string>
+    <string name="manage_level">%1$d%%</string>
+    <string name="manage_mute">Mute</string>
+    <string name="manage_unmute">Unmute</string>
+    <string name="manage_lock">Lock</string>
+    <string name="manage_locked">Locked</string>
+    <string name="manage_sleep">Sleep</string>
+    <string name="manage_ring">Ring</string>
+    <string name="manage_stop_ring">Stop ringing</string>
+    <string name="manage_power">Power</string>
+    <string name="manage_restart">Restart</string>
+    <string name="manage_shut_down">Shut down</string>
+    <string name="manage_restart_title">Restart %1$s?</string>
+    <string name="manage_shut_down_title">Shut down %1$s?</string>
+    <string name="manage_power_text">The PC counts down 30 seconds first. You can cancel here or on the PC. Work that is not saved can be lost.</string>
+    <string name="manage_countdown_restart">The PC restarts when its countdown ends.</string>
+    <string name="manage_countdown_shut_down">The PC shuts down when its countdown ends.</string>
+    <string name="manage_countdown_other">Another device started the countdown.</string>
+    <string name="countdown_interrupted">The connection ended during the countdown, so the PC stops it and stays on.</string>
+    <string name="manage_not_allowed">To manage this PC from here, turn on Manage PCs and phones under Settings on the PC and May manage this PC on its Devices page.</string>
+    <string name="manage_pc_too_old">To manage this PC from here, update Lazy Control on it.</string>
+    <string name="manage_not_confirmed">%1$s did not confirm the command. It may still take effect.</string>
+    <string name="manage_cancelled">%1$s stopped the countdown. It stays on.</string>
+    <string name="manage_restarting">%1$s is restarting.</string>
+    <string name="manage_shutting_down">%1$s is shutting down.</string>
+    <string name="manage_refused">%1$s did not allow this.</string>
+    <string name="manage_busy">%1$s did not carry out the command because it is busy. Try again in a moment.</string>
+    <string name="manage_unavailable">%1$s cannot do this now. For volume or ringing, check that it has a sound output.</string>
+    <string name="manage_pc_locked">%1$s is locked, so it could not do this.</string>
+    <string name="manage_stopped">%1$s did not restart or shut down. An app or a person on that PC stopped it, or that PC took too long.</string>
+    <string name="manage_failed">%1$s could not carry out the command because its system reported an error.</string>
+    <string name="section_open">Expanded</string>
+    <string name="section_closed">Collapsed</string>
+
+    <string name="ringing_channel">Ringing</string>
+    <string name="ringing_text">%1$s is looking for this device</string>
+    <string name="ringing_stop">Stop</string>
+
+    <string name="share_text_hint">The text is put on the clipboard of the PC.</string>
+    <string name="share_withheld">Nothing was sent, because a PC controlled this device when it was shared. Share it again.</string>
+    <plurals name="share_characters">
+        <item quantity="one">Text with %1$d character</item>
+        <item quantity="other">Text with %1$d characters</item>
+    </plurals>
+
+    <string name="settings_not_saved">The change could not be saved.</string>
+
+    <string name="remote_title">Remote</string>
+    <string name="remote_pc">PC to control</string>
+    <string name="remote_touchpad">Touchpad</string>
+    <string name="remote_keyboard">Keyboard</string>
+    <string name="remote_presentation">Presentation</string>
+    <string name="remote_none">No PC is paired yet. Pair one on the Connect page.</string>
+    <string name="remote_waiting">Waiting for an answer from %1$s</string>
+    <string name="remote_pc_too_old">To control %1$s from here, update Lazy Control on it.</string>
+    <string name="remote_off">Turn on “May control this PC” for this device on %1$s, on its Devices page. If control was stopped there, choose Allow again.</string>
+    <string name="remote_locked">%1$s is locked. Unlock it there first.</string>
+    <string name="remote_ready">%1$s is ready</string>
+    <string name="remote_controls">You are controlling %1$s</string>
+    <string name="remote_refused">%1$s is in use by another device. Try again in a moment.</string>
+    <string name="remote_taken_back">%1$s has ended control</string>
+    <string name="remote_blocked">Windows does not take input from this device in this window. Continue at the PC.</string>
+    <string name="remote_no_typing">%1$s does not take text right now. The keys below still work.</string>
+    <string name="remote_too_long">Only the first 5000 characters were typed. For a longer text, copy it and use Send clipboard.</string>
+    <string name="remote_pad_hint">One finger moves, two fingers scroll, a tap clicks</string>
+    <string name="remote_move_left">Move the pointer left</string>
+    <string name="remote_move_right">Move the pointer right</string>
+    <string name="remote_move_up">Move the pointer up</string>
+    <string name="remote_move_down">Move the pointer down</string>
+    <string name="remote_left">Left</string>
+    <string name="remote_middle">Middle</string>
+    <string name="remote_right">Right</string>
+    <string name="remote_scroll_up">Scroll up</string>
+    <string name="remote_scroll_down">Scroll down</string>
+    <string name="remote_scroll_left">Scroll left</string>
+    <string name="remote_scroll_right">Scroll right</string>
+    <string name="remote_speed">Pointer speed</string>
+    <string name="remote_reversed">Reverse scrolling</string>
+    <string name="remote_field">Type on the PC</string>
+    <string name="remote_send">Send</string>
+    <string name="remote_at_once">Send letters at once</string>
+    <string name="remote_password">Password</string>
+    <string name="remote_password_hint">Hides the text here and sends each letter at once. Turns off after Enter.</string>
+    <string name="remote_keyboard_hint">What you type here appears on the PC after each word. The keyboard app of this device sees everything you type, as in every app.</string>
+    <string name="remote_latch_hint">Tap Ctrl, Alt, Shift or Win once for the next key only, twice to keep it pressed, and a third time to release it.</string>
+    <string name="remote_latch_off">Not pressed</string>
+    <string name="remote_latch_once">Pressed for the next key</string>
+    <string name="remote_latch_stays">Stays pressed</string>
+    <string name="remote_start_menu">Start</string>
+    <string name="remote_copy">Copy</string>
+    <string name="remote_paste">Paste</string>
+    <string name="remote_undo">Undo</string>
+    <string name="remote_next">Next</string>
+    <string name="remote_previous">Previous</string>
+    <string name="remote_start">Start</string>
+    <string name="remote_black">Black screen</string>
+    <string name="remote_end">End</string>
+    <string name="remote_slides">Google Slides</string>
+    <string name="remote_slides_hint">Start then begins at the current slide. Without this, PowerPoint begins at the first one.</string>
+    <string name="remote_time">Time</string>
+    <string name="remote_time_hint">Since Start, shown only here</string>
+    <string name="remote_media">Media on the PC</string>
+    <string name="remote_play">Play or pause</string>
+    <string name="remote_media_previous">Previous track</string>
+    <string name="remote_media_next">Next track</string>
+    <string name="remote_quieter">Quieter</string>
+    <string name="remote_louder">Louder</string>
+    <string name="key_left">Left arrow</string>
+    <string name="key_right">Right arrow</string>
+    <string name="key_up">Up arrow</string>
+    <string name="key_down">Down arrow</string>
+    <string name="key_escape" translatable="false">Esc</string>
+    <string name="key_tab" translatable="false">Tab</string>
+    <string name="key_enter" translatable="false">Enter</string>
+    <string name="key_backspace" translatable="false">Backspace</string>
+    <string name="key_delete" translatable="false">Delete</string>
+    <string name="key_home" translatable="false">Home</string>
+    <string name="key_end" translatable="false">End</string>
+    <string name="key_page_up" translatable="false">Page up</string>
+    <string name="key_page_down" translatable="false">Page down</string>
+    <string name="key_ctrl" translatable="false">Ctrl</string>
+    <string name="key_alt" translatable="false">Alt</string>
+    <string name="key_shift" translatable="false">Shift</string>
+    <string name="key_windows" translatable="false">Win</string>
+
+    <string name="notices_title">Notifications</string>
+    <string name="notices_app_and_title">%1$s: %2$s</string>
+    <string name="notices_app_and_time">%1$s, %2$s</string>
+    <string name="notices_cover">%1$s: %2$s</string>
+    <string name="notices_channel">Notifications of a PC</string>
+    <string name="notices_channel_quiet">Notifications of a PC, silent</string>
+    <string name="notices_dismiss">Dismiss</string>
+    <string name="notices_dismiss_from">Dismiss the notification of %1$s</string>
+    <string name="notices_refused">Android does not let Lazy Control show notifications. Those of the PC are only listed here.</string>
+    <string name="notices_none_shown">No PC shows its notifications here. On the Connect page, open Notifications and media on the card of your PC and turn on Shows its notifications here.</string>
+    <string name="notices_offline">The PC is not connected.</string>
+    <string name="notices_empty">No notifications.</string>
+    <string name="notices_not_current">Not connected. This is the last known state.</string>
+    <string name="notices_flood">%1$s sent too many notifications. Showing them is off for this PC. You can turn it on again on the Connect page.</string>
+    <string name="notices_flood_short">A PC sent too many notifications. Showing them is off for this PC.</string>
+    <string name="notices_not_allowed">Not allowed there</string>
+    <string name="notices_not_possible">No longer possible</string>
+    <string name="notices_not_confirmed">Not confirmed</string>
+    <string name="notices_settings">Settings</string>
+    <string name="notices_hide_text">Hide the text while the phone is locked</string>
+    <string name="notices_hide_text_hint">While it is locked, only the number and the names of the apps of the PC are shown. With this off, the settings of Android decide.</string>
+    <string name="notices_quiet">Follow Do not disturb</string>
+    <string name="notices_quiet_hint">The PC stays silent while this mode is on here.</string>
+    <string name="notices_players">Show what plays on the PC</string>
+    <string name="notices_players_hint">On Home, while the app is open. The PC has to allow it.</string>
+    <string name="apps_title">Apps that the PC sees</string>
+    <string name="apps_row_hint">Choose the apps whose notifications and media stay on this device.</string>
+    <string name="apps_hint">Turn off an app to keep its notifications and media on this device. Apps you install later are sent until you turn them off.</string>
+    <string name="apps_codes">If a notification has a one-time code, only the name of the app is sent. This does not find every code. Turn off an app whose codes must not leave this device.</string>
+    <string name="apps_confirm_hint">Nothing is sent before you confirm this list.</string>
+    <string name="apps_confirm">Confirm and allow</string>
+    <string name="apps_loading">Reading the apps…</string>
+    <string name="mirror_title">Notifications and media</string>
+    <string name="mirror_from_here">From this device to the PC</string>
+    <string name="mirror_to_here">From the PC</string>
+    <string name="mirror_gets">Gets notifications of this phone</string>
+    <string name="mirror_gets_hint">The PC sees title and text, also while this device is locked, and may dismiss them. If Android shows no notifications on the lock screen, the PC may get none.</string>
+    <string name="mirror_replies">May reply to notifications</string>
+    <string name="mirror_replies_hint">Whoever uses the PC can write messages in your name.</string>
+    <string name="mirror_player">May see and control what plays here</string>
+    <string name="mirror_player_hint">The PC sees title, artist, picture and position, and may play, pause and skip.</string>
+    <string name="mirror_shows">Shows its notifications here</string>
+    <string name="mirror_shows_hint">The PC also has to allow this device to get them.</string>
+    <string name="mirror_off">Off. This PC gets no notifications and no media.</string>
+    <string name="mirror_not_supported">This device does not let apps read notifications.</string>
+    <string name="mirror_no_access">Allowed, but Android does not give Lazy Control access to notifications yet.</string>
+    <string name="mirror_apps_unchecked">Allowed, but nothing is sent until you confirm the list of apps.</string>
+    <string name="mirror_offline">Allowed. The PC is not connected.</string>
+    <string name="mirror_pc_old">Allowed, but Lazy Control on this PC is too old for it. Update it there.</string>
+    <string name="mirror_pc_refuses">Allowed, but the PC does not show them. Turn on its notifications in Lazy Control on the PC.</string>
+    <string name="mirror_ready">On.</string>
+    <string name="mirror_access">Access to notifications</string>
+    <string name="mirror_access_on">Android gives Lazy Control access.</string>
+    <string name="mirror_access_why">To send notifications and what is playing, Lazy Control needs access to the notifications of this device. Only you can turn it on, in the settings of Android.</string>
+    <string name="mirror_access_warning">Android warns that an app with this access can read all notifications. Lazy Control sends them only to PCs you allow, directly and encrypted, and writes none of them to a file.</string>
+    <string name="mirror_access_open">Open access to notifications</string>
+    <string name="mirror_step_choose">Choose Lazy Control if Android shows a list.</string>
+    <string name="mirror_step_turn_on">Turn on the switch and agree to what Android asks.</string>
+    <string name="mirror_no_page">This device has no page for access to notifications.</string>
+    <string name="photos_title">Messages, calls and photos</string>
+    <string name="photos_card">Photos and videos</string>
+    <string name="photos_channel">A PC looks at your photos</string>
+    <string name="photos_looking">%1$s looks at your photos</string>
+    <string name="photos_stop">Stop</string>
+    <string name="photos_sees">May see photos</string>
+    <string name="photos_sees_hint">The PC sees the photos and videos that Android gives to Lazy Control. A notification shows here while it looks.</string>
+    <string name="photos_locked">Also while this device is locked</string>
+    <string name="photos_locked_hint">With this off, the PC sees photos only while this device is unlocked.</string>
+    <string name="photos_allow_title">Let %1$s see your photos?</string>
+    <string name="photos_allow_text">The PC can look at your photos and videos, with their dates and albums. They go directly to this PC, encrypted. You can stop it at any time.</string>
+    <string name="photos_files_hint">Also turns on Files. The PC needs this to save photos.</string>
+    <string name="photos_allow_next">Android may then ask which photos Lazy Control may read, and whether it may show notifications.</string>
+    <string name="photos_allow">Allow</string>
+    <string name="photos_off">Off. This PC sees no photos.</string>
+    <string name="photos_stopped">Stopped. This PC sees no photos until you allow it again.</string>
+    <string name="photos_stopped_hint">You stopped this PC from looking at your photos.</string>
+    <string name="photos_no_access">Allowed, but Android does not give Lazy Control access to photos.</string>
+    <string name="photos_no_notice">Allowed, but nothing is shown to the PC because Lazy Control cannot show its notification.</string>
+    <string name="photos_not_built">Allowed, but this version cannot show photos on the PC yet.</string>
+    <string name="photos_some">On, only for the photos you chose.</string>
+    <string name="photos_ready">On.</string>
+    <string name="photos_access">Access to photos in Android</string>
+    <string name="photos_access_all">All photos</string>
+    <string name="photos_access_some">Only chosen photos</string>
+    <string name="photos_access_none">Not allowed</string>
+    <string name="photos_ask">Give access to photos</string>
+    <string name="photos_change">Change the choice</string>
+    <string name="photos_refused">If Android no longer asks, open the page of the app, choose Permissions, then Photos and videos or Storage.</string>
+    <string name="photos_controlled">This cannot be changed while a PC controls this device.</string>
+    <string name="photos_notice">Notification while a PC looks</string>
+    <string name="photos_notice_why">A PC sees photos only if this device can show that it is looking. Turn on the notifications of Lazy Control, also the one named A PC looks at your photos.</string>
+    <string name="player_title">Playing on %1$s</string>
+    <string name="player_flood">%1$s sent too many changes of its player, so it is hidden.</string>
+    <string name="player_show_again">Show again</string>
+    <string name="player_position">Playback position</string>
+    <string name="player_times">%1$s of %2$s</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <plurals name="notices_count">
+        <item quantity="one">%1$d notification</item>
+        <item quantity="other">%1$d notifications</item>
+    </plurals>
+    <string-array name="code_words">
+        <item>code</item>
+        <item>codes</item>
+        <item>otp</item>
+        <item>totp</item>
+        <item>passcode</item>
+        <item>pin</item>
+        <item>verification</item>
+        <item>verify</item>
+        <item>verifies</item>
+        <item>verifying</item>
+        <item>verified</item>
+        <item>password</item>
+        <item>sign in</item>
+        <item>signing in</item>
+        <item>sign up</item>
+        <item>log in</item>
+        <item>logging in</item>
+        <item>log on</item>
+        <item>authentication</item>
+        <item>authenticate</item>
+        <item>authenticating</item>
+        <item>authenticator</item>
+        <item>authorize</item>
+        <item>authorise</item>
+        <item>authorization</item>
+        <item>authorisation</item>
+        <item>confirm</item>
+        <item>confirming</item>
+        <item>confirmation</item>
+        <item>security</item>
+        <item>one time</item>
+        <item>2fa</item>
+        <item>two factor</item>
+        <item>two step</item>
+        <item>token</item>
+        <item>access</item>
+    </string-array>
+</resources>
