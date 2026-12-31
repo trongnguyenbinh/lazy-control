@@ -719,3 +719,26 @@ async fn a_computer_accepts_no_control_until_its_app_says_it_is_ready() {
     ubuntu.node.set_readiness(Readiness::Ready).await.unwrap();
     assert!(mac.node.enter(&ubuntu_id, AT_EDGE).await.unwrap());
 }
+
+#[test]
+fn known_devices_keep_their_order() {
+    let path = new_path();
+    let mut known = KnownDevices::open(&path).unwrap();
+    let ids = ["a", "b", "c"].map(|digit| digit.repeat(64));
+    let [first, second, third] = &ids;
+    let order = |known: &KnownDevices| known.all().iter().map(|known| known.id.clone()).collect::<Vec<_>>();
+    known.paired(first, "Mac", Device::Pc, None).unwrap();
+    known.paired(second, "iPhone", Device::Phone, None).unwrap();
+    known.allow(first, ALL).unwrap();
+    assert_eq!(order(&known), ids[..2], "after a right is changed");
+    known.met(first, "Mac mini", Device::Pc, Some("192.0.2.1:48610".into())).unwrap();
+    assert_eq!(order(&known), ids[..2], "after it connects again");
+    known.paired(first, "Mac", Device::Pc, None).unwrap();
+    assert_eq!(order(&known), ids[..2], "after it is paired again");
+    assert_eq!(known.find(first).unwrap().rights, Rights::default());
+    known.paired(third, "Ubuntu", Device::Pc, None).unwrap();
+    assert_eq!(order(&known), ids, "a new one comes last");
+    assert_eq!(order(&KnownDevices::open(&path).unwrap()), ids, "after a restart");
+    known.forget(first).unwrap();
+    assert_eq!(order(&known), ids[1..], "after one is forgotten");
+}
