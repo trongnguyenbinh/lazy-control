@@ -101,8 +101,11 @@ impl KnownDevices {
         if self.is_saved && self.find(id) == new.as_ref() {
             return Ok(());
         }
+        let place = self.all.iter().position(|known| known.id == id).unwrap_or(self.all.len());
         self.all.retain(|known| known.id != id);
-        self.all.extend(new);
+        if let Some(new) = new {
+            self.all.insert(place, new);
+        }
         let result = self.save();
         self.is_saved = result.is_ok();
         result
