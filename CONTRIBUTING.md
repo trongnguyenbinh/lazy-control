@@ -17,18 +17,20 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 macos/Checks/run.sh
 ios/Checks/run.sh
+(cd android && ./gradlew :core:build :app:testDebugUnitTest)
+dotnet test windows/tests/LazyControl.Tests
 ```
 
-The last two need a Mac. The [readme](README.md#build) says how to build each app.
+The two `Checks` need a Mac, `dotnet test` needs Windows. Run what belongs to your change; CI runs everything. The [readme](README.md#build) says how to build each app.
 
 ## Rules of the code
 
-- English in code, documents and commits. Text the user reads is in English and Vietnamese: add it to both files in `crates/app/words` under the same key, never into the code. A test checks this.
+- English in code, documents and commits. Text the user reads is in English and Vietnamese: add it to both files in `crates/app/words` under the same key, never into the code. A test checks this. The Windows app has its texts in `windows/src/LazyControl.Core/strings`, the Android app in `values` and `values-vi`.
 - Names explain the code; there are no comments.
 - A new library needs a reason and a licence that fits GPL-3.0. `cargo deny check` tells.
 - Never write typed keys, copied text, names of devices or addresses to a log or file.
 - A change of `README.md` goes into `docs/readme/README.vi.md` too, in the same pull request.
-- A change of the protocol goes into `docs/contract-differences.md`.
+- A change of the protocol goes into `protocol/` first, with samples. Where an app does something else, `docs/contract-differences.md` says so.
 - No code from projects with another licence unless it fits GPL-3.0 and its origin is named.
 
 ## AI

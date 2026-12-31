@@ -1,6 +1,6 @@
-# Where this app differs from pc-link.md
+# Where the Mac, Ubuntu and iPhone apps differ from pc-link.md
 
-The contract is the protocol of the Lazy Control apps for Windows and Android. Its author is [@hlgaukll](https://github.com/hlgaukll). These differences are not yet discussed.
+The contract is [`protocol/pc-link.md`](../protocol/pc-link.md). Its author is [@hlgaukll](https://github.com/hlgaukll), and the Windows and Android apps in this repository follow it. "This app" below means the Mac, Ubuntu and iPhone apps. The two groups have not been tried with each other, and these differences are not yet discussed.
 
 ## Silence during control does not end the session
 
@@ -37,6 +37,14 @@ No message is new. The phone presses and releases one key without a modifier. A 
 | `70` | List of apps |
 | `71` | Show the desktop |
 
-With an app that follows the contract, a gesture presses F13 to F22, which seldom does anything.
+With the Windows app, a gesture does nothing: its table of keys (`windows/src/LazyControl.Core/KeyMap.cs`) ends at F12, so it ignores these usages. The Android app has no such keys either.
 
 What to ask the author: may the contract name these gestures?
+
+## Devices are not found by themselves
+
+The contract, "Discovery": each app announces itself on the local network every 3 s.
+
+This app sends no announcement and listens for none. It pairs and connects by an address that the user types.
+
+With an app that follows the contract: neither side shows the other in its list of nearby devices. The user types the address on one of them.

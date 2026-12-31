@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/trongnguyenbinh/lazy-control/actions/workflows/ci.yml"><img src="https://github.com/trongnguyenbinh/lazy-control/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7a5cf0?style=flat" alt="Licence: GPL-3.0" /></a>
-  <img src="https://img.shields.io/badge/macOS%20%7C%20Ubuntu%20%7C%20iOS-4493F8?style=flat" alt="Platforms: macOS, Ubuntu and iOS" />
+  <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Ubuntu%20%7C%20iOS%20%7C%20Android-4493F8?style=flat" alt="Platforms: macOS, Windows, Ubuntu, iOS and Android" />
   <img src="https://img.shields.io/badge/status-experimental-orange?style=flat" alt="Status: experimental" />
 </p>
 
@@ -13,7 +13,7 @@
   <b>English</b> · <a href="docs/readme/README.vi.md">Tiếng Việt</a>
 </p>
 
-<h2 align="center">One mouse and keyboard for your Mac and Ubuntu, with your iPhone as a trackpad</h2>
+<h2 align="center">One mouse and keyboard for your Mac, Windows and Ubuntu computers, with your phone as a trackpad</h2>
 
 <p align="center">
   Everything stays inside your own network. No account, no server.
@@ -24,13 +24,18 @@
 </p>
 
 <p align="center">
-  <sub>Real screens of the Mac app and of the iPhone app in the simulator, with sample names. The apps speak English and Vietnamese, by the language of the device or your choice in Settings.</sub>
+  <sub>Real screens of the Mac app and of the iPhone app in the simulator, with sample names. The apps speak English and Vietnamese, by the language of the device or your choice in Settings. The Android app always follows the device.</sub>
 </p>
 
 > [!WARNING]
 > **This is an experiment. Nothing is released yet.** There are no ready-made apps to download, settings and messages can change at any time, and there has been no professional security audit. Do not use it where a mistake would be costly.
 
+> [!IMPORTANT]
+> There are two groups of apps: one for **Mac, Ubuntu and iPhone**, one for **Windows and Android**. Both follow the same [protocol](protocol/pc-link.md), but they have **not yet been tried with each other**. [What is known to differ](docs/contract-differences.md) is listed.
+
 ## Features
+
+### Mac, Ubuntu and iPhone
 
 <table>
 <tr>
@@ -107,14 +112,32 @@ Each app keeps seven days of events, such as a lost connection, to find faults. 
 </tr>
 </table>
 
-**Not there:** sending files, copying pictures, finding devices by itself, more than one screen layout tested. Typing letters with accents into a terminal on Ubuntu does not work, because text is pasted with Ctrl+V.
+**Not there in these three apps:** sending files, copying pictures, finding devices by itself, more than one screen layout tested. Typing letters with accents into a terminal on Ubuntu does not work, because text is pasted with Ctrl+V.
+
+### Windows and Android
+
+<p align="center">
+  <img src="docs/windows-android/images/dark.jpg" alt="Preview of the Windows app with sample devices: its devices, copied texts, sending files and the latest transfers" width="800" /><br />
+  <sub>A preview of the interface with sample devices. A hollow dot in the menu marks a page that is not available yet.</sub>
+</p>
+
+This is what the code is written to do. On real devices, only pairing one Android tablet with a PC and sending files both ways has been tried so far.
+
+- **Over the edge of the screen** to another Windows PC or to an Android device over the network, or to an Android device, iPhone or iPad over Bluetooth, where the PC acts as a mouse and keyboard and the phone needs no app.
+- **An Android phone or tablet as touchpad and keyboard** of a PC.
+- **Files and folders** between PCs and Android devices, and by QR code to a phone without the app. The QR way is not encrypted.
+- **Copied texts and pictures** in the directions you choose for each device, and a list of what you copied in the last 8 hours.
+- **Notifications, music, battery, volume, lock and sleep** of another device, each only after you allow it.
+- **Automations**, such as locking the PC when a device leaves.
+
+**Not there yet:** the terminal, the screen of another PC, shared folders and the photos of a phone have parts in the code but do not work in the apps. [The documents of both apps](docs/windows-android/README.md) describe each feature and what was tried.
 
 ## How it works
 
 - Each device has its own key and certificate. Pairing stores the fingerprint of the other one, and later connections accept only that one, over TLS.
 - The computer whose mouse you move sends movements and keys. The other one checks the permission to control and plays them.
 - When a device falls silent for a second, control ends: all keys are released and the mouse is free again.
-- The three apps share one core in Rust. Only the windows and the parts that touch the system are written for each of them.
+- The Mac, Ubuntu and iPhone apps share one core in Rust. The Windows app in C# and the Android app in Kotlin have code of their own. The samples in `protocol` test all of them.
 
 <details>
 <summary><b>Parts of the code</b></summary>
@@ -123,16 +146,19 @@ Each app keeps seven days of events, such as a lost connection, to find faults. 
 |---|---|
 | `crates/link` | Messages, pairing, TLS, sessions |
 | `crates/desk` | Screens, edges, keys, control |
-| `crates/app` | What the three apps share, with bindings for Swift |
+| `crates/app` | What the Mac, Ubuntu and iPhone apps share, with bindings for Swift |
 | `macos`, `ios`, `apple/Shared` | Mac and iPhone apps in SwiftUI |
 | `ubuntu` | Ubuntu app in GTK 4 |
+| `windows` | Windows app in C# with .NET 10, WPF and WebView2 |
+| `android` | Android app in Kotlin with Jetpack Compose |
+| [`protocol`](protocol/pc-link.md) | The protocol between the devices, with samples to test against |
 | `trials` | Small programs that answered one question; not part of the apps |
 
 </details>
 
 ## Build
 
-All need Rust with support for edition 2024.
+The Mac, Ubuntu and iPhone apps need Rust with support for edition 2024.
 
 <details>
 <summary><b>Mac</b></summary>
@@ -182,15 +208,52 @@ LAZY_PHONE_ID=your.bundle.id ios/sign.sh your.mobileprovision "Apple Development
 </details>
 
 <details>
+<summary><b>Windows</b></summary>
+
+Windows 10 build 19041 or later, or Windows 11, with the .NET 10 SDK and the Microsoft Edge WebView2 Runtime:
+
+```powershell
+cd windows
+dotnet run --project src\LazyControl.App
+```
+
+Closing the window keeps the app in the system tray. Control over Bluetooth needs an adapter that can act as a peripheral; the app checks this when it starts. `windows/installer` has a script for Inno Setup that has not been tried yet.
+
+</details>
+
+<details>
+<summary><b>Android</b></summary>
+
+Android 10 or later. To build, JDK 21 and the Android SDK with platform 37.0 and build tools 37.0.0, named by `ANDROID_HOME`:
+
+```sh
+cd android
+./gradlew :app:assembleDebug
+```
+
+The result is `android/app/build/outputs/apk/debug/app-debug.apk`, signed with the debug key of your computer.
+
+</details>
+
+<details>
 <summary><b>Test</b></summary>
 
 ```sh
 cargo test --workspace
 macos/Checks/run.sh
 ios/Checks/run.sh
+(cd android && ./gradlew :core:build :app:testDebugUnitTest)
 ```
 
-The tests in `crates/link/tests/samples.rs` need sample messages that are not in this repository. They say `SKIPPED` and pass unless `PC_LINK_SAMPLES` names the file.
+On Windows:
+
+```powershell
+dotnet test windows\tests\LazyControl.Tests
+dotnet test windows\tests\LazyControl.App.Tests
+dotnet test windows\tests\LazyControl.Trial.Tests
+```
+
+`crates/link/tests/samples.rs` reads `protocol/pc-link-samples.json`. `PC_LINK_SAMPLES` names another file.
 
 </details>
 
@@ -206,6 +269,8 @@ The tests in `crates/link/tests/samples.rs` need sample messages that are not in
 - **The apps listen on every network of the computer**, on port 48610, and answer only private addresses. A stranger on the same network cannot connect without pairing, but can see that Lazy Control runs and recognise the same computer elsewhere.
 - **A stranger on the same network can be a nuisance:** hold all places for new connections, or spoil pairing while its page is open. That gives no access.
 - **The iPhone takes copied text from every paired computer** while its app is open. There is no switch for it yet.
+- **The Windows app announces its name and a fixed identity** on the local network every few seconds while its network switch is on, so that other devices find it. The Android app does the same while it runs. The Mac, Ubuntu and iPhone apps announce nothing.
+- **Windows holds permissions back during control.** While a device controls a PC, and for a minute after, the Windows app pairs nothing and turns no permission on. A device in control can still open other programs, so this does not stop everything.
 
 </details>
 
@@ -219,8 +284,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-- [@hlgaukll](https://github.com/hlgaukll) designed `pc-link`, the protocol between the devices, and makes the Lazy Control apps for Windows and Android. [What differs here](docs/contract-differences.md) is listed.
-- The layout of the logo follows the logo of that project, and so do the colours of the apps.
+- [@hlgaukll](https://github.com/hlgaukll) designed `pc-link`, the [protocol](protocol/pc-link.md) between the devices, and wrote the apps for Windows and Android, which came into this repository in December 2026.
+- The layout of the logo follows the logo of these two apps, and so do the colours of the others.
+- The icons in the Windows and Android apps come from [Lucide](https://github.com/lucide-icons/lucide), under the ISC and MIT [licences](windows/installer/licenses/Lucide-LICENSE.txt).
 
 ## Contributors
 
