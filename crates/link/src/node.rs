@@ -2,7 +2,7 @@ use crate::Broken;
 use crate::guard::Guard;
 use crate::hello::{Device, Hello, Purpose, VERSION};
 use crate::identity::Identity;
-use crate::known::{Known, KnownDevices, Rights};
+use crate::known::{Known, KnownDevices, Right, Rights};
 use crate::message::{Connection, ControlState, Enter, Kind, Message, Readiness, is_clipboard};
 use crate::pairing::{Exchange, Gate, hex, random};
 use crate::session::{Session, Told};
@@ -102,6 +102,22 @@ impl State {
     fn cut_all(&self) {
         self.cuts.values().for_each(Cuts::cut);
     }
+
+    fn end_turn(&mut self, id: &str, is_cut: bool) -> Option<Event> {
+        self.controller.take_if(|controller| controller == id)?;
+        self.guard.control(false, Instant::now());
+        if is_cut {
+            self.cut(id);
+        }
+        Some(Event::Controlled { id: id.to_owned(), by: None, turn: Turn::default() })
+    }
+}
+
+#[must_use]
+pub struct Change {
+    saved: io::Result<()>,
+    ended: Option<Event>,
+    session: Option<Arc<Session>>,
 }
 
 pub(crate) struct Shared {
@@ -327,7 +343,17 @@ impl Node {
     }
 
     pub async fn allow(&self, id: &str, rights: Rights) -> io::Result<bool> {
-        self.shared.allow(id, rights).await
+        let Some(change) = self.shared.change(id, |own| *own = rights) else { return Ok(false) };
+        self.shared.tell_change(change).await?;
+        Ok(true)
+    }
+
+    pub fn set_right(&self, id: &str, right: Right, is_on: bool) -> Option<Change> {
+        self.shared.change(id, |own| own.set(right, is_on))
+    }
+
+    pub async fn tell_change(&self, change: Change) -> io::Result<()> {
+        self.shared.tell_change(change).await
     }
 
     pub fn forget(&self, id: &str) -> io::Result<()> {
@@ -452,18 +478,8 @@ impl Shared {
         self.state().controlling.take_if(|target| target == id).is_some()
     }
 
-    fn end_turn(&self, id: &str, is_cut: bool) -> Option<Event> {
-        let mut state = self.state();
-        state.controller.take_if(|controller| controller == id)?;
-        state.guard.control(false, Instant::now());
-        if is_cut {
-            state.cut(id);
-        }
-        Some(Event::Controlled { id: id.to_owned(), by: None, turn: Turn::default() })
-    }
-
     pub async fn release(&self, id: &str, is_cut: bool) -> bool {
-        let ended = self.end_turn(id, is_cut);
+        let ended = self.state().end_turn(id, is_cut);
         let is_released = ended.is_some();
         if let Some(event) = ended {
             self.tell(event).await;
@@ -471,30 +487,35 @@ impl Shared {
         is_released
     }
 
-    async fn allow(&self, id: &str, rights: Rights) -> io::Result<bool> {
-        let (saved, session) = {
-            let mut state = self.state();
-            let old = state.known.find(id).map(|known| known.rights).unwrap_or_default();
-            if rights.has_more_than(old) && !state.guard.allows_trust(Instant::now()) {
-                return Ok(false);
-            }
-            if !rights.controls {
-                state.cut(id);
-            }
-            (state.known.allow(id, rights), state.sessions.get(id).cloned())
-        };
-        if !rights.controls
-            && self.release(id, true).await
-            && let Some(session) = &session
-        {
-            session.shorten(false);
-            session.sender.send(&Message::new(Kind::TakeBack, [])).await?;
+    fn change(&self, id: &str, edit: impl FnOnce(&mut Rights)) -> Option<Change> {
+        let mut state = self.state();
+        let old = state.known.find(id).map(|known| known.rights).unwrap_or_default();
+        let mut rights = old;
+        edit(&mut rights);
+        if rights.has_more_than(old) && !state.guard.allows_trust(Instant::now()) {
+            return None;
         }
-        if let Some(session) = session {
+        let mut ended = None;
+        if !rights.controls {
+            state.cut(id);
+            ended = state.end_turn(id, true);
+        }
+        Some(Change { saved: state.known.allow(id, rights), ended, session: state.sessions.get(id).cloned() })
+    }
+
+    async fn tell_change(&self, change: Change) -> io::Result<()> {
+        let is_ended = change.ended.is_some();
+        if let Some(event) = change.ended {
+            self.tell(event).await;
+        }
+        if let Some(session) = change.session {
+            if is_ended {
+                session.shorten(false);
+                session.sender.send(&Message::new(Kind::TakeBack, [])).await?;
+            }
             self.tell_rights(&session).await?;
         }
-        saved?;
-        Ok(true)
+        change.saved
     }
 
     pub fn enter_asked(&self, session: &Session) -> Option<Turn> {
@@ -523,10 +544,11 @@ impl Shared {
 
     pub async fn input(&self, session: &Session, message: Message) -> io::Result<()> {
         let is_too_much = session.told.lock().unwrap().inputs.is_too_much(Instant::now());
-        let rights = self.rights_of(&session.id);
-        if is_too_much && rights.controls {
+        if is_too_much && self.rights_of(&session.id).controls {
             self.tell(Event::Flood { id: session.id.clone() }).await;
-            self.allow(&session.id, Rights { controls: false, ..rights }).await?;
+            if let Some(change) = self.change(&session.id, |own| own.controls = false) {
+                self.tell_change(change).await?;
+            }
         }
         let is_controller = self.state().controller.as_deref() == Some(&session.id);
         if is_controller {
@@ -549,6 +571,7 @@ impl Shared {
         if session.version < 4 || session.device == self.device {
             return Ok(());
         }
+        let _telling = session.telling.lock().await;
         let rights = self.rights_of(&session.id);
         let readiness = if rights.controls && self.device == Device::Pc { self.state().readiness } else { Readiness::Off };
         session.sender.send(&ControlState { readiness, typing: readiness == Readiness::Ready }.message()).await?;
@@ -751,7 +774,8 @@ impl Shared {
         state.sessions.insert(session.id.clone(), session.clone());
         state.mismatched.remove(&session.id);
         drop(state);
-        if let Some(event) = self.end_turn(&session.id, true) {
+        let ended = self.state().end_turn(&session.id, true);
+        if let Some(event) = ended {
             let _ = self.events.try_send(event);
         }
         if self.stop_controlling(&session.id) {
@@ -774,6 +798,7 @@ impl Shared {
             stop: Notify::new(),
             changed: Notify::new(),
             told: Mutex::new(Told::default()),
+            telling: tokio::sync::Mutex::default(),
         };
         (Arc::new(session), attached)
     }

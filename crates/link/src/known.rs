@@ -12,7 +12,22 @@ pub struct Rights {
     pub sends_clipboard: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Right {
+    Controls,
+    GetsClipboard,
+    SendsClipboard,
+}
+
 impl Rights {
+    pub fn set(&mut self, right: Right, is_on: bool) {
+        match right {
+            Right::Controls => self.controls = is_on,
+            Right::GetsClipboard => self.gets_clipboard = is_on,
+            Right::SendsClipboard => self.sends_clipboard = is_on,
+        }
+    }
+
     pub fn has_more_than(self, other: Rights) -> bool {
         self.controls && !other.controls || self.gets_clipboard && !other.gets_clipboard || self.sends_clipboard && !other.sends_clipboard
     }

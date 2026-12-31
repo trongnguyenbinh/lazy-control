@@ -302,13 +302,14 @@ impl Engine {
         self.shared.platform.changed();
     }
 
-    pub fn allow(&self, id: String, rights: Rights) {
-        let shared = self.shared.clone();
-        self.spawn(async move {
-            let rights = known::Rights { controls: rights.controls, gets_clipboard: rights.gets_clipboard, sends_clipboard: rights.sends_clipboard };
-            let _ = shared.node.allow(&id, rights).await;
-            shared.platform.changed();
-        });
+    pub fn allow(&self, id: String, right: Right, is_on: bool) {
+        if let Some(change) = self.shared.node.set_right(&id, right.into(), is_on) {
+            let shared = self.shared.clone();
+            self.spawn(async move {
+                let _ = shared.node.tell_change(change).await;
+            });
+        }
+        self.shared.platform.changed();
     }
 
     pub fn forget(&self, id: String) {
@@ -864,8 +865,9 @@ impl Shared {
 
     async fn stop_guest(&self, id: &str) {
         self.journal.write(Happening::Note(TOO_MUCH), None);
-        let rights = self.node.rights(id);
-        let _ = self.node.allow(id, known::Rights { controls: false, ..rights }).await;
+        if let Some(change) = self.node.set_right(id, known::Right::Controls, false) {
+            let _ = self.node.tell_change(change).await;
+        }
         self.platform.changed();
     }
 

@@ -153,6 +153,12 @@ fn only(machine: &Machine) -> DeviceView {
     machine.app.snapshot().devices[0].clone()
 }
 
+fn allow(machine: &Machine, id: String, rights: Rights) {
+    machine.app.allow(id.clone(), Right::GetsClipboard, rights.gets_clipboard);
+    machine.app.allow(id.clone(), Right::SendsClipboard, rights.sends_clipboard);
+    machine.app.allow(id, Right::Controls, rights.controls);
+}
+
 fn captured(machine: &Machine) -> bool {
     machine.body.0.lock().unwrap().is_captured
 }
@@ -165,7 +171,7 @@ fn computers_over(way: impl FnOnce(u16) -> u16) -> (Machine, Machine) {
     let (mac, ubuntu) = (machine("Mac", DeviceKind::Computer, Some(Side::Left)), machine("Ubuntu", DeviceKind::Computer, None));
     pair_over(&ubuntu, &mac, way(mac.app.port()));
     until("Ubuntu learns its side", || only(&ubuntu).side == Some(Side::Right));
-    ubuntu.app.allow(only(&ubuntu).id, ALL);
+    allow(&ubuntu, only(&ubuntu).id, ALL);
     until("the right is given", || only(&ubuntu).rights == ALL);
     (mac, ubuntu)
 }
@@ -215,7 +221,7 @@ fn two_computers_share_the_mouse_fifty_times_over_the_link() {
 #[test]
 fn without_the_right_the_mouse_stays_and_the_view_tells_why() {
     let (mac, ubuntu) = computers();
-    ubuntu.app.allow(only(&ubuntu).id, Rights::default());
+    allow(&ubuntu, only(&ubuntu).id, Rights::default());
     until("the right is gone", || only(&ubuntu).rights == Rights::default());
     until("the refusal is shown", || {
         assert!(!mac.app.local_moved(0.0, 400.0, -30.0, 0.0));
@@ -244,7 +250,7 @@ fn copied_text_goes_only_where_it_is_allowed_and_does_not_return() {
     mac.app.copied("không ai nhận".into());
     std::thread::sleep(Duration::from_millis(150));
     assert!(ubuntu.body.0.lock().unwrap().clipboard.is_empty());
-    mac.app.allow(only(&mac).id, ALL);
+    allow(&mac, only(&mac).id, ALL);
     until("the right is given", || only(&mac).rights == ALL);
     mac.app.copied("Tiếng Việt có dấu".into());
     until("the text arrives", || ubuntu.body.0.lock().unwrap().clipboard == ["Tiếng Việt có dấu"]);
@@ -270,7 +276,7 @@ fn a_phone_steers_both_computers_and_writes_vietnamese() {
         until("the text comes back", || phone.app.take_unsent().as_deref() == Some("chưa được phép"));
         assert!(!phone.app.snapshot().devices.iter().any(|device| device.id == target && device.takes_clipboard));
         assert!(computer.body.0.lock().unwrap().played.is_empty());
-        computer.app.allow(only(computer).id, ALL);
+        allow(computer, only(computer).id, ALL);
         until("the phone sees the right", || phone.app.snapshot().devices.iter().any(|device| device.id == target && device.permission == Permission::Granted));
         until("the phone sees the clipboard right", || phone.app.snapshot().devices.iter().any(|device| device.id == target && device.takes_clipboard));
         phone.app.steer(target.clone(), PhoneTouch::Text { text: "Tiếng Việt có dấu".into() });
@@ -341,7 +347,7 @@ fn the_journal_tells_why_control_ended_and_holds_no_typed_or_copied_text() {
     let (mac, ubuntu) = computers();
     mac.app.set_detailed(true);
     ubuntu.app.set_detailed(true);
-    mac.app.allow(only(&mac).id, ALL);
+    allow(&mac, only(&mac).id, ALL);
     until("the right is given", || only(&mac).rights == ALL);
     go_left(&mac);
     mac.app.local_moved(0.0, 400.0, -9.0, 0.0);
@@ -517,7 +523,7 @@ fn phone_with_slow_computer() -> (Machine, Machine, String) {
     let computer = machine_over("Mac", DeviceKind::Computer, None, |body| Slow::over(body, PACE));
     let phone = machine("iPhone", DeviceKind::Phone, None);
     pair_named(&phone, &computer);
-    computer.app.allow(only(&computer).id, ALL);
+    allow(&computer, only(&computer).id, ALL);
     until("the phone sees the right", || only(&phone).permission == Permission::Granted);
     let target = only(&phone).id;
     (phone, computer, target)
@@ -553,7 +559,7 @@ fn nothing_waiting_is_played_after(stop: impl FnOnce(&Machine)) {
 
 #[test]
 fn text_that_waits_is_dropped_when_the_right_is_taken() {
-    nothing_waiting_is_played_after(|computer| computer.app.allow(only(computer).id, Rights::default()));
+    nothing_waiting_is_played_after(|computer| allow(computer, only(computer).id, Rights::default()));
 }
 
 #[test]
@@ -587,7 +593,7 @@ fn text_is_finished_after_the_phone_leaves_but_not_after_the_right_is_taken() {
     until("more is played", || written(&computer) > 11);
     phone.app.stop_steering();
     until("control ends again", || computer.app.snapshot().control == ControlView::Here);
-    computer.app.allow(only(&computer).id, Rights::default());
+    allow(&computer, only(&computer).id, Rights::default());
     until("the right is gone", || !only(&computer).rights.controls);
     let at_stop = written(&computer);
     std::thread::sleep(PACE * 5);
@@ -614,11 +620,11 @@ fn a_right_that_could_not_be_saved_is_shown() {
     assert!(ubuntu.app.snapshot().is_saved);
     let kept = ubuntu.folder.with_extension("away");
     std::fs::rename(&ubuntu.folder, &kept).unwrap();
-    ubuntu.app.allow(only(&ubuntu).id, Rights::default());
+    allow(&ubuntu, only(&ubuntu).id, Rights::default());
     until("the fault is shown", || !ubuntu.app.snapshot().is_saved);
     assert_eq!(only(&ubuntu).rights, Rights::default());
     std::fs::rename(&kept, &ubuntu.folder).unwrap();
-    ubuntu.app.allow(only(&ubuntu).id, Rights::default());
+    allow(&ubuntu, only(&ubuntu).id, Rights::default());
     until("the same choice is saved now", || ubuntu.app.snapshot().is_saved);
     assert!(!std::fs::read_to_string(ubuntu.folder.join("known.json")).unwrap().contains("\"controls\":true"));
     drop(mac);
@@ -685,7 +691,7 @@ fn a_full_queue_costs_only_the_phone_that_filled_it_and_trust_waits_for_the_queu
     until("the safety lock is open", || computer.app.snapshot().trust_wait_seconds == 0 || started.elapsed() > LIMIT);
     pair_named(&other, &computer);
     let own = |computer: &Machine, name: &str| computer.app.snapshot().devices.into_iter().find(|device| device.name == name).unwrap();
-    computer.app.allow(own(&computer, "iPad").id, ALL);
+    allow(&computer, own(&computer, "iPad").id, ALL);
     until("the iPad sees the right", || only(&other).permission == Permission::Granted);
     write(&phone, &target, "x\n".repeat(2_400));
     until("some is played", || written(&computer) > 2);
@@ -703,4 +709,32 @@ fn a_full_queue_costs_only_the_phone_that_filled_it_and_trust_waits_for_the_queu
     until("nothing is left", || !computer.app.snapshot().is_finishing);
     std::thread::sleep(Duration::from_millis(1500));
     assert!(computer.app.snapshot().trust_wait_seconds < 60);
+}
+
+#[test]
+fn a_switch_pressed_before_the_page_is_drawn_again_keeps_the_other_rights() {
+    let (_mac, ubuntu) = computers();
+    let id = only(&ubuntu).id;
+    ubuntu.app.allow(id.clone(), Right::GetsClipboard, false);
+    assert_eq!(only(&ubuntu).rights, Rights { gets_clipboard: false, ..ALL });
+    ubuntu.app.allow(id.clone(), Right::SendsClipboard, false);
+    assert_eq!(only(&ubuntu).rights, Rights { controls: true, ..Rights::default() });
+    ubuntu.app.allow(id.clone(), Right::Controls, false);
+    ubuntu.app.allow(id, Right::GetsClipboard, true);
+    assert_eq!(only(&ubuntu).rights, Rights { gets_clipboard: true, ..Rights::default() });
+}
+
+#[test]
+fn quick_presses_of_one_switch_end_as_the_last_one() {
+    let (phone, computer, _) = phone_with_slow_computer();
+    let id = only(&computer).id;
+    for round in 0..40 {
+        let last = round % 2 == 0;
+        for is_on in [last, !last, last, !last, last] {
+            computer.app.allow(id.clone(), Right::Controls, is_on);
+            assert_eq!(only(&computer).rights, Rights { controls: is_on, ..ALL }, "round {round}");
+        }
+        std::thread::sleep(Duration::from_millis(60));
+        until("the phone sees the last press", || (only(&phone).permission == Permission::Granted) == last);
+    }
 }

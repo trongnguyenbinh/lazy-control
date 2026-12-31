@@ -76,7 +76,7 @@ final class Hands: Platform, @unchecked Sendable {
                 }
                 if !phone.rights.controls, link == .connected {
                     try await Task.sleep(for: .seconds(6))
-                    engine.allow(id: phone.id, rights: Rights(controls: true, getsClipboard: true, sendsClipboard: true))
+                    for right in [Right.getsClipboard, .sendsClipboard, .controls] { engine.allow(id: phone.id, right: right, isOn: true) }
                     report("allowed")
                     try await Task.sleep(for: .seconds(1))
                 }
