@@ -48,7 +48,7 @@ public sealed class VirtualFiles(RemoteFiles files) : IDataObject, IBackgroundPa
         {
             if (format.cfFormat == Descriptor) Give(Describe(_items = files.List()), out medium);
             else if (format.cfFormat == Contents && format.lindex >= 0) Give(new RemoteStream(files.Open(_last = format.lindex)), out medium);
-            else if (format.cfFormat == Zone && _last is >= 0 and var last && last < _items.Count && _items[last].Zone is { } zone) Give(Number((uint)zone), out medium);
+            else if (format.cfFormat == Zone && _last is >= 0 and var last && last < _items.Count) Give(Number((uint)_items[last].ReceivedZone), out medium);
             else if (format.cfFormat == Effect) Give(Number(CopyEffect), out medium);
             else if (format.cfFormat == Received || format.cfFormat == Unwatched) Give(Number(1), out medium);
             else throw new COMException("The format is not offered.", WrongFormat);

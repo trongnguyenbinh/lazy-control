@@ -43,7 +43,7 @@ Use the mouse and keyboard of either PC on the other one, and paste on one PC wh
 1. On both PCs the user opens *Add a device* and turns on *Over the network*. The app creates its identity the first time, listens on TCP port
    48610 (another port if that one is taken) and announces itself on the local network through UDP port 48610.
 2. The user chooses `Pair` next to the other PC, or types the address that the other PC shows. The other PC answers only while its *Add a device* page is open.
-3. Both PCs show six digits. The user compares them and chooses `Digits match` on both.
+3. Both PCs show six digits. The user compares them and chooses `Digits match` on both. The button waits 1 second whenever other digits appear, and it confirms only the digits that were on the screen.
 4. Each PC now lists the other on the *Devices* page. All permissions are off. A window that shows *Add a device* opens the new PC under `One device`, with its
    position and its permissions.
 5. The user sets the position of the other PC while the PCs are connected. If the opposite edge is free on the other PC and it has no position for this one yet,
@@ -108,6 +108,7 @@ program, including one that blocks it, and adds one that allows it on private ne
 | The address cannot be read | Does not connect | `That is not an address. …` |
 | The other PC is not reachable, its page is closed, or its user cancels | Ends the pairing | `Could not pair with <name or address>. …` |
 | The digits differ | The user cancels, also after choosing `Digits match`; nothing is saved | None on the PC where the user cancels |
+| This PC is controlled by another device, or was less than 60 seconds ago | Refuses to pair and to turn permissions on, see [control a PC with a phone](control-a-pc-with-a-phone.md#other-flows) | `While another device controls this PC, …` |
 | Five failed pairings | Refuses pairing for 10 minutes | `Could not pair with <name>. …` on the other PC |
 | A paired PC cannot be found | Tries again every 5 seconds | `Not found. …` on its tile |
 | A paired PC shows another identity | Does not connect | `<name> now has another identity. …` |

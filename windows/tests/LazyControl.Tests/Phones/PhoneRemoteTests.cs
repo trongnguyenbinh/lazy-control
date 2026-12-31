@@ -397,6 +397,26 @@ public sealed class PhoneRemoteTests : IDisposable
         Assert.False(_folder.Profiles().For(Phone)!.ControlStopped);
     }
 
+    [Theory]
+    [InlineData(Phone, DeviceKind.Phone)]
+    [InlineData(Desk, DeviceKind.Pc)]
+    public async Task ThePcIsGuardedDuringControlAndForAMinuteAfter(string address, DeviceKind kind)
+    {
+        _profiles.Save(new DeviceProfile(address, "Device") { Approved = true, Kind = kind, ControlsThisPc = true });
+        _port.Connect(address, 4);
+        Assert.False(_remote.IsGuarded);
+        _port.Receive(address, PcMessageType.Enter, """{"fraction":0}""");
+        await Limits.Until(() => _remote.Controller == address);
+        _clock.Advance(3600);
+        Assert.True(_remote.IsGuarded);
+        _remote.TakeBack();
+        await Limits.Until(() => _remote.Controller is null);
+        _clock.Advance(59);
+        Assert.True(_remote.IsGuarded);
+        _clock.Advance(1);
+        Assert.False(_remote.IsGuarded);
+    }
+
     [Fact]
     public async Task WhenThePcStartsToControlADeviceThePhoneIsNotStopped()
     {

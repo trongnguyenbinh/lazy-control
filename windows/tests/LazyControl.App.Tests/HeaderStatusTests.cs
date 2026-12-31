@@ -68,6 +68,7 @@ public sealed class HeaderStatusTests
     [InlineData(MessageId.PasteSkipped)]
     [InlineData(MessageId.PasteCutAndSkipped)]
     [InlineData(MessageId.PhoneMouseOnly)]
+    [InlineData(MessageId.NotWhileControlled)]
     public void AnAnswerToPastingIsShownDuringControl(MessageId id)
     {
         var notice = new StatusMessage(id, "5");

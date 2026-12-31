@@ -110,6 +110,52 @@ public sealed class DeviceCommandsTests : IDisposable
     }
 
     [Theory]
+    [InlineData("controlsThisPc")]
+    [InlineData("sendsClipboard")]
+    [InlineData("receivesClipboard")]
+    [InlineData("sendsFiles")]
+    [InlineData("receivesFiles")]
+    [InlineData("managesThisPc")]
+    [InlineData("receivesNotices")]
+    [InlineData("repliesToNotices")]
+    [InlineData("sendsNotices")]
+    [InlineData("seesPlaying")]
+    public void While_guarded_a_right_can_be_turned_off_but_not_on(string right)
+    {
+        var address = DeviceProfile.PcAddress(new string('A', 64));
+        var none = new DeviceProfile(address, "Phone") { Kind = DeviceKind.Phone, Approved = true };
+        _profiles.Save(none);
+        var isGuarded = true;
+        var commands = new DeviceCommands(_profiles, () => new([]), _ => null, () => isGuarded);
+        bool Turn(string on) => commands.Apply(UiCommand.Parse($$"""{"action":"{{right}}","address":"{{address}}","enabled":{{on}}}""")!);
+
+        Assert.False(Turn("true"));
+        Assert.Equal(none, _profiles.For(address));
+        isGuarded = false;
+        Assert.True(Turn("true"));
+        Assert.NotEqual(none, _profiles.For(address));
+        isGuarded = true;
+        Assert.True(Turn("false"));
+        Assert.Equal(none, _profiles.For(address));
+    }
+
+    [Fact]
+    public void While_guarded_no_device_is_approved_or_allowed_again()
+    {
+        var address = DeviceProfile.PcAddress(new string('A', 64));
+        _profiles.Save(new DeviceProfile(address, "Phone") { Kind = DeviceKind.Phone, Approved = true, ControlsThisPc = true, ControlStopped = true });
+        var commands = new DeviceCommands(_profiles, () => new([]), _ => "Pixel", () => true);
+        bool Apply(string json) => commands.Apply(UiCommand.Parse(json)!);
+
+        Assert.False(Apply("""{"action":"approve","address":"02"}"""));
+        Assert.False(Apply($$"""{"action":"allowControl","address":"{{address}}"}"""));
+        Assert.Null(_profiles.For("02"));
+        Assert.True(_profiles.For(address)!.ControlStopped);
+        Assert.True(Apply("""{"action":"speed","address":"01","speed":1.5}"""));
+        Assert.True(Apply($$"""{"action":"revoke","address":"{{address}}"}"""));
+    }
+
+    [Theory]
     [InlineData("""{"action":"approve","address":"99"}""")]
     [InlineData("""{"action":"place","address":"02","monitor":"A","edge":"Left"}""")]
     [InlineData("""{"action":"place","address":"01","monitor":"A","edge":"Right"}""")]

@@ -23,6 +23,7 @@ public sealed record UiCommand
     public string? Theme { get; init; }
     public string? Group { get; init; }
     public string? Host { get; init; }
+    public string? Digits { get; init; }
     public int? Number { get; init; }
     public int? Value { get; init; }
     public string? With { get; init; }
@@ -42,7 +43,8 @@ public sealed record UiCommand
     }
 }
 
-public sealed class DeviceCommands(DeviceProfileStore profiles, Func<ScreenLayout> layout, Func<string, string?> connectedName)
+public sealed class DeviceCommands(DeviceProfileStore profiles, Func<ScreenLayout> layout, Func<string, string?> connectedName,
+    Func<bool>? isGuarded = null)
 {
     private const string Approve = "approve";
     private const string Revoke = "revoke";
@@ -68,9 +70,16 @@ public sealed class DeviceCommands(DeviceProfileStore profiles, Func<ScreenLayou
 
     public static IReadOnlyList<double> Speeds { get; } = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 
+    public static bool GivesRight(UiCommand command) => command is { Action: Approve or AllowControl } or
+    {
+        Enabled: true,
+        Action: ControlsThisPc or SendsClipboard or ReceivesClipboard or SendsFiles or ReceivesFiles or ManagesThisPc
+            or ReceivesNotices or RepliesToNotices or SendsNotices or SeesPlaying
+    };
+
     public bool Apply(UiCommand command)
     {
-        if (command.Address is not { } address) return false;
+        if (command.Address is not { } address || GivesRight(command) && isGuarded?.Invoke() == true) return false;
         return command switch
         {
             { Action: Approve } => ApproveNew(address),

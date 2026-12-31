@@ -1,7 +1,11 @@
 "use strict";
 
 const CALIBRATION_CLOSED = 0;
+const SAME_LOCK_MS = 1000;
 const ZOOM_ACTIONS = { "+": "zoomIn", "=": "zoomIn", "-": "zoomOut", "0": "zoomReset" };
+let pairingDigits = null;
+let isSameLocked = false;
+let sameTimer = 0;
 
 function render() {
   if (!state || dragged) return;
@@ -65,14 +69,29 @@ function drawPcs({ on, ownAddress, pairing, question, nearby }) {
   byId("network-address-row").hidden = !on || !ownAddress;
 
   const dialog = byId("pairing");
-  if (!question) return dialog.open && dialog.close();
+  if (!question) {
+    pairingDigits = null;
+    return dialog.open && dialog.close();
+  }
+  const isNew = question.digits !== pairingDigits;
+  if (isNew) lockSame(question.digits);
   byId("pairing-title").textContent = text("pairing.title", question.name);
   byId("pairing-digits").textContent = question.digits;
   byId("pairing-text").textContent = text(question.answered ? "pairing.waiting" : "pairing.check");
-  byId("pairing-same").disabled = question.answered;
+  byId("pairing-same").disabled = question.answered || isSameLocked;
   if (!dialog.open) dialog.showModal();
-  else if (!question.answered) return;
+  else if (!question.answered && !isNew) return;
   byId("pairing-cancel").focus();
+}
+
+function lockSame(digits) {
+  pairingDigits = digits;
+  isSameLocked = true;
+  clearTimeout(sameTimer);
+  sameTimer = setTimeout(() => {
+    isSameLocked = false;
+    byId("pairing-same").disabled = state.pcs.question?.answered ?? true;
+  }, SAME_LOCK_MS);
 }
 
 function showCalibration({ step, name }) {
@@ -175,7 +194,7 @@ byId("pair-form").addEventListener("submit", event => {
   send("pair", { host: byId("pair-host").value });
 });
 byId("pairing-same").addEventListener("keydown", event => event.repeat && event.preventDefault());
-byId("pairing-same").addEventListener("click", () => send("pairSame"));
+byId("pairing-same").addEventListener("click", () => send("pairSame", { digits: pairingDigits }));
 byId("pairing-cancel").addEventListener("click", () => send("pairCancel"));
 byId("pairing").addEventListener("cancel", event => {
   event.preventDefault();

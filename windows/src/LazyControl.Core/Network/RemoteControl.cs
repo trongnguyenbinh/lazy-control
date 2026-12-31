@@ -8,6 +8,7 @@ public sealed class RemoteControl : IDisposable
     private const int TakeBackWindowMs = 500;
     private const int CursorTolerance = 2;
     private static readonly TimeSpan TakeBackLimit = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan GuardTime = TimeSpan.FromSeconds(60);
     private readonly IPcPort _port;
     private readonly DeviceProfileStore _profiles;
     private readonly Func<ScreenLayout> _layout;
@@ -26,6 +27,7 @@ public sealed class RemoteControl : IDisposable
     private Task _told = Task.CompletedTask;
     private ScreenEdge? _edge;
     private long _nextBlockedCheck;
+    private long? _controlEnded;
     private bool _isBlocked;
     private bool _isEnding;
     private bool _hasLeft;
@@ -54,6 +56,14 @@ public sealed class RemoteControl : IDisposable
 
     public string? Controller => _controller;
     public bool IsControlledByPhone => _input is not null;
+
+    public bool IsGuarded
+    {
+        get
+        {
+            lock (_gate) return _controller is not null || _controlEnded is { } ended && _clock.GetElapsedTime(ended) < GuardTime;
+        }
+    }
 
     public string? PhoneToStop
     {
@@ -439,6 +449,7 @@ public sealed class RemoteControl : IDisposable
             _recent.Ended(phone);
             _phones.Ended(phone);
         }
+        if (_controller is not null) _controlEnded = _clock.GetTimestamp();
         var ended = _input;
         (_controller, _input, _isEnding, _hasLeft) = (null, null, false, false);
         ended?.Wake();

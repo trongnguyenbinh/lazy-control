@@ -145,6 +145,66 @@ public sealed class PhoneRemoteTests : IDisposable
         });
     }
 
+    [Fact]
+    public async Task OnlyTheDigitsThatAreShownConfirmAPairing() => await RunAsync(async () =>
+    {
+        var result = await PairFromOtherAsync(async () =>
+        {
+            await Until(() => _host.Pcs.Question is not null);
+            var digits = _host.Pcs.Question!.Digits;
+            _bridge.Receive("""{"action":"pairSame"}""", []);
+            _bridge.Receive($$"""{"action":"pairSame","digits":"{{digits}}0"}""", []);
+            await Task.Delay(100);
+            Assert.False(_host.Pcs.Question!.Answered);
+            _bridge.Receive($$"""{"action":"pairSame","digits":"{{digits}}"}""", []);
+        });
+        Assert.Equal(PairingResult.Paired, result);
+    });
+
+    [Fact]
+    public async Task WhileAPhoneControlsNothingIsPairedOrTurnedOnButTurningOffWorks() => await RunAsync(async () =>
+    {
+        using var phone = await ConnectAsync(_host);
+        var address = DeviceProfile.PcAddress(_phoneId);
+        var refusal = _host.Texts.Describe(new(MessageId.NotWhileControlled));
+        _bridge.Receive($$"""{"action":"sendsFiles","address":"{{address}}","enabled":true}""", []);
+        await Until(() => UiState.From(_host).Status == refusal);
+        Assert.False(_host.Profiles.For(address)!.SendsFiles);
+
+        Assert.NotEqual(PairingResult.Paired, await PairFromOtherAsync(() => Task.CompletedTask));
+        Assert.Null(_host.Pcs.Question);
+        Assert.Single(_host.Profiles.All());
+
+        _bridge.Receive($$"""{"action":"controlsThisPc","address":"{{address}}","enabled":false}""", []);
+        await Until(() => _host.ControllingPhone is null);
+        Assert.False(_host.Profiles.For(address)!.ControlsThisPc);
+        Assert.True(_host.Pcs.Remote.IsGuarded);
+    });
+
+    private async Task<PairingResult> PairFromOtherAsync(Func<Task> whenAsked)
+    {
+        _host.Pcs.SetPairingOpen(true);
+        _host.Pcs.SetOn(true);
+        await Until(() => _host.Pcs.OwnAddress is not null);
+        var key = $"LazyControl.Tests.{_name}.Other";
+        using var identity = PcIdentity.Open(Path.Combine(_folder, "other.cer"), key);
+        try
+        {
+            using var other = new PcNetwork(identity, "Other", new(Path.Combine(_folder, "other.json")), new() { Bind = IPAddress.Loopback, Port = 0, Discover = false })
+            {
+                Confirm = (_, _, _) => Task.FromResult(true)
+            };
+            other.Start();
+            var pairing = other.PairAsync("127.0.0.1", int.Parse(_host.Pcs.OwnAddress!.Split(':')[1]), null, default);
+            await whenAsked();
+            return await pairing.WaitAsync(TimeSpan.FromSeconds(20));
+        }
+        finally
+        {
+            System.Security.Cryptography.CngKey.Open(key).Delete();
+        }
+    }
+
     private static async Task CollectLooksAsync(PcChannel phone, System.Collections.Concurrent.ConcurrentQueue<int> looks)
     {
         try

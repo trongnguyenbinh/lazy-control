@@ -60,7 +60,7 @@ public sealed class AppHost : IDisposable
         ActivityDevices = new(Profiles);
         Layout = ReadLayout();
         _status = new(() => Pcs is { IsOn: true });
-        Pcs = new(instance, Profiles, () => Layout, () => Controller?.Target, Report, EndOwnControl, EndControl, player, notices, players);
+        Pcs = new(instance, Profiles, () => Layout, () => Controller?.Target, OnNotice, EndOwnControl, EndControl, player, notices, players);
         _players = players;
         Cable = new(adapters ?? (() => []));
         Cable.Changed += RaiseChanged;
@@ -121,7 +121,7 @@ public sealed class AppHost : IDisposable
     public Texts Texts { get; private set; }
     public string Theme { get; private set; }
     public IReadOnlyList<string> FoldedGroups { get; private set; }
-    public string Status => Controller.Target is not null && _status.Passing is { } passing ? Texts.Describe(passing)
+    public string Status => IsBusy && _status.Passing is { } passing ? Texts.Describe(passing)
         : Controller.IsBlocked ? Texts.Describe(new(MessageId.PhoneBlocked))
         : Controller.TargetName is { } target ? Texts.Format(UiWay.ControllingKey(IsTargetJoined, Controller.WayInUse), target)
         : Pcs.ControllerName is { } controller ? Texts.Format("pill.controlled", controller)
@@ -291,6 +291,8 @@ public sealed class AppHost : IDisposable
     }
 
     public void StopPhone(string address) => Task.Run(() => Pcs.Remote.Stop(address));
+
+    public void RefuseWhileControlled() => OnNotice(new(MessageId.NotWhileControlled));
 
     public void ReleaseControl()
     {
