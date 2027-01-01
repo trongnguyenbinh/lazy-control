@@ -10,5 +10,6 @@ swiftc -O ${LAZY_TRIAL:+-D TRIAL} -swift-version 6 -parse-as-library -module-nam
 cp macos/Info.plist "$app/Contents/Info.plist"
 mkdir -p "$app/Contents/Resources"
 cp -R macos/Resources/* apple/Strings/* "$app/Contents/Resources/"
+tools/licences.py lazy-app aarch64-apple-darwin > "$app/Contents/Resources/Licences.txt"
 codesign --force --options runtime --sign "${LAZY_SIGN:--}" "$app"
 echo "$app"

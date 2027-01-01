@@ -225,7 +225,7 @@ const STRINGS_EN = {
   "about.command": "Command line",
   "about.commandHint": "Use Lazy Control from scripts.",
   "about.licence": "Licences",
-  "about.licenceHint": "Lazy Control: GPL-3.0. Icons: Lucide, ISC.",
+  "about.licenceHint": "Lazy Control: Apache-2.0. Icons: Lucide, ISC.",
   "about.portable": "Portable version",
   "about.portableHint": "Runs from a USB drive and leaves nothing behind.",
   "about.updates": "Updates",

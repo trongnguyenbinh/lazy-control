@@ -275,7 +275,7 @@
   "manage.phoneNotAllowed": "Để xem pin và cho thiết bị đổ chuông, hãy cho phép PC này trong Lazy Control trên thiết bị. Nếu không thấy mục này, hãy cập nhật ứng dụng ở đó.",
 
   "about.licence": "Giấy phép",
-  "about.licenceHint": "Lazy Control: GPL-3.0. Biểu tượng: Lucide, ISC.",
+  "about.licenceHint": "Lazy Control: Apache-2.0. Biểu tượng: Lucide, ISC.",
   "about.version": "Phiên bản {0}",
   "clipboard.list": "Nội dung đã copy",
   "clipboard.permissions": "Quyền clipboard",

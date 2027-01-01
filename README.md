@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/trongnguyenbinh/lazy-control/actions/workflows/ci.yml"><img src="https://github.com/trongnguyenbinh/lazy-control/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7a5cf0?style=flat" alt="Licence: GPL-3.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-7a5cf0?style=flat" alt="Licence: Apache-2.0" /></a>
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Ubuntu%20%7C%20iOS%20%7C%20Android-4493F8?style=flat" alt="Platforms: macOS, Windows, Ubuntu, iOS and Android" />
   <img src="https://img.shields.io/badge/status-experimental-orange?style=flat" alt="Status: experimental" />
 </p>
@@ -307,4 +307,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-[GNU General Public License, version 3](LICENSE). It comes with no warranty.
+[Apache License, version 2.0](LICENSE), with a [notice](NOTICE). It comes with no warranty.
+
+Until January 2027 this repository was published under the GNU General Public License, version 3. Everything published then stays available under that licence too.

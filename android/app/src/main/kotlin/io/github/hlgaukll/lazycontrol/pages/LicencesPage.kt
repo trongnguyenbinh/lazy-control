@@ -28,5 +28,5 @@ internal fun LicencesPage(close: () -> Unit, padding: PaddingValues) {
     }
 }
 
-private val licences = listOf(R.raw.notices, R.raw.lucide_licence, R.raw.gpl_3, R.raw.apache_2)
+private val licences = listOf(R.raw.notices, R.raw.lucide_licence, R.raw.apache_2)
 private val paragraph = Regex("\\r?\\n\\s*?\\n")

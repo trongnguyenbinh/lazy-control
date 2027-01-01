@@ -27,11 +27,11 @@ The two `Checks` need a Mac, `dotnet test` needs Windows. Run what belongs to yo
 
 - English in code, documents and commits. Text the user reads is in English and Vietnamese: add it to both files in `crates/app/words` under the same key, never into the code. A test checks this. The Windows app has its texts in `windows/src/LazyControl.Core/strings`, the Android app in `values` and `values-vi`.
 - Names explain the code; there are no comments.
-- A new library needs a reason and a licence that fits GPL-3.0. `cargo deny check` tells.
+- A new library needs a reason and a licence that fits Apache-2.0, so no GPL, and LGPL only for system libraries that are linked dynamically. `cargo deny check` tells for the Rust parts.
 - Never write typed keys, copied text, names of devices or addresses to a log or file.
 - A change of `README.md` goes into `docs/readme/README.vi.md` too, in the same pull request.
 - A change of the protocol goes into `protocol/` first, with samples. Where an app does something else, `docs/contract-differences.md` says so.
-- No code from projects with another licence unless it fits GPL-3.0 and its origin is named.
+- No code from projects with another licence unless it fits Apache-2.0 and its origin is named. Code under the GPL never does.
 
 ## AI
 
@@ -43,4 +43,6 @@ SonarQube Cloud checks the same pull requests. Neither check is required to merg
 
 ## Licence
 
-What you send is published under the [GPL, version 3](LICENSE).
+What you send is published under the [Apache License, version 2.0](LICENSE).
+
+Sign off every commit with `git commit -s`. The line `Signed-off-by: Your Name <you@example.com>` says that you agree to the [Developer Certificate of Origin](https://developercertificate.org): you wrote the change, or you have the right to send it under this licence. The name and address become public with the commit; the `noreply` address of GitHub is fine.

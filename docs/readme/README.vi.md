@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/trongnguyenbinh/lazy-control/actions/workflows/ci.yml"><img src="https://github.com/trongnguyenbinh/lazy-control/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7a5cf0?style=flat" alt="Giấy phép: GPL-3.0" /></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-7a5cf0?style=flat" alt="Giấy phép: Apache-2.0" /></a>
   <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Ubuntu%20%7C%20iOS%20%7C%20Android-4493F8?style=flat" alt="Chạy trên macOS, Windows, Ubuntu, iOS và Android" />
   <img src="https://img.shields.io/badge/status-experimental-orange?style=flat" alt="Trạng thái: thử nghiệm" />
 </p>
@@ -307,4 +307,6 @@ Xem [CONTRIBUTING.md](../../CONTRIBUTING.md) (tiếng Anh). Issue viết bằng 
 
 ## Giấy phép
 
-[GNU General Public License, phiên bản 3](../../LICENSE). Không kèm bảo hành nào.
+[Apache License, phiên bản 2.0](../../LICENSE), kèm [NOTICE](../../NOTICE). Không kèm bảo hành nào.
+
+Tới tháng 1/2027, repo này được phát hành theo GNU General Public License, phiên bản 3. Những gì đã phát hành khi đó vẫn dùng được theo giấy phép đó.
