@@ -9,5 +9,6 @@
 | `icon-tinted.svg` | iPhone, tinted icon |
 | `small.svg` | Mac icon at sizes 16 and 32: screen and pointer only |
 | `menu.svg`, `menu-busy.svg` | Mac menu bar, template images; the filled one shows while control is shared |
+| `disk.svg` | Background of the window of the Mac disk image |
 
 `branding/icons.sh` makes every file the apps use. It needs `rsvg-convert` and `magick`. Run it after a change to a picture.
