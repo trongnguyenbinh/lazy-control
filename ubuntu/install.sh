@@ -14,6 +14,18 @@ if [ "${1:-}" = "--remove" ]; then
     exit
 fi
 
+if [ "$(uname -m)" != x86_64 ]; then
+    echo "This app is made for x86-64 processors. This computer has $(uname -m)." >&2
+    exit 1
+fi
+
+case "$program" in
+    *[!A-Za-z0-9/._\ -]*)
+        echo "The path $program has a character that a desktop file cannot hold safely. Use the Debian package instead." >&2
+        exit 1
+        ;;
+esac
+
 missing=$(ldd ./lazy-control 2>&1 | grep 'not found' || true)
 if [ -n "$missing" ]; then
     echo "This computer lacks something Lazy Control needs. It is made for Ubuntu 24.04 or later:" >&2

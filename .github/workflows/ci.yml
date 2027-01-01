@@ -52,7 +52,7 @@ jobs:
           export HOME="$PWD/home" XDG_DATA_HOME="$PWD/home/data"
           target/package/*/install.sh
           test -x home/.local/lib/lazy-control/lazy-control
-          test -f home/data/applications/vn.veasy.lazycontrol.ubuntu.desktop
+          grep -qxF "Exec=\"$HOME/.local/lib/lazy-control/lazy-control\"" home/data/applications/vn.veasy.lazycontrol.ubuntu.desktop
           target/package/*/install.sh --remove
           test -z "$(find home -type f)"
       - name: Look at the Debian package
@@ -60,6 +60,7 @@ jobs:
           dpkg-deb --info target/package/*.deb
           dpkg-deb --contents target/package/*.deb
           test "$(dpkg-deb --ctrl-tarfile target/package/*.deb | tar -t | grep -vc '/$')" = 1
+          test -z "$(dpkg-deb --fsys-tarfile target/package/*.deb | tar -t | grep -v '/$' | grep -vE '^\./usr/(bin|share/(applications|doc|icons))/')"
           if command -v lintian; then lintian target/package/*.deb; fi
       - name: Install and remove the Debian package
         run: |

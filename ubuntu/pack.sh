@@ -38,7 +38,7 @@ Architecture: amd64
 Maintainer: Edward Nguyen <trongnguyenbinh@users.noreply.github.com>
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
 Depends: $needs
-Recommends: xdg-desktop-portal-gnome
+Suggests: xdg-desktop-portal-gnome
 Section: utils
 Priority: optional
 Homepage: https://lazycontrol.veasy.vn
