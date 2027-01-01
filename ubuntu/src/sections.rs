@@ -39,6 +39,7 @@ impl Area {
                 Some(at) => old.remove(at).1,
                 None => {
                     let widget = (section.build)();
+                    widget.set_vexpand(self.place != Place::Top);
                     self.content.append(&widget);
                     widget
                 }

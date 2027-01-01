@@ -122,6 +122,7 @@ struct Sidebar: SwiftUI.View {
         .focusEffectDisabled()
         .focused($isFocused)
         .onMoveCommand(perform: move)
+        .onChange(of: model.isFinding) { _, isFinding in if !isFinding { Task { await takeKeys() } } }
         .accessibilityElement(children: .contain)
     }
 
@@ -165,6 +166,13 @@ struct Sidebar: SwiftUI.View {
         withAnimation(isCalm ? nil : .easeOut(duration: 0.15)) {
             if isFolded { model.folded.insert(group) } else { model.folded.remove(group) }
         }
+    }
+
+    private func takeKeys() async {
+        isFocused = true
+        try? await Task.sleep(for: .milliseconds(50))
+        let window = NSApp.keyWindow
+        window?.makeFirstResponder(window?.contentView)
     }
 
     private func move(_ direction: MoveCommandDirection) {

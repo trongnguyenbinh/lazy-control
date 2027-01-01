@@ -170,7 +170,7 @@ impl Window {
         bar.pack_end(&back);
         bar.pack_end(&search);
         let areas = [Area::new(Place::Top), Area::new(Place::Left), Area::new(Place::Right)];
-        let columns = gtk::Box::builder().spacing(GAP).homogeneous(true).build();
+        let columns = gtk::Box::builder().spacing(GAP).homogeneous(true).vexpand(false).build();
         columns.append(&areas[1].content);
         columns.append(&areas[2].content);
         let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(GAP).css_classes(["body"]).build();
