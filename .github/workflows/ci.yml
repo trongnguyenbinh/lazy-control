@@ -45,6 +45,45 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test --workspace --locked
       - run: ubuntu/build.sh
+      - run: ubuntu/pack.sh
+      - name: Install and remove the archive
+        run: |
+          mkdir home
+          export HOME="$PWD/home" XDG_DATA_HOME="$PWD/home/data"
+          target/package/*/install.sh
+          test -x home/.local/lib/lazy-control/lazy-control
+          test -f home/data/applications/vn.veasy.lazycontrol.ubuntu.desktop
+          target/package/*/install.sh --remove
+          test -z "$(find home -type f)"
+      - name: Look at the Debian package
+        run: |
+          dpkg-deb --info target/package/*.deb
+          dpkg-deb --contents target/package/*.deb
+          test "$(dpkg-deb --ctrl-tarfile target/package/*.deb | tar -t | grep -vc '/$')" = 1
+          if command -v lintian; then lintian target/package/*.deb; fi
+      - name: Install and remove the Debian package
+        run: |
+          mkdir -p ~/.local/share/lazy-control && echo kept > ~/.local/share/lazy-control/probe
+          sudo apt-get install -y ./target/package/*.deb
+          test "$(command -v lazy-control)" = /usr/bin/lazy-control
+          sudo apt-get purge -y lazy-control
+          test ! -e /usr/bin/lazy-control
+          test "$(cat ~/.local/share/lazy-control/probe)" = kept
+      - name: Find what the Debian package needs on a new Ubuntu 24.04
+        run: |
+          docker run --rm -v "$PWD/target/package:/package:ro" ubuntu:24.04 sh -euc '
+            apt-get update -q
+            apt-get install -qy --no-install-recommends /package/*.deb > /dev/null
+            ldd /usr/bin/lazy-control > /tmp/libraries
+            ! grep "not found" /tmp/libraries'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ubuntu-package
+          path: |
+            target/package/*.tar.gz
+            target/package/*.deb
+          if-no-files-found: error
+          retention-days: 3
 
   mac:
     name: Mac app and tests
