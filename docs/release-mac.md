@@ -23,7 +23,7 @@ security find-identity -v -p codesigning
 LAZY_SIGN="Developer ID Application: NAME (TEAM_ID)" LAZY_NOTARY=lazy-control macos/dmg.sh
 ```
 
-The script stops when the certificate or the stored password is missing, when something is not committed, or when Apple does not accept the app. It signs the app with the hardened runtime, sends it to Apple, attaches the answer, and does the same with the disk image. At the end it asks Gatekeeper about both. The result is in `target/dist`.
+The script stops when the certificate or the stored password is missing, when something is not committed, or when Apple does not accept the app. A disk image gets its name in `target/dist` only after every check has passed. The script signs the app with the hardened runtime, sends it to Apple, attaches the answer, and does the same with the disk image. At the end it asks Gatekeeper about both. The result is in `target/dist`.
 
 Then try the file on a Mac that never had the app: download it with Safari, drag the app into Applications and open it from there.
 
@@ -41,7 +41,8 @@ A build of `macos/build.sh` is `test.lazycontrol.mac`, the release is `vn.veasy.
 |---|---|
 | Accessibility, Input Monitoring, clipboard, local network | Allow them again. Remove the entry of the trial build in System Settings |
 | Own key and paired devices | Stay, both builds use `~/Library/Application Support/Lazy Control` |
-| Language and listening address | Choose them again |
+| Language | Choose it again |
+| Listening address | The release always uses port 48610. A build with `LAZY_TRIAL=1` can use another |
 
 Quit the trial build first. Both use the same folder and the same port.
 
