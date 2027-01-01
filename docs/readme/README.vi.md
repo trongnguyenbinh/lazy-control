@@ -184,7 +184,7 @@ x86-64, GNOME chạy Wayland, GTK 4.12 và libadwaita 1.5 trở lên:
 ubuntu/build.sh
 ```
 
-Kết quả nằm ở `target/release/lazy-control`.
+Kết quả nằm ở `target/release/lazy-control`. Sau đó `ubuntu/pack.sh` tạo gói Debian và một file nén trong `target/package`. Gói Debian cài cho mọi người dùng trên máy, còn `install.sh` trong file nén chỉ cài cho tài khoản của bạn. GNOME chỉ nhận phím tắt đưa chuột phím về máy từ app đã cài.
 
 </details>
 
