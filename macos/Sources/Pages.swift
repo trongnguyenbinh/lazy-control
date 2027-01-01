@@ -307,17 +307,52 @@ struct JournalPage: SwiftUI.View {
     }
 }
 
+struct ControlNotice: SwiftUI.View {
+    let go: () -> Void
+    let close: () -> Void
+
+    private var steps: String {
+        if #available(macOS 27.3, *) { t("system.askNew") } else { t("system.askOld") }
+    }
+
+    var body: some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(t("system.askTitle")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+            Banner(tone: .warning, text: t("system.askWide"))
+            ForEach([t("system.askUse"), steps, t("system.askUndo")], id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
+            HStack {
+                Spacer()
+                Button(t("do.later"), action: close).buttonStyle(LazyButton()).keyboardShortcut(.cancelAction)
+                Button(t("system.askGo"), action: go).buttonStyle(LazyButton(look: .primary))
+            }
+        }
+        .padding(24)
+        .frame(width: 520)
+        .foregroundStyle(Theme.text)
+        .background(Theme.page)
+    }
+}
+
 struct SetupPage: SwiftUI.View {
     let model: Model
+    @State private var isAsking = false
 
     var body: some SwiftUI.View {
         Text(t("system.about"))
         Card(spacing: 0) {
             row(model.system.input, "keyboard", t("system.input"), t("system.inputHint"), "Privacy_ListenEvent")
             Divider()
-            row(model.system.control, "cursorarrow", t("system.control"), t("system.controlHint"), "Privacy_Accessibility")
+            row(model.system.control, "cursorarrow", t("system.control"), t("system.controlHint"), "Privacy_Accessibility", asks: !model.system.control)
             Divider()
             row(model.system.clipboard, "doc.on.clipboard", t("system.clipboard"), t("system.clipboardHint"), "Privacy_Pasteboard")
+        }
+        .sheet(isPresented: $isAsking) {
+            ControlNotice {
+                isAsking = false
+                open("Privacy_Accessibility")
+            } close: {
+                isAsking = false
+            }
         }
         if model.system.missing > 0 {
             Banner(tone: .warning, text: t("system.left", "\(model.system.missing)"))
@@ -343,16 +378,18 @@ struct SetupPage: SwiftUI.View {
         }
     }
 
-    private func row(_ isOn: Bool, _ symbol: String, _ title: String, _ hint: String, _ pane: String) -> some SwiftUI.View {
+    private func row(_ isOn: Bool, _ symbol: String, _ title: String, _ hint: String, _ pane: String, asks: Bool = false) -> some SwiftUI.View {
         HStack {
             RowLabel(symbol: symbol, title: title, hint: hint)
             StatusLine(text: isOn ? t("system.on") : t("system.off"), isActive: isOn)
-            Button(t("do.openSystem")) {
-                guard let page = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(pane)") else { return }
-                NSWorkspace.shared.open(page)
-            }
+            Button(t("do.openSystem")) { if asks { isAsking = true } else { open(pane) } }
             .buttonStyle(LazyButton(look: isOn ? .plain : .primary)).accessibilityLabel(t("do.openSystemFor", title))
         }
         .padding(.vertical, 10)
+    }
+
+    private func open(_ pane: String) {
+        guard let page = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(pane)") else { return }
+        NSWorkspace.shared.open(page)
     }
 }
