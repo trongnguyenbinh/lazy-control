@@ -10,7 +10,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 pub type Outcome<T> = Result<T, Box<dyn std::error::Error>>;
 pub type Screens = Arc<Mutex<Vec<ScreenRect>>>;
 
-pub const NAME: &str = "vn.lazycontrol.Test";
+pub const NAME: &str = if cfg!(feature = "trial") { "vn.lazycontrol.Test" } else { "vn.veasy.lazycontrol.ubuntu" };
 const LISTEN: &str = "0.0.0.0:48610";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

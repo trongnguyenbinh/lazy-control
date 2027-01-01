@@ -40,17 +40,13 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libadwaita-1-dev
       - run: cargo test --workspace --locked
       - run: ubuntu/build.sh
-      - name: Pack
-        run: |
-          name="lazy-control-${GITHUB_REF_NAME#v}-ubuntu-x86_64"
-          mkdir -p "out/$name"
-          cp target/release/lazy-control ubuntu/icon.svg LICENSE NOTICE README.md CHANGELOG.md "out/$name/"
-          tools/licences.py ubuntu > "out/$name/Licences.txt"
-          tar -C out -czf "out/$name.tar.gz" "$name"
+      - run: ubuntu/pack.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-ubuntu
-          path: out/*.tar.gz
+          path: |
+            target/package/*.tar.gz
+            target/package/*.deb
           if-no-files-found: error
 
   mac:

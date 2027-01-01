@@ -184,7 +184,7 @@ x86-64 with GNOME on Wayland, GTK 4.12 and libadwaita 1.5 or later:
 ubuntu/build.sh
 ```
 
-The result is `target/release/lazy-control`.
+The result is `target/release/lazy-control`. `ubuntu/pack.sh` then makes a Debian package and an archive in `target/package`. The package installs for everybody on the computer, and `install.sh` in the archive only for your account. GNOME accepts the shortcut that brings the mouse and keyboard home only from an installed app.
 
 </details>
 
