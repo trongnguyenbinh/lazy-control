@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import plistlib
 import struct
 import sys
@@ -7,6 +8,7 @@ VOLUME = "Lazy Control"
 PICTURE = ".background/disk.tiff"
 WIDTH, HEIGHT, TITLE_BAR = 660, 420, 32
 ICONS = {"Lazy Control.app": (175, 200), "Applications": (485, 200)}
+SECONDS_1904_TO_1970 = 2082844800
 
 
 def pascal(text, size):
@@ -16,17 +18,22 @@ def pascal(text, size):
 
 def alias():
     folder, name = PICTURE.split("/")
+    disk, parent, picture = (os.stat(path) for path in (".", folder, PICTURE))
+    made = lambda found: int(found.st_birthtime) + SECONDS_1904_TO_1970
     wide = lambda text: struct.pack(">H", len(text)) + text.encode("utf-16-be")
     tags = {
         0: folder.encode(),
+        1: struct.pack(">I", parent.st_ino),
         2: f"{VOLUME}:{folder}:{name}".encode(),
         14: wide(name),
         15: wide(VOLUME),
+        16: struct.pack(">Q", made(disk) << 16),
+        17: struct.pack(">Q", made(picture) << 16),
         18: f"/{PICTURE}".encode(),
         19: f"/Volumes/{VOLUME}".encode(),
     }
-    body = struct.pack(">H", 0) + pascal(VOLUME, 28) + struct.pack(">I2sHI", 0, b"H+", 5, 0) + pascal(name, 64)
-    body += struct.pack(">II4s4shhI2s10x", 0, 0, b"", b"", -1, -1, 0, b"")
+    body = struct.pack(">H", 0) + pascal(VOLUME, 28) + struct.pack(">I2sHI", made(disk), b"H+", 5, parent.st_ino) + pascal(name, 64)
+    body += struct.pack(">II4s4shhI2s10x", picture.st_ino, made(picture), b"", b"", -1, -1, 0, b"")
     for tag, data in tags.items():
         body += struct.pack(">hH", tag, len(data)) + data + b"\0" * (len(data) % 2)
     body += struct.pack(">hH", -1, 0)
@@ -44,7 +51,7 @@ def records():
     }
     blob = lambda data: b"blob" + struct.pack(">I", len(data)) + data
     settings = lambda value: blob(plistlib.dumps(value, fmt=plistlib.FMT_BINARY))
-    found = [(".", b"bwsp", settings(window)), (".", b"icvp", settings(view)), (".", b"vSrn", b"long" + struct.pack(">I", 1))]
+    found = [(".", b"bwsp", settings(window)), (".", b"icvp", settings(view)), (".", b"vSrn", b"long" + struct.pack(">I", 1)), (".", b"icvl", b"typeicnv")]
     found += [(name, b"Iloc", blob(struct.pack(">IIIHH", x, y, 0xFFFFFFFF, 0xFFFF, 0))) for name, (x, y) in ICONS.items()]
     return sorted(found, key=lambda one: (one[0].lower(), one[1]))
 
