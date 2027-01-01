@@ -31,9 +31,11 @@ enum Language: String, CaseIterable {
         setLanguage(tag: language.tag)
     }
 
+    var isVietnamese: Bool { language.tag.lowercased().hasPrefix("vi") }
+
     var locale: Locale {
         var parts = Locale.Components(locale: .current)
-        parts.languageComponents = .init(identifier: language.tag.lowercased().hasPrefix("vi") ? "vi" : "en")
+        parts.languageComponents = .init(identifier: isVietnamese ? "vi" : "en")
         parts.region = Locale.current.region
         return Locale(components: parts)
     }

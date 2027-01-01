@@ -204,7 +204,8 @@ hand.fingers(row(1), to: row(1), taking: 0.06)
 _ = hand.take()
 precondition(hand.tracker.cancel() == [up] && !hand.tracker.needsTick, "a cancel releases the button")
 
-precondition(Demo.allCases.map(\.rawValue) == ["pad", "full", "type", "keys", "computers", "settings", "journal", "coach", "denied", "lost", "stuck", "unpaired", "pair", "compare"])
+precondition(Demo.allCases.map(\.rawValue) == ["tour", "pad", "full", "type", "keys", "computers", "settings", "journal", "coach", "denied", "lost", "stuck", "unpaired", "pair", "compare"])
+precondition(Demo.tour.page == .pad && Demo.tour.snapshot.devices.count == 1 && Demo.tour.snapshot.devices.allSatisfy { $0.link == .connected && $0.takesClipboard })
 precondition(Demo.unpaired.snapshot.devices.isEmpty && Demo.denied.snapshot.devices.allSatisfy { $0.permission == .denied })
 precondition(Demo.lost.snapshot.devices.allSatisfy { $0.link == .lost } && Demo.keys.page == .keys)
 guard case .compare = Demo.compare.snapshot.pairing else { preconditionFailure() }

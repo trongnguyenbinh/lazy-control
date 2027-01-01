@@ -19,16 +19,24 @@ targets:
       - ../apple/Strings
       - path: ../target/m2-ios/swift/lazy_app.swift
         group: Generated
+    postBuildScripts:
+      - name: Licences
+        basedOnDependencyAnalysis: false
+        script: |
+          export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:$PATH"
+          ../tools/licences.py iphone > "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Licences.txt"
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: test.lazycontrol.phone
+      ENABLE_USER_SCRIPT_SANDBOXING: NO
+      PRODUCT_BUNDLE_IDENTIFIER: vn.veasy.lazycontrol
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-      TARGETED_DEVICE_FAMILY: "1,2"
+      TARGETED_DEVICE_FAMILY: "1"
       GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
       INFOPLIST_KEY_CFBundleDisplayName: Lazy Control
       INFOPLIST_KEY_NSLocalNetworkUsageDescription: Lazy Control connects to your computers and iPhone on this network.
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
       SWIFT_INCLUDE_PATHS: $(SRCROOT)/../target/m2-ios/swift/lazy_appFFI
       LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]: $(SRCROOT)/../target/m2-ios/aarch64-apple-ios-sim/release
       LIBRARY_SEARCH_PATHS[sdk=iphoneos*]: $(SRCROOT)/../target/m2-ios/aarch64-apple-ios/release
@@ -41,7 +49,7 @@ targets:
     dependencies:
       - target: LazyControlPhone
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: test.lazycontrol.phone.realrun
+      PRODUCT_BUNDLE_IDENTIFIER: vn.veasy.lazycontrol.realrun
       GENERATE_INFOPLIST_FILE: YES
 schemes:
   LazyControlPhone:

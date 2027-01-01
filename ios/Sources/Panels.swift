@@ -11,6 +11,7 @@ struct PanelView: View {
                 case .computers: ComputersPanel(model: model)
                 case .settings: SettingsPanel(model: model)
                 case .journal: JournalPanel(model: model)
+                case .licences: LicencesPanel()
                 }
             }
             .padding(16).padding(.top, 8)
@@ -83,6 +84,7 @@ struct ComputersPanel: View {
 struct SettingsPanel: View {
     let model: PhoneModel
     private let choices = Choices()
+    @Environment(\.openURL) private var open
 
     var body: some View {
         PanelTitle(text: t("page.phoneSettings"))
@@ -99,6 +101,9 @@ struct SettingsPanel: View {
             (model.page, model.isLearning, model.panel) = (.pad, true, nil)
         }
         link(t("page.journal"), "list.bullet.rectangle") { model.panel = .journal }
+        link(t("page.privacy"), "hand.raised") { open(Site.privacy) }
+        link(t("page.help"), "questionmark.circle") { open(Site.help) }
+        link(t("page.licences"), "doc.text") { model.panel = .licences }
         Text(t("choice.about")).font(.footnote).foregroundStyle(Theme.muted)
     }
 
@@ -127,6 +132,24 @@ struct SettingsPanel: View {
             }
         }
         .buttonStyle(.plain)
+    }
+}
+
+@MainActor enum Site {
+    private static var home: String { "https://lazycontrol.veasy.vn/" + (Speech.shared.isVietnamese ? "vi/" : "") }
+    static var privacy: URL { URL(string: home + "privacy/")! }
+    static var help: URL { URL(string: home + "support/")! }
+}
+
+struct LicencesPanel: View {
+    private static let blocks = Bundle.main.url(forResource: "Licences", withExtension: "txt")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.components(separatedBy: "\n\n") ?? []
+
+    var body: some View {
+        PanelTitle(text: t("page.licences"))
+        LazyVStack(alignment: .leading, spacing: 10) {
+            ForEach(Self.blocks.indices, id: \.self) { Text(Self.blocks[$0]).font(.footnote) }
+        }
     }
 }
 
