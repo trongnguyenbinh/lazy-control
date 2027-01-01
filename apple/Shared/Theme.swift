@@ -55,6 +55,7 @@ enum Theme {
     static let bad = pair(0xa3192b, 0xffb0b8)
     static let badSoft = pair(0xfde0e3, 0x4a2029)
     static let linked = pair(0x1f9d55, 0x5fd08d)
+    static let idle = Color(rgb: 0x6f6a85)
     static let sheet = pair(0xfbfaff, 0x221f31)
     static let touch: CGFloat = 44
 
