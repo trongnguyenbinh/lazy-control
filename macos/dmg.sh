@@ -51,7 +51,16 @@ codesign --verify --deep --strict "$app"
 ln -s /Applications "$work/disk/Applications"
 name="lazy-control-$version-mac-arm64$label.dmg"
 disk="$work/$name"
-hdiutil create -quiet -fs HFS+ -format UDZO -volname "Lazy Control" -srcfolder "$work/disk" "$disk"
+mkdir "$work/disk/.background" "$work/volume"
+cp macos/disk.tiff "$work/disk/.background/"
+cp macos/Resources/AppIcon.icns "$work/disk/.VolumeIcon.icns"
+macos/disk-window.py "$work/disk"
+hdiutil create -quiet -fs HFS+ -format UDRW -volname "Lazy Control" -srcfolder "$work/disk" "$work/open.dmg"
+hdiutil attach -quiet -nobrowse -noautoopen -mountpoint "$work/volume" "$work/open.dmg"
+xcrun SetFile -a C "$work/volume" || { hdiutil detach -quiet -force "$work/volume"; exit 1; }
+rm -rf "$work/volume/.fseventsd" "$work/volume/.Trashes"
+for try in 1 2 3 4 5; do hdiutil detach -quiet "$work/volume" && break; sleep 2; done
+hdiutil convert -quiet "$work/open.dmg" -format UDZO -o "$disk"
 
 if [ -n "$sign" ]; then
     codesign --force --timestamp --sign "$sign" "$disk"

@@ -2,6 +2,8 @@
 
 `macos/dmg.sh` makes a disk image with the app and a link to the Applications folder. Without a Developer ID it still does everything else and names the file `NOT-SIGNED`. macOS refuses to open such a file on other computers, so do not publish it.
 
+`macos/disk-window.py` writes the `.DS_Store` with the size of the window, the places of the icons and the background, so the script does not have to control Finder. The names of the icons are black or white, depending on the appearance of the Mac. The background behind them is `#7a5cf0`, on which both can be read.
+
 The app is for Apple silicon and macOS 14 or later.
 
 ## Once, by the owner of the Apple Developer account
