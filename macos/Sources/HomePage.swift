@@ -9,9 +9,16 @@ struct HomePage: SwiftUI.View {
         if model.snapshot.devices.isEmpty {
             start
         } else {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 12, alignment: .top)], alignment: .leading, spacing: 12) {
-                devices
-                input
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    devices.frame(minWidth: 320, idealWidth: 320, maxWidth: .infinity)
+                    input.frame(minWidth: 320, idealWidth: 320, maxWidth: .infinity)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 12) {
+                    devices
+                    input
+                }
             }
         }
     }
@@ -33,7 +40,7 @@ struct HomePage: SwiftUI.View {
     }
 
     private var devices: some SwiftUI.View {
-        Card(spacing: 4) {
+        Card(spacing: 4, fills: true) {
             HStack {
                 CardTitle(symbol: "macbook.and.iphone", text: t("home.devices"))
                 Button(t("home.all")) { model.page = .devices }.buttonStyle(.plain).foregroundStyle(Theme.accentText)
@@ -56,7 +63,7 @@ struct HomePage: SwiftUI.View {
     }
 
     private var input: some SwiftUI.View {
-        Card {
+        Card(fills: true) {
             CardTitle(symbol: "computermouse", text: t("home.input"))
             Text(Words.control(model.snapshot))
             ForEach(model.computers, id: \.id) { device in

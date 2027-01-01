@@ -94,11 +94,12 @@ struct PageBackground: SwiftUI.View {
 
 struct Card<Content: SwiftUI.View>: SwiftUI.View {
     var spacing: CGFloat = 12
+    var fills = false
     @ViewBuilder var content: Content
 
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: spacing) { content }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: fills ? .infinity : nil, alignment: .topLeading)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16))

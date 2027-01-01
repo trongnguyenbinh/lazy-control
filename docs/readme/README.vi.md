@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <sub>Ảnh chụp thật từ app Mac và app iPhone trong máy ảo, tên máy là tên mẫu. App có tiếng Anh và tiếng Việt, theo ngôn ngữ của máy hoặc theo lựa chọn trong Thiết lập. Riêng app Android luôn theo ngôn ngữ của máy. Ảnh chụp bản tiếng Anh.</sub>
+  <sub>Ảnh chụp thật từ app Mac và app iPhone trong máy ảo, tên máy là tên mẫu. App có tiếng Anh và tiếng Việt, theo ngôn ngữ của máy hoặc theo lựa chọn trong Cài đặt. Riêng app Android luôn theo ngôn ngữ của máy. Ảnh chụp bản tiếng Anh.</sub>
 </p>
 
 > [!WARNING]

@@ -46,32 +46,51 @@ struct PanelRow<Content: View>: View {
 
 struct ComputersPanel: View {
     let model: PhoneModel
+    @State private var removing: DeviceView?
 
     var body: some View {
         PanelTitle(text: t("phone.which"))
         ForEach(model.computers, id: \.id) { computer in
-            let isChosen = computer.id == model.target?.id
-            Button {
-                model.choose(computer.id)
-                model.panel = nil
-            } label: {
-                PanelRow(isChosen: isChosen) {
-                    Image(systemName: KeyNames.likely(for: computer.name) == .mac ? "laptopcomputer" : "desktopcomputer").font(.system(size: 20)).frame(width: 28).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(computer.name)
-                        Text(state(computer)).font(.footnote).foregroundStyle(Theme.muted)
-                    }
-                    Spacer(minLength: 0)
-                    if isChosen { Image(systemName: "checkmark").foregroundStyle(Theme.accentText).accessibilityHidden(true) }
+            HStack(spacing: 8) {
+                choice(computer)
+                Button { removing = computer } label: {
+                    Image(systemName: "trash").foregroundStyle(Theme.bad).frame(width: Theme.touch, height: 60).contentShape(Rectangle())
                 }
+                .buttonStyle(.plain).accessibilityLabel(t("do.unpairName", computer.name))
             }
-            .buttonStyle(.plain).accessibilityAddTraits(isChosen ? .isSelected : [])
+        }
+        .confirmationDialog(
+            t("unpair.ask", removing?.name ?? ""), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible
+        ) {
+            Button(t("do.unpair"), role: .destructive) { if let removing { model.forget(removing.id) } }
+            Button(t("do.cancel"), role: .cancel) {}
+        } message: {
+            Text(t("unpair.hint"))
         }
         Button(t("page.add")) {
             model.panel = nil
             model.openPairing()
         }
         .fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: Theme.touch)
+    }
+
+    private func choice(_ computer: DeviceView) -> some View {
+        let isChosen = computer.id == model.target?.id
+        return Button {
+            model.choose(computer.id)
+            model.panel = nil
+        } label: {
+            PanelRow(isChosen: isChosen) {
+                Image(systemName: KeyNames.likely(for: computer.name) == .mac ? "laptopcomputer" : "desktopcomputer").font(.system(size: 20)).frame(width: 28).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(computer.name)
+                    Text(state(computer)).font(.footnote).foregroundStyle(Theme.muted)
+                }
+                Spacer(minLength: 0)
+                if isChosen { Image(systemName: "checkmark").foregroundStyle(Theme.accentText).accessibilityHidden(true) }
+            }
+        }
+        .buttonStyle(.plain).accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 
     private func state(_ computer: DeviceView) -> String {
@@ -100,7 +119,7 @@ struct SettingsPanel: View {
         link(t("choice.lesson"), "hand.draw") {
             (model.page, model.isLearning, model.panel) = (.pad, true, nil)
         }
-        link(t("page.journal"), "list.bullet.rectangle") { model.panel = .journal }
+        link(t("page.journal"), "clock.arrow.circlepath") { model.panel = .journal }
         link(t("page.privacy"), "hand.raised") { open(Site.privacy) }
         link(t("page.help"), "questionmark.circle") { open(Site.help) }
         link(t("page.licences"), "doc.text") { model.panel = .licences }

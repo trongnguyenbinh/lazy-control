@@ -190,6 +190,14 @@ import UIKit
         if page == .type { page = .pad }
     }
 
+    func forget(_ id: String) {
+        if id == target?.id {
+            stopDeleting()
+            stopSteering()
+        }
+        engine?.forget(id: id)
+    }
+
     func choose(_ id: String) {
         guard id != target?.id else { return }
         stopDeleting()

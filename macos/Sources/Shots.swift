@@ -16,13 +16,14 @@ enum Shots {
     private static func write(_ model: Model, _ isDark: Bool, _ size: NSRect, to place: URL) {
         let view = NSHostingView(rootView: MainWindow(model: model).frame(width: size.width, height: size.height))
         view.frame = size
-        let window = NSWindow(contentRect: size, styleMask: .borderless, backing: .buffered, defer: false)
+        let window = NSWindow(contentRect: size, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        (window.titleVisibility, window.titlebarAppearsTransparent) = (.hidden, true)
         window.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
         window.contentView = view
         view.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: .now + 0.3)
-        guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
-        view.cacheDisplay(in: view.bounds, to: image)
+        guard let frame = view.superview, let image = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) else { return }
+        frame.cacheDisplay(in: frame.bounds, to: image)
         try? image.representation(using: .png, properties: [:])?.write(to: place)
     }
 
