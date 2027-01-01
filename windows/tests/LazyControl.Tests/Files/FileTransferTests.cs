@@ -146,11 +146,9 @@ public sealed class FileTransferTests : IDisposable
         if (pausesHere) transfer.PauseHere(true);
         else transfer.PauseThere(true);
         Assert.Equal(FileTransferState.Paused, transfer.State);
-        await Task.Delay(300);
-        var done = transfer.DoneBytes;
-        await Task.Delay(200);
-        Assert.Equal(done, transfer.DoneBytes);
-        Assert.True(done < 60_000_000);
+        var onTheirWay = 32L * FileReadRequest.MaxLength;
+        var most = Math.Min(transfer.DoneBytes + onTheirWay, 59_999_999);
+        Assert.InRange(await Settled(() => transfer.DoneBytes), 1, most);
         if (pausesHere) transfer.PauseHere(false);
         else transfer.PauseThere(false);
 
@@ -428,6 +426,18 @@ public sealed class FileTransferTests : IDisposable
         {
             Assert.True(tries < 500, "Waited too long.");
             await Task.Delay(10);
+        }
+    }
+
+    private static async Task<long> Settled(Func<long> value)
+    {
+        var limit = Environment.TickCount64 + 3_000;
+        while (true)
+        {
+            var before = value();
+            await Task.Delay(300);
+            if (value() == before) return before;
+            Assert.True(Environment.TickCount64 < limit, "It did not stop.");
         }
     }
 
