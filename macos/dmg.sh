@@ -27,6 +27,15 @@ notarize() {
     exit 1
 }
 
+image() {
+    for try in 1 2 3 4 5; do
+        hdiutil "$@" > /dev/null && return
+        sleep 2
+    done
+    echo "hdiutil $1 failed 5 times" >&2
+    exit 1
+}
+
 built=$(LAZY_ID="${LAZY_ID:-vn.veasy.lazycontrol.mac}" LAZY_SIGN="" LAZY_TRIAL="" macos/build.sh | tail -1)
 work=$(mktemp -d)
 trap 'hdiutil detach -quiet -force "$work/volume" 2> /dev/null || true; rm -rf "$work"' EXIT
@@ -55,17 +64,13 @@ mkdir "$work/disk/.background" "$work/volume"
 cp macos/disk.tiff "$work/disk/.background/"
 cp macos/Resources/AppIcon.icns "$work/disk/.VolumeIcon.icns"
 head -c 8196 /dev/zero > "$work/disk/.DS_Store"
-hdiutil create -quiet -fs HFS+ -format UDRW -volname "Lazy Control" -srcfolder "$work/disk" "$work/open.dmg"
-hdiutil attach -quiet -nobrowse -noautoopen -mountpoint "$work/volume" "$work/open.dmg"
+image create -ov -fs HFS+ -format UDRW -volname "Lazy Control" -srcfolder "$work/disk" "$work/open.dmg"
+image attach -nobrowse -noautoopen -mountpoint "$work/volume" "$work/open.dmg"
 (cd "$work/volume" && "$root/macos/disk-window.py" > .DS_Store)
 xcrun SetFile -a C "$work/volume"
 rm -rf "$work/volume/.fseventsd" "$work/volume/.Trashes"
-for try in 1 2 3 4 5; do
-    hdiutil detach -quiet "$work/volume" && break
-    [ "$try" != 5 ] || { echo "the disk image is still in use" >&2; exit 1; }
-    sleep 2
-done
-hdiutil convert -quiet "$work/open.dmg" -format UDZO -o "$disk"
+image detach "$work/volume"
+image convert -ov "$work/open.dmg" -format UDZO -o "$disk"
 
 if [ -n "$sign" ]; then
     codesign --force --timestamp --sign "$sign" "$disk"
