@@ -14,13 +14,14 @@ A tag that starts with `v` runs `release.yml`. It checks the versions, tests and
 ## Before the tag
 
 1. `CHANGELOG.md` has a part for the version, now with its date, and `docs/releases/VERSION.md` has the text of the release. `tools/check-version.sh vVERSION` finds no fault.
-2. The signed disk image is in `target/dist` and was tried on a Mac. If it was made from an older commit than the tag, this has to print nothing. Otherwise make it again.
+2. `README.md`, `docs/readme/README.vi.md` and `SECURITY.md` no longer say that nothing is released. This has to be on `main` before the tag, because the archive for Ubuntu contains the README.
+3. The signed disk image is in `target/dist` and was tried on a Mac. If it was made from an older commit than the tag, this has to print nothing. Otherwise make it again.
 
    ```sh
    git diff --stat COMMIT_OF_THE_DISK_IMAGE origin/main -- macos apple apple-bindings.sh branding crates Cargo.toml Cargo.lock tools/licences.py tools/licences
    ```
 
-3. CI is green on the commit of the tag, which has to be on `main`.
+4. CI is green on the commit of the tag, which has to be on `main`.
 
 ## The release
 
@@ -28,9 +29,10 @@ A tag that starts with `v` runs `release.yml`. It checks the versions, tests and
 git tag -a vVERSION -m vVERSION COMMIT && git push origin vVERSION
 ```
 
-When `release.yml` has finished, add the disk image in an empty folder, so that the checksums cover all files:
+When `release.yml` has finished, add the disk image in an empty folder, so that the checksums cover all files. The first line tells `gh` which repository it is, because the folder is not one:
 
 ```sh
+export GH_REPO=trongnguyenbinh/lazy-control
 gh release download vVERSION
 cp PATH_TO/lazy-control-VERSION-mac-arm64.dmg .
 shasum -a 256 lazy-control-VERSION-mac-arm64.dmg >> SHA256SUMS
