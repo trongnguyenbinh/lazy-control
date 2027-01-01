@@ -2,7 +2,6 @@
 import plistlib
 import struct
 import sys
-from pathlib import Path
 
 VOLUME = "Lazy Control"
 PICTURE = ".background/disk.tiff"
@@ -70,4 +69,4 @@ def store():
 
 
 if __name__ == "__main__":
-    Path(sys.argv[1], ".DS_Store").write_bytes(store())
+    sys.stdout.buffer.write(store())

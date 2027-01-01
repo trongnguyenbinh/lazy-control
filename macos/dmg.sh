@@ -54,7 +54,7 @@ disk="$work/$name"
 mkdir "$work/disk/.background" "$work/volume"
 cp macos/disk.tiff "$work/disk/.background/"
 cp macos/Resources/AppIcon.icns "$work/disk/.VolumeIcon.icns"
-macos/disk-window.py "$work/disk"
+macos/disk-window.py > "$work/disk/.DS_Store"
 hdiutil create -quiet -fs HFS+ -format UDRW -volname "Lazy Control" -srcfolder "$work/disk" "$work/open.dmg"
 hdiutil attach -quiet -nobrowse -noautoopen -mountpoint "$work/volume" "$work/open.dmg"
 xcrun SetFile -a C "$work/volume" || { hdiutil detach -quiet -force "$work/volume"; exit 1; }
