@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="../images/hero.webp" alt="App Mac với máy Ubuntu nằm bên trái MacBook, phía trước là app iPhone đang làm trackpad" width="960" />
+  <img src="../images/hero.webp" alt="Trang chính của app Mac với một máy Ubuntu và một iPhone đã kết nối, phía trước là app iPhone đang làm trackpad" width="960" />
 </p>
 
 <p align="center">
@@ -43,11 +43,11 @@
 
 ### Đẩy chuột qua mép màn hình
 
-Đẩy con trỏ qua mép màn hình Mac là nó sang Ubuntu, bấm, cuộn và gõ phím đi theo luôn. Đẩy ngược lại thì về. Muốn lấy lại chuột phím ngay thì bấm `Ctrl+Option+Q` trên Mac (đổi được sang tổ hợp khác), hoặc `Ctrl+Alt+Q` trên Ubuntu, trừ khi GNOME đã đặt tổ hợp khác.
+Đẩy con trỏ qua mép màn hình Mac là nó sang Ubuntu, bấm, cuộn và gõ phím đi theo luôn. Đẩy ngược lại thì về. Muốn lấy lại chuột phím ngay thì bấm `Ctrl+Option+Q` trên Mac (đổi được sang tổ hợp khác), hoặc `Ctrl+Alt+Q` trên Ubuntu, trừ khi GNOME đã đặt tổ hợp khác. Nút ở đầu cửa sổ cũng làm việc đó.
 
 </td>
 <td width="50%">
-  <img src="../images/edge.webp" alt="App Mac lúc đang điều khiển Ubuntu: vị trí hai màn hình và nút lấy lại chuột phím" width="100%" />
+  <img src="../images/edge.webp" alt="Trang chính của app Mac lúc đang điều khiển Ubuntu, có nút đưa chuột phím về máy này" width="100%" />
 </td>
 </tr>
 <tr>
@@ -107,7 +107,7 @@ Mỗi app giữ nhật ký 7 ngày để tìm lỗi, ví dụ lúc nào mất k�
 
 </td>
 <td width="50%">
-  <img src="../images/journal.webp" alt="Trang Nhật ký của app Mac với bốn sự kiện, máy kia chỉ được gọi là Computer A" width="100%" />
+  <img src="../images/journal.webp" alt="Trang Hoạt động của app Mac với bốn sự kiện, máy kia chỉ được gọi là Computer A" width="100%" />
 </td>
 </tr>
 </table>

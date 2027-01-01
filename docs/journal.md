@@ -13,6 +13,6 @@ Every line has the time `t`, the build `build`, the system `on` and the event `k
 | `crash` | Place in the Rust code, or the numbers of an iOS report |
 | `note` | A right or a system service changed |
 
-Keys, text, clipboard, app names, device names and addresses are never written. Raw pointer moves go to `journal/detail.log` only while the switch on the Journal page is on. It turns off after an hour, and the file is not exported.
+Keys, text, clipboard, app names, device names and addresses are never written. Raw pointer moves go to `journal/detail.log` only while the switch on the Activity page is on. It turns off after an hour, and the file is not exported.
 
 `tools/journals.sh` copies the journals of the three machines to the Mac and writes `summary.html`. It is run by hand and only reads. Set `LAZY_UBUNTU` to the ssh name and `LAZY_PHONE` to the device identifier. `LAZY_UBUNTU_FOLDER` names another folder of the app on Ubuntu than `.local/share/lazy-control`.
