@@ -225,7 +225,7 @@ const STRINGS_VI = {
   "about.command": "Dòng lệnh",
   "about.commandHint": "Dùng Lazy Control từ kịch bản.",
   "about.licence": "Giấy phép",
-  "about.licenceHint": "Lazy Control: GPL-3.0. Biểu tượng: Lucide, ISC.",
+  "about.licenceHint": "Lazy Control: Apache-2.0. Biểu tượng: Lucide, ISC.",
   "about.portable": "Bản không cần cài",
   "about.portableHint": "Chạy từ USB và không để lại gì trên máy.",
   "about.updates": "Cập nhật",

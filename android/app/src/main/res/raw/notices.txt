@@ -1,12 +1,13 @@
 Lazy Control
-Licensed under the GNU General Public License, version 3.
+Copyright 2026-2027 Edward Nguyen and hlgaukll
+Licensed under the Apache License, version 2.0.
 Source code: https://github.com/trongnguyenbinh/lazy-control
 
-This app contains these libraries, each under the Apache License, version 2.0
+This app contains these libraries, each under the same licence
 (https://www.apache.org/licenses/LICENSE-2.0):
 AndroidX and Jetpack Compose, The Android Open Source Project
 Kotlin standard library, Kotlin coroutines and Kotlin serialization, JetBrains s.r.o. and contributors
 
 Icons: Lucide.
 
-The texts of the licences follow in this order: Lucide, GNU General Public License 3, Apache License 2.0.
+The texts of the licences follow in this order: Lucide, Apache License 2.0.

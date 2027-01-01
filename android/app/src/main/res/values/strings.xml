@@ -150,7 +150,7 @@
     <string name="general_battery_hint">Exempt Lazy Control if the connection ends by itself.</string>
     <string name="general_notices">Notifications of this app</string>
     <string name="general_notices_hint">Shows the progress of transfers.</string>
-    <string name="general_licences_hint">Lazy Control: GPL-3.0. Icons: Lucide, ISC.</string>
+    <string name="general_licences_hint">Lazy Control: Apache-2.0. Icons: Lucide, ISC.</string>
     <string name="general_no_server">No server in between</string>
     <string name="general_no_server_hint">Devices talk to each other directly, encrypted. There is no account and no usage data is sent.</string>
 

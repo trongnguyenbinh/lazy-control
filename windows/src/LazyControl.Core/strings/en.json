@@ -275,7 +275,7 @@
   "manage.phoneNotAllowed": "To see its battery and let it ring, allow this PC to do so in Lazy Control on the device. If there is no such setting, update the app there.",
 
   "about.licence": "Licences",
-  "about.licenceHint": "Lazy Control: GPL-3.0. Icons: Lucide, ISC.",
+  "about.licenceHint": "Lazy Control: Apache-2.0. Icons: Lucide, ISC.",
   "about.version": "Version {0}",
   "clipboard.list": "Copied content",
   "clipboard.permissions": "Clipboard permissions",

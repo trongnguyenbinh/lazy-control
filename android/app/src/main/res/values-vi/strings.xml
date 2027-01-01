@@ -145,7 +145,7 @@
     <string name="general_battery_hint">Hãy bỏ tiết kiệm pin cho Lazy Control nếu kết nối tự ngắt.</string>
     <string name="general_notices">Thông báo của ứng dụng này</string>
     <string name="general_notices_hint">Hiện tiến độ gửi nhận.</string>
-    <string name="general_licences_hint">Lazy Control: GPL-3.0. Biểu tượng: Lucide, ISC.</string>
+    <string name="general_licences_hint">Lazy Control: Apache-2.0. Biểu tượng: Lucide, ISC.</string>
     <string name="general_no_server">Không qua máy chủ</string>
     <string name="general_no_server_hint">Các thiết bị nói chuyện trực tiếp với nhau, có mã hóa. Không cần tài khoản và không gửi dữ liệu sử dụng.</string>
 

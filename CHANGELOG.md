@@ -4,6 +4,8 @@ The versions follow [Semantic Versioning](https://semver.org). Before 1.0.0, set
 
 ## [Unreleased]
 
+Lazy Control changes from the GNU General Public License, version 3, to the Apache License, version 2.0. Everything published before the change stays available under the GPL too.
+
 Nothing is released yet. The trial builds have:
 
 - Sharing the mouse, the keyboard and copied text between a Mac and an Ubuntu computer.

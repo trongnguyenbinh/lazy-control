@@ -333,6 +333,14 @@ struct SetupPage: SwiftUI.View {
                 .pickerStyle(.segmented).labelsHidden().fixedSize()
             }
         }
+        if let licences = Bundle.main.url(forResource: "Licences", withExtension: "txt") {
+            Card {
+                HStack {
+                    RowLabel(symbol: "doc.text", title: t("page.licences"), hint: t("licences.hint"))
+                    Button(t("do.open")) { NSWorkspace.shared.open(licences) }.buttonStyle(LazyButton()).accessibilityLabel(t("page.licences"))
+                }
+            }
+        }
     }
 
     private func row(_ isOn: Bool, _ symbol: String, _ title: String, _ hint: String, _ pane: String) -> some SwiftUI.View {
