@@ -549,7 +549,9 @@ fn nothing_waiting_is_played_after(stop: impl FnOnce(&Machine)) {
     press_and_write();
     let stalls = Cell::new(0);
     until("some text is played", || {
-        let ended = phone.app.journal_text().matches("\"controlEnds\"").count();
+        let journal = phone.app.journal_text();
+        let ended = journal.matches("\"controlEnds\"").count();
+        assert!(ended <= journal.matches("\"quiet\"").count(), "control ends only after a stall");
         if ended > stalls.replace(ended) {
             press_and_write();
         }
