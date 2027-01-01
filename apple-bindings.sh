@@ -6,6 +6,8 @@ mkdir -p "$CARGO_TARGET_DIR"
 CARGO_TARGET_DIR="$(cd "$CARGO_TARGET_DIR" && pwd)"
 export CARGO_TARGET_DIR
 export MACOSX_DEPLOYMENT_TARGET=14.0 IPHONEOS_DEPLOYMENT_TARGET=17.0
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=/build"
+export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$HOME=/build"
 cargo build --release -p lazy-app ${1:+--target "$1"}
 library="$CARGO_TARGET_DIR/${1:+$1/}release/liblazy_app.a"
 out="$CARGO_TARGET_DIR/swift"

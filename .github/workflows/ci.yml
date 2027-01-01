@@ -62,7 +62,7 @@ jobs:
             . -> target/m2
       - run: cargo test --workspace --locked
       - run: macos/Checks/run.sh
-      - run: macos/build.sh
+      - run: macos/dmg.sh
 
   iphone:
     name: iPhone app
