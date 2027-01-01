@@ -30,10 +30,11 @@ precondition(run.reachesOtherSide(isEmpty: true, at: 3))
 
 @MainActor final class Line {
     var count = 0
+    var refused = 0
     var isLinked = true
 
     func press() -> Bool {
-        if isLinked { count += 1 }
+        if isLinked { count += 1 } else { refused += 1 }
         return isLinked
     }
 }
@@ -52,7 +53,8 @@ precondition(run.reachesOtherSide(isEmpty: true, at: 3))
     keys.start(line.press)
     line.isLinked = false
     seen = line.count
-    try await Task.sleep(for: .milliseconds(100))
+    for _ in 0..<1000 where line.refused == 0 { try await Task.sleep(for: .milliseconds(10)) }
+    precondition(line.refused == 1, "the run notices the lost link")
     line.isLinked = true
     try await Task.sleep(for: .milliseconds(100))
     precondition(line.count == seen, "a lost link ends the run for good")
