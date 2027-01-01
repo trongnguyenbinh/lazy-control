@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.webp" alt="The Mac app showing an Ubuntu computer to the left of a MacBook, and the iPhone app as a trackpad in front of it" width="960" />
+  <img src="docs/images/hero.webp" alt="The home page of the Mac app with an Ubuntu computer and an iPhone connected, and the iPhone app as a trackpad in front of it" width="960" />
 </p>
 
 <p align="center">
@@ -43,11 +43,11 @@
 
 ### Over the edge of the screen
 
-Push the pointer over the edge of the Mac and it goes on in Ubuntu, with clicks, scrolling and keys. Push it back to return. A shortcut brings the mouse and keyboard home: `Ctrl+Option+Q` on the Mac, where you can choose another, and `Ctrl+Alt+Q` on Ubuntu, unless GNOME has another one set.
+Push the pointer over the edge of the Mac and it goes on in Ubuntu, with clicks, scrolling and keys. Push it back to return. A shortcut brings the mouse and keyboard home: `Ctrl+Option+Q` on the Mac, where you can choose another, and `Ctrl+Alt+Q` on Ubuntu, unless GNOME has another one set. The button at the top of the window does the same.
 
 </td>
 <td width="50%">
-  <img src="docs/images/edge.webp" alt="The Mac app while it controls Ubuntu, with the place of both screens and the button to take the mouse and keyboard back" width="100%" />
+  <img src="docs/images/edge.webp" alt="The home page of the Mac app while it controls Ubuntu, with the button that brings the mouse and keyboard back" width="100%" />
 </td>
 </tr>
 <tr>
@@ -107,7 +107,7 @@ Each app keeps seven days of events, such as a lost connection, to find faults. 
 
 </td>
 <td width="50%">
-  <img src="docs/images/journal.webp" alt="The journal page of the Mac app with four events, where the other device is called Computer A" width="100%" />
+  <img src="docs/images/journal.webp" alt="The Activity page of the Mac app with four events, where the other device is called Computer A" width="100%" />
 </td>
 </tr>
 </table>
