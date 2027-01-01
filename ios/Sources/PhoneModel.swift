@@ -190,6 +190,18 @@ import UIKit
         if page == .type { page = .pad }
     }
 
+    func forget(_ id: String) {
+        if id == target?.id {
+            stopDeleting()
+            stopSteering()
+            draft = ""
+            _ = engine?.takeUnsent()
+        }
+        engine?.forget(id: id)
+        chosenNames[id] = nil
+        UserDefaults.standard.removeObject(forKey: "keyNames.\(id)")
+    }
+
     func choose(_ id: String) {
         guard id != target?.id else { return }
         stopDeleting()

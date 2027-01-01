@@ -1,79 +1,5 @@
 import SwiftUI
 
-struct MainWindow: SwiftUI.View {
-    @Bindable var model: Model
-
-    var body: some SwiftUI.View {
-        HStack(spacing: 0) {
-            sidebar
-            Divider()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    header
-                    if let fault = model.fault { Banner(tone: .bad, text: t("open.failed", fault)) }
-                    if !model.snapshot.isSaved { Banner(tone: .bad, text: Texts.unsaved) }
-                    page
-                }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-            }
-        }
-        .foregroundStyle(Theme.text)
-        .background(PageBackground())
-        .frame(minWidth: 780, minHeight: 600)
-    }
-
-    private var sidebar: some SwiftUI.View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
-                if let logo = Brand.logo { Image(nsImage: logo).resizable().frame(width: 32, height: 32).accessibilityHidden(true) }
-                Text("Lazy Control").fontWeight(.semibold)
-            }
-            .padding(.horizontal, 10).padding(.bottom, 10)
-            ForEach(MacPage.allCases) { page in
-                Button { model.page = page } label: {
-                    Label(page.title, systemImage: page.symbol)
-                        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                        .padding(.horizontal, 12)
-                        .fontWeight(model.page == page ? .semibold : .regular)
-                        .background(model.page == page ? Theme.control : .clear, in: RoundedRectangle(cornerRadius: 10))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(model.page == page ? .isSelected : [])
-            }
-            Spacer()
-        }
-        .padding(12)
-        .frame(width: 190)
-    }
-
-    private var header: some SwiftUI.View {
-        HStack {
-            Text(model.page.title).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-            Spacer()
-            StatusLine(text: Words.control(model.snapshot), isActive: model.isBusy)
-            if model.isBusy {
-                Button(t("control.takeBackKeys", Shortcut.text(model.snapshot.options)), action: model.comeHome).buttonStyle(LazyButton(look: .primary))
-            }
-        }
-        .frame(minHeight: Theme.touch)
-    }
-
-    @ViewBuilder private var page: some SwiftUI.View {
-        switch model.page {
-        case .devices: DevicesPage(model: model)
-        case .pair:
-            TrustBanner(model: model)
-            PairingPage(snapshot: model.snapshot, ownAddress: model.ownAddress, actions: model.pairing)
-        case .rights: RightsPage(model: model)
-        case .keys: KeysPage(model: model)
-        case .setup: SetupPage(model: model)
-        case .journal: JournalPage(model: model)
-        }
-    }
-}
-
 enum Words {
     static func control(_ snapshot: Snapshot) -> String {
         switch snapshot.control {
@@ -115,11 +41,7 @@ struct DevicesPage: SwiftUI.View {
     @State private var removing: DeviceView?
 
     var body: some SwiftUI.View {
-        if model.system.missing > 0 {
-            Banner(tone: .warning, text: t("system.missing", "\(model.system.missing)")) {
-                Button(t("do.openSettings")) { model.page = .setup }.buttonStyle(LazyButton())
-            }
-        }
+        MissingBanner(model: model)
         ForEach(model.computers, id: \.id) { place($0) }
         Card(spacing: 0) {
             Text(t("devices.paired")).font(.headline).padding(.bottom, 6)
@@ -130,10 +52,11 @@ struct DevicesPage: SwiftUI.View {
                     RowLabel(
                         symbol: Words.symbol(device.kind), title: device.name,
                         hint: device.kind == .phone && device.link == .connected ? t("link.connectedPhone") : Texts.link(device))
-                    Button(t("page.permissions")) {
-                        model.rightsOf = device.id
-                        model.page = .rights
+                    if device.kind == .computer {
+                        let isOff = device.link == .off
+                        Button(isOff ? t("do.connect") : t("do.disconnect")) { model.connect(device.id, isOff) }.buttonStyle(LazyButton())
                     }
+                    Button(t("page.permissions")) { model.openRights(device.id) }
                     .buttonStyle(LazyButton()).accessibilityLabel(t("rights.of", device.name))
                     Button(t("do.unpair")) { removing = device }.buttonStyle(LazyButton(look: .quiet)).accessibilityLabel(t("do.unpairName", device.name))
                 }

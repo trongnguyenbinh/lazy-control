@@ -55,6 +55,7 @@ enum Theme {
     static let bad = pair(0xa3192b, 0xffb0b8)
     static let badSoft = pair(0xfde0e3, 0x4a2029)
     static let linked = pair(0x1f9d55, 0x5fd08d)
+    static let idle = Color(rgb: 0x6f6a85)
     static let sheet = pair(0xfbfaff, 0x221f31)
     static let touch: CGFloat = 44
 
@@ -93,11 +94,12 @@ struct PageBackground: SwiftUI.View {
 
 struct Card<Content: SwiftUI.View>: SwiftUI.View {
     var spacing: CGFloat = 12
+    var fills = false
     @ViewBuilder var content: Content
 
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: spacing) { content }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: fills ? .infinity : nil, alignment: .topLeading)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16))

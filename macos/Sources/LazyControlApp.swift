@@ -7,6 +7,8 @@ struct LazyControlApp: SwiftUI.App {
 
     var body: some Scene {
         Window("Lazy Control", id: "main") { MainWindow(model: model) }
+            .windowStyle(.hiddenTitleBar)
+            .defaultSize(width: 1000, height: 720)
         MenuBarExtra {
             MenuItems(model: model)
         } label: {
@@ -52,7 +54,7 @@ enum Start {
 
     static let model: Model = {
         _ = Speech.shared
-        if shots != nil { return Shots.model(.devices) }
+        if shots != nil { return Shots.model(.home) }
         var folder = URL.applicationSupportDirectory.appending(path: "Lazy Control")
         #if TRIAL
         let given = ProcessInfo.processInfo.environment

@@ -75,7 +75,7 @@ A search of the store in the United States found no app called exactly "Lazy Con
 >
 > If the Mac app still says Off, quit it and open it again. This permission is only for the Mac app. The iPhone app itself needs only the permission for the local network. Input Monitoring on the Mac is not needed for control from the iPhone.
 >
-> Then choose Add device on the Mac. On the iPhone tap "Enter address", type the address shown on the Mac, compare the six digits and confirm on both. Then allow the iPhone to control the Mac in the Mac app. Both devices have to be in the same network.
+> Then choose Add a device on the Mac. On the iPhone tap "Enter address", type the address shown on the Mac, compare the six digits and confirm on both. Then allow the iPhone to control the Mac in the Mac app. Both devices have to be in the same network.
 >
 > The attached video shows this from start to end.
 >

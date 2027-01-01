@@ -176,7 +176,7 @@ final class RealRun: XCTestCase {
     @MainActor func testFollowsTheSystemLanguageUntilOneIsChosen() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        for (system, title) in [("(fr)", "Settings"), ("(en-VN)", "Settings"), ("(vi)", "Tùy chỉnh"), ("(vi-VN, en)", "Tùy chỉnh")] {
+        for (system, title) in [("(fr)", "Settings"), ("(en-VN)", "Settings"), ("(vi)", "Cài đặt"), ("(vi-VN, en)", "Cài đặt")] {
             app.launchArguments = ["-demo", "settings", "-AppleLanguages", system]
             app.launch()
             XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), system)
@@ -187,7 +187,7 @@ final class RealRun: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["Settings"].waitForExistence(timeout: 5), "the choice is remembered")
         app.buttons["System"].tap()
-        XCTAssertTrue(app.staticTexts["Tùy chỉnh"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Cài đặt"].waitForExistence(timeout: 2))
     }
 
     @MainActor func testScreensInBothDirections() {
