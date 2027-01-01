@@ -52,7 +52,7 @@ The script stops when the certificate or the stored access is missing, when some
 Then try the file on a Mac that never had the app: download it with Safari, drag the app into Applications and open it from there.
 
 - [ ] It opens without a warning that the developer is unknown.
-- [ ] System Settings asks for Accessibility and Input Monitoring, and both work after they are switched on.
+- [ ] The app explains the permission to control before it opens System Settings. From macOS 27.3 on, allow it under System & App Protection Override with Override System Protections, before that under Accessibility. It and Input Monitoring then show On, if necessary after opening the app again, and the state follows when you take the permission back.
 - [ ] macOS asks for the local network, and pairing with an Ubuntu computer and an iPhone works.
 - [ ] After a restart the permissions and the paired devices are still there.
 - [ ] After a second release over the first one they are too.
@@ -63,7 +63,7 @@ A build of `macos/build.sh` is `test.lazycontrol.mac`, the release is `vn.veasy.
 
 | | After the change |
 |---|---|
-| Accessibility, Input Monitoring, clipboard, local network | Allow them again. Remove the entry of the trial build in System Settings |
+| Permission to control, Input Monitoring, clipboard, local network | Allow them again. Remove the entry of the trial build in System Settings |
 | Own key and paired devices | Stay, both builds use `~/Library/Application Support/Lazy Control` |
 | Language | Choose it again |
 | Listening address | The release always uses port 48610. A build with `LAZY_TRIAL=1` can use another |

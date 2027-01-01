@@ -1,4 +1,5 @@
 use lazy_app::*;
+use std::cell::Cell;
 use std::collections::HashSet;
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
@@ -539,11 +540,23 @@ fn written(computer: &Machine) -> usize {
 
 fn nothing_waiting_is_played_after(stop: impl FnOnce(&Machine)) {
     let (phone, computer, target) = phone_with_slow_computer();
-    phone.app.steer(target.clone(), PhoneTouch::Button { button: 1, down: true });
-    for number in 0..200 {
-        write(&phone, &target, format!("chữ {number}"));
-    }
-    until("some text is played", || written(&computer) >= 3);
+    let press_and_write = || {
+        phone.app.steer(target.clone(), PhoneTouch::Button { button: 1, down: true });
+        for number in 0..200 {
+            write(&phone, &target, format!("chữ {number}"));
+        }
+    };
+    press_and_write();
+    let stalls = Cell::new(0);
+    until("some text is played", || {
+        let journal = phone.app.journal_text();
+        let ended = journal.matches("\"controlEnds\"").count();
+        assert!(ended <= journal.matches("\"quiet\"").count(), "control ends only after a stall");
+        if ended > stalls.replace(ended) {
+            press_and_write();
+        }
+        written(&computer) >= 3
+    });
     stop(&computer);
     let is_pressed = |computer: &Machine| {
         let hands = computer.body.0.lock().unwrap();
