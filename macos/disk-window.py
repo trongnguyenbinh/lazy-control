@@ -7,7 +7,7 @@ import sys
 VOLUME = "Lazy Control"
 PICTURE = ".background/disk.tiff"
 WIDTH, HEIGHT, TITLE_BAR = 660, 420, 32
-ICONS = {"Lazy Control.app": (175, 200), "Applications": (485, 200)}
+ICONS = {"Lazy Control.app": (175, 212), "Applications": (485, 212)}
 SECONDS_1904_TO_1970 = 2082844800
 
 
