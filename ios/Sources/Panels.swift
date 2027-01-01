@@ -87,7 +87,7 @@ struct SettingsPanel: View {
     @Environment(\.openURL) private var open
 
     var body: some View {
-        PanelTitle(text: t("page.phoneSettings"))
+        PanelTitle(text: t("page.settings"))
         picker(t("choice.hand"), choices.$hand)
         picker(t("choice.feel"), choices.$feel)
         picker(t("choice.speed"), choices.$speed)

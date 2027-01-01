@@ -67,7 +67,7 @@ struct ControlPage: View {
                 DirectToggle()
                 RoundButton(symbol: "keyboard.chevron.compact.down", name: t("phone.hideKeyboard")) { model.page = .pad }
             } else {
-                RoundButton(symbol: "gearshape", name: t("page.phoneSettings")) { model.panel = .settings }
+                RoundButton(symbol: "gearshape", name: t("page.settings")) { model.panel = .settings }
             }
         }
     }
@@ -86,7 +86,7 @@ struct ControlPage: View {
                     ClipboardButton(model: model, isSmall: true)
                 }
                 .disabled(!isReady || isLearning)
-                RoundButton(symbol: "gearshape", name: t("page.phoneSettings")) { model.panel = .settings }
+                RoundButton(symbol: "gearshape", name: t("page.settings")) { model.panel = .settings }
             }
         }
     }
