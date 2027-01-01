@@ -53,11 +53,12 @@ import UIKit
     }
 
     func refresh() {
+        guard !isTouring else { return }
         if let unsent = engine?.takeUnsent() {
             draft = unsent + draft
             notice = t("type.failed")
         }
-        guard !isTouring, let now = engine?.snapshot(), now != snapshot else { return }
+        guard let now = engine?.snapshot(), now != snapshot else { return }
         remember(from: snapshot, to: now)
         snapshot = now
         if !canType { stopDeleting() }
@@ -66,7 +67,7 @@ import UIKit
     func startTour() {
         guard computers.isEmpty else { return }
         isTouring = true
-        (snapshot, page, isLearning) = (Demo.tour.snapshot, .pad, true)
+        (snapshot, page, isLearning, draft) = (Demo.tour.snapshot, .pad, true, "")
     }
 
     func endTour() {
@@ -112,6 +113,7 @@ import UIKit
         set {
             guard let target else { return }
             chosenNames[target.id] = newValue
+            guard !isTouring else { return }
             UserDefaults.standard.set(newValue.rawValue, forKey: "keyNames.\(target.id)")
         }
     }

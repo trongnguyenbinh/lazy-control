@@ -37,8 +37,30 @@ final class TourRun: XCTestCase {
         XCTAssertFalse(note.exists)
     }
 
+    @MainActor func testStartsSideways() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["-language", "en", "-knowsGestures", "NO"]
+        app.launch()
+        let start = app.buttons["Look around without a computer"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        keep(app, "wide-start")
+        start.tap()
+        app.buttons["Next"].tap()
+        keep(app, "wide-lesson")
+        app.buttons["End example"].tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 5))
+        keep(app, "wide-again")
+        app.buttons["Skip"].tap()
+        XCTAssertTrue(app.buttons["Type"].isEnabled)
+    }
+
     @MainActor private func keep(_ app: XCUIApplication, _ name: String) {
-        let picture = XCTAttachment(screenshot: app.screenshot())
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
         picture.lifetime = .keepAlways
         add(picture)

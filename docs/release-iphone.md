@@ -26,16 +26,16 @@ A search of the store in the United States found no app called exactly "Lazy Con
 
 > Use your iPhone as a trackpad and keyboard for your Mac and Ubuntu computers.
 >
-> You need the free Lazy Control app on the computer. Without it you can look around in an example.
+> You need the free Lazy Control app on the computer: a Mac with Apple silicon and macOS 14 or later, or a 64-bit PC with Ubuntu, GNOME and Wayland. Without it you can look around in an example.
 >
 > • Move, click, drag and scroll. Two to five fingers go back and forward, zoom, change desktops and show all windows.
 > • Write a line and send it, or type directly.
 > • Use shortcuts, arrows and media keys.
-> • Send copied text to the computer.
+> • Send copied text to the computer with a button, and receive text copied there while the app is open.
 >
-> Your iPhone and the computer pair when you see the same six digits on both. The computer then asks you what the iPhone may do.
+> Your iPhone and the computer pair when you see the same six digits on both. After that the iPhone may do nothing until you allow it on the computer.
 >
-> Everything stays inside your own network. There is no account and no server, and the app collects no data. Both devices have to be in the same network.
+> Your devices talk to each other directly. There is no account and no server of ours, and the app collects no data. Both devices have to be in the same network or in your own private network, such as Tailscale.
 >
 > Lazy Control is open source. It is new and has had no professional security audit.
 
@@ -49,22 +49,22 @@ A search of the store in the United States found no app called exactly "Lazy Con
 
 > Dùng iPhone làm bàn di chuột và bàn phím cho máy Mac và máy Ubuntu.
 >
-> Máy tính cần cài app Lazy Control, miễn phí. Chưa cài thì bạn vẫn xem thử được trong app.
+> Máy tính cần cài app Lazy Control, miễn phí: máy Mac chip Apple với macOS 14 trở lên, hoặc máy 64-bit chạy Ubuntu với GNOME và Wayland. Chưa cài thì bạn vẫn xem thử được trong app.
 >
-> • Di chuột, bấm, kéo và cuộn. Dùng hai tới năm ngón để lùi, tiến, phóng to, đổi màn hình làm việc và xem mọi cửa sổ.
+> • Di chuột, bấm, kéo và cuộn. Dùng hai tới năm ngón để lùi, tiến, phóng to, thu nhỏ, đổi màn hình làm việc và xem mọi cửa sổ.
 > • Gõ cả dòng rồi gửi, hoặc gõ trực tiếp.
 > • Có phím tắt, phím mũi tên và phím nghe nhạc.
-> • Gửi chữ đã sao chép sang máy tính.
+> • Bấm nút để gửi chữ đã sao chép sang máy tính, và nhận chữ sao chép ở máy tính khi app đang mở.
 >
-> iPhone và máy tính ghép với nhau khi bạn thấy cùng sáu chữ số trên cả hai máy. Sau đó máy tính hỏi bạn cho iPhone làm những gì.
+> iPhone và máy tính ghép với nhau khi bạn thấy cùng sáu chữ số trên cả hai máy. Ghép xong, iPhone chưa làm được gì cho tới khi bạn bật quyền trên máy tính.
 >
-> Mọi thứ nằm trong mạng của bạn. Không cần tài khoản, không có máy chủ, app không thu thập dữ liệu. Hai máy phải ở cùng một mạng.
+> Các máy của bạn nói chuyện thẳng với nhau. Không cần tài khoản, chúng tôi không có máy chủ nào ở giữa, app không thu thập dữ liệu. Hai máy phải ở cùng một mạng, hoặc trong mạng riêng của bạn như Tailscale.
 >
 > Lazy Control là mã nguồn mở. App còn mới và chưa được chuyên gia kiểm định bảo mật.
 
 ## Notes for App Review
 
-> Lazy Control turns the iPhone into a trackpad and keyboard for the user's own Mac or Ubuntu computer in the same local network. It does not show the screen of the computer, run software from it or sell anything. There is no account.
+> Lazy Control turns the iPhone into a trackpad and keyboard for the user's own Mac or Ubuntu computer in the same local network, or in a private network of the user such as Tailscale. It does not show the screen of the computer, run software from it or sell anything. There is no account.
 >
 > Without a computer: open the app and tap "Look around without a computer". Every page works there and nothing is sent.
 >
@@ -72,7 +72,7 @@ A search of the store in the United States found no app called exactly "Lazy Con
 >
 > The attached video shows this from start to end.
 >
-> The local network permission is for the connection to the computer. The app accepts only addresses of private networks.
+> The local network permission is for the connection to the computer. The computer answers only addresses of private networks. While the app is open it also receives text copied on paired computers.
 
 The video has to be made on a real iPhone and a real Mac. The download has to work before the app is submitted.
 
@@ -82,8 +82,8 @@ The video has to be made on a real iPhone and a real Mac. The download has to wo
 |---|---|
 | 2.1 complete app, reviewer can try it | The example in the app, the Mac app from the website and a video. Apple wants to approve a demo mode beforehand when it replaces a login; this app has no login, but the notes say so openly |
 | 2.3.3 screenshots show the app in use | Real pages with sample names |
-| 2.3.10 no other mobile platforms in the texts | None named |
-| 4.2.7 remote desktop clients | Our reading: that rule is for apps that mirror a screen, and this one shows none. It works only in the local network, with computers the user owns, and sells nothing, so it follows the spirit of the rule too. Apple decides |
+| 2.3.10 no other mobile platforms | None named in the texts. The page with the licences in the app names the Android app in the notice of this project |
+| 4.2.7 remote desktop clients | Our reading: that rule is for apps that mirror a screen, and this one shows none. It also works over a private network such as Tailscale, which that rule would not allow. Apple decides |
 | 5.1.1 privacy policy in the store and in the app | Settings, Privacy. The page has to be online first |
 
 ## Privacy label
@@ -94,7 +94,7 @@ The video has to be made on a real iPhone and a real Mac. The download has to wo
 
 ## Encryption
 
-The app uses TLS 1.3 from the libraries rustls and aws-lc, so standard algorithms that are not those of iOS. In App Store Connect answer that it uses encryption, that the algorithms are standard, and that they are in addition to those of the system. Apple then asks for a French declaration only when the app is offered in France.
+The app uses TLS 1.2 or later from the libraries rustls and aws-lc, so standard algorithms that are not those of iOS. In App Store Connect answer that it uses encryption, that the algorithms are standard, and that they are in addition to those of the system. Apple then asks for a French declaration only when the app is offered in France.
 
 The plan is to leave France out at first. `ITSAppUsesNonExemptEncryption` is not set, so App Store Connect asks at each upload. This is not legal advice: whoever submits the app answers for it, also towards the rules of the United States.
 
@@ -116,10 +116,18 @@ Pages: `pad`, `type`, `keys`, `computers`, `compare`. Languages: `en`, `vi`.
 ## Steps of the owner of the Apple Developer account
 
 1. Put the website online, so that the addresses above work.
-2. Release the notarized Mac app, see [Release the Mac app](release-mac.md).
+2. Release the notarized Mac app, see [Release the Mac app](release-mac.md), and the package for Ubuntu. Both have to be on the download page, because the texts promise them. Otherwise take Ubuntu out of the texts and keywords.
 3. Register the identifier `vn.veasy.lazycontrol`, without extra capabilities.
 4. Create the app in App Store Connect with the name, both languages and the identifier. This shows whether the name is free.
-5. Archive in Xcode with the team chosen, and upload.
+5. Build the library and the project, both of which are not in the repository:
+
+   ```sh
+   rustup target add aarch64-apple-ios
+   CARGO_TARGET_DIR="$PWD/target/m2-ios" ./apple-bindings.sh aarch64-apple-ios
+   cd ios && xcodegen generate && open LazyControlPhone.xcodeproj
+   ```
+
+   Choose the team under Signing & Capabilities (again after each `xcodegen generate`), then Product, Archive, Distribute App. Raise `CURRENT_PROJECT_VERSION` in `ios/project.yml` for every further upload.
 6. Try the upload through TestFlight on a real iPhone: pair, control, type, send copied text, close and open again.
 7. Record the video for App Review.
 8. Fill in the texts, screenshots, privacy label, encryption and countries from this page. Leave France out.
