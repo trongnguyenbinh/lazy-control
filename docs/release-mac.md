@@ -24,7 +24,7 @@ Only the Account Holder can create it, in one of two ways.
 
 Store it in the keychain under the name `lazy-control`, in one of two ways. notarytool checks it with Apple before it saves it.
 
-- **With an App Store Connect key:** in App Store Connect, open Users and Access, Integrations, and create a team key. Apple lets you download the `.p8` file only once. Keep it outside this repository.
+- **With an App Store Connect key:** in App Store Connect, the Account Holder or an Admin opens Users and Access, Integrations, and creates a team key with the role Developer. notarytool does not accept individual keys. The page also shows the key ID and the issuer ID. Apple lets you download the `.p8` file only once. Keep it outside this repository.
 
   ```sh
   xcrun notarytool store-credentials lazy-control --key PATH_TO_KEY.p8 --key-id KEY_ID --issuer ISSUER_ID
