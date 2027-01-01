@@ -13,6 +13,8 @@ Look at the pages first:
 cd site && python3 -m http.server 8000
 ```
 
+This does not send the headers. To see whether a page still works with them, run `npx wrangler dev` in the root of the repository.
+
 To publish them, sign in to the Cloudflare account that owns the domain. With more than one account, set `CLOUDFLARE_ACCOUNT_ID` in the shell; it does not belong in `wrangler.jsonc`.
 
 ```sh
