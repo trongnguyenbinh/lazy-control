@@ -37,7 +37,7 @@ struct SystemRights: Equatable {
     var missing: Int { [input, control].filter { !$0 }.count }
 
     @MainActor static var now: SystemRights {
-        SystemRights(input: CGPreflightListenEventAccess(), control: AXIsProcessTrusted(), clipboard: ClipboardWatch.isAllowed)
+        SystemRights(input: CGPreflightListenEventAccess(), control: CGPreflightPostEventAccess(), clipboard: ClipboardWatch.isAllowed)
     }
 }
 
