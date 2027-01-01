@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Lazy Control</title>
+<meta name="description" content="What the Lazy Control apps and this website do with your data.">
+<link rel="canonical" href="https://lazycontrol.veasy.vn/privacy/">
+<link rel="alternate" hreflang="en" href="https://lazycontrol.veasy.vn/privacy/">
+<link rel="alternate" hreflang="vi" href="https://lazycontrol.veasy.vn/vi/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://lazycontrol.veasy.vn/privacy/">
+<meta property="og:title" content="Privacy · Lazy Control">
+<meta property="og:description" content="What the Lazy Control apps and this website do with your data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lazycontrol.veasy.vn/privacy/">
+<meta name="theme-color" content="#2a1478">
+<link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="home" href="/" aria-label="Lazy Control, home"><img src="/images/icon.svg" width="34" height="34" alt="">Lazy Control</a>
+<nav aria-label="Pages"><a href="/download/">Download</a><a href="/pairing/">Pair devices</a><a href="/support/">Support</a><a href="/privacy/" aria-current="page">Privacy</a><a href="/vi/privacy/" lang="vi" hreflang="vi">Tiếng Việt</a></nav></header>
+<main id="content">
+<article><h1>Privacy</h1><p>As of 1 January 2027. This page is about the Mac, Ubuntu and iPhone apps of Lazy Control and about this website. The Windows and Android apps are not released; their part will be added before they are.</p>
+<h2>In short</h2><p>We collect no data. The apps have no account, no advertising and no analytics, and we run no server for them. What you type and copy goes from one of your devices to another, encrypted, inside your network or over a VPN you set up yourself.</p>
+<h2>What goes between your devices</h2>
+<ul><li>Movements of the pointer, clicks, keys and text you type, to the computer you control.</li><li>Copied text, in the directions you allow on the computer. On the iPhone, its clipboard goes only when you tap the button. While the iPhone app is open, it receives copied text from paired computers that are allowed to send it.</li><li>The name of the device and its certificate, so that the devices recognise each other.</li><li>Whether control is allowed, whether the screen is locked, and on which side the other screen stands.</li></ul>
+<h2>What stays on a device</h2>
+<ul><li>Its own key, the list of paired devices with their names, addresses and permissions (on the iPhone also when each computer was last connected), and your settings.</li><li>A journal of events such as a lost connection, for seven days. It holds no keys, text, clipboard, app names, device names or addresses. The app sends it nowhere. You can share it yourself.</li><li>On a computer you can switch on a detailed record of mouse movements to find faults. It is off at first, turns itself off after one hour, stays in a separate file on that computer and is not part of the exported journal.</li></ul>
+<h2>Delete it</h2><p>On each computer, unpair the devices, then delete the app. Deleting the iPhone app also deletes its list of computers. On a Mac, also delete the folder <code>~/Library/Application Support/Lazy Control</code>; the language you chose stays in a small settings file in <code>~/Library/Preferences</code>. On Ubuntu, delete <code>~/.local/share/lazy-control</code>. iOS can keep the key of the app in its keychain after you delete the app; the key is of no use without a paired computer.</p>
+<h2>What others may see or receive</h2><p>Someone in the same network can see that Lazy Control runs on a computer and can recognise that computer in another network. While Add device is open, they can also see its name. They cannot connect without pairing.</p><p>If you back up a device, the backup can contain the data of the app.</p><p>If you agreed in the settings of your iPhone or Mac to share analysis data with app developers, Apple can send us crash reports of an app from the App Store. They do not say who you are.</p>
+<p>What you write on GitHub is public and falls under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement of GitHub</a>.</p>
+<h2>This website</h2><p>It sets no cookies, has no analytics and loads nothing from other websites. As with any website, the company that hosts it sees your IP address when you open a page.</p>
+<h2>Changes and questions</h2><p>If this page changes, the date above changes, and <a href="https://github.com/trongnguyenbinh/lazy-control/commits/main/site/privacy/index.html">every older version stays public</a>. Questions: see <a href="/support/">Support</a>.</p></article>
+</main>
+<footer><a href="https://github.com/trongnguyenbinh/lazy-control">Source code on GitHub</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a><p>Open source under the Apache License 2.0. By Edward Nguyen and hlgaukll.</p></footer>
+</body>
+</html>
