@@ -26,7 +26,7 @@ A search of the store in the United States found no app called exactly "Lazy Con
 
 > Use your iPhone as a trackpad and keyboard for your Mac and Ubuntu computers.
 >
-> You need the free Lazy Control app on the computer: a Mac with Apple silicon and macOS 14 or later, or a 64-bit PC with Ubuntu, GNOME and Wayland. Without it you can look around in an example.
+> You need the free Lazy Control app on the computer: a Mac with Apple silicon and macOS 14 or later, or a PC with an Intel or AMD processor and Ubuntu 24.04 or later, with GNOME on Wayland. Without it you can look around in an example.
 >
 > • Move, click, drag and scroll. Two to five fingers go back and forward, zoom, change desktops and show all windows.
 > • Write a line and send it, or type directly.
@@ -35,7 +35,7 @@ A search of the store in the United States found no app called exactly "Lazy Con
 >
 > Your iPhone and the computer pair when you see the same six digits on both. After that the iPhone may do nothing until you allow it on the computer.
 >
-> Your devices talk to each other directly. There is no account and no server of ours, and the app collects no data. Both devices have to be in the same network or in your own private network, such as Tailscale.
+> There is no account and no server of ours between your devices, and the app collects no data. Both devices have to be in the same network or in your own private network, such as Tailscale.
 >
 > Lazy Control is open source. It is new and has had no professional security audit.
 
@@ -49,7 +49,7 @@ A search of the store in the United States found no app called exactly "Lazy Con
 
 > Dùng iPhone làm bàn di chuột và bàn phím cho máy Mac và máy Ubuntu.
 >
-> Máy tính cần cài app Lazy Control, miễn phí: máy Mac chip Apple với macOS 14 trở lên, hoặc máy 64-bit chạy Ubuntu với GNOME và Wayland. Chưa cài thì bạn vẫn xem thử được trong app.
+> Máy tính cần cài app Lazy Control, miễn phí: máy Mac chip Apple với macOS 14 trở lên, hoặc máy chip Intel hay AMD chạy Ubuntu 24.04 trở lên, dùng GNOME trên Wayland. Chưa cài thì bạn vẫn xem thử được trong app.
 >
 > • Di chuột, bấm, kéo và cuộn. Dùng hai tới năm ngón để lùi, tiến, phóng to, thu nhỏ, đổi màn hình làm việc và xem mọi cửa sổ.
 > • Gõ cả dòng rồi gửi, hoặc gõ trực tiếp.
@@ -58,7 +58,7 @@ A search of the store in the United States found no app called exactly "Lazy Con
 >
 > iPhone và máy tính ghép với nhau khi bạn thấy cùng sáu chữ số trên cả hai máy. Ghép xong, iPhone chưa làm được gì cho tới khi bạn bật quyền trên máy tính.
 >
-> Các máy của bạn nói chuyện thẳng với nhau. Không cần tài khoản, chúng tôi không có máy chủ nào ở giữa, app không thu thập dữ liệu. Hai máy phải ở cùng một mạng, hoặc trong mạng riêng của bạn như Tailscale.
+> Không cần tài khoản, chúng tôi không có máy chủ nào ở giữa các máy của bạn, app không thu thập dữ liệu. Hai máy phải ở cùng một mạng, hoặc trong mạng riêng của bạn như Tailscale.
 >
 > Lazy Control là mã nguồn mở. App còn mới và chưa được chuyên gia kiểm định bảo mật.
 
