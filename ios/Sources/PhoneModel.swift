@@ -194,8 +194,12 @@ import UIKit
         if id == target?.id {
             stopDeleting()
             stopSteering()
+            draft = ""
+            _ = engine?.takeUnsent()
         }
         engine?.forget(id: id)
+        chosenNames[id] = nil
+        UserDefaults.standard.removeObject(forKey: "keyNames.\(id)")
     }
 
     func choose(_ id: String) {

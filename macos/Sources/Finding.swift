@@ -13,4 +13,10 @@ enum Finding {
     static func next(_ place: Int, by step: Int, of count: Int) -> Int {
         count == 0 ? 0 : (place + step + count) % count
     }
+
+    static func next<Item: Equatable>(to item: Item, by step: Int, in all: [Item], where isShown: (Item) -> Bool) -> Item {
+        guard var place = all.firstIndex(of: item), all.contains(where: isShown) else { return item }
+        repeat { place = next(place, by: step, of: all.count) } while !isShown(all[place])
+        return all[place]
+    }
 }

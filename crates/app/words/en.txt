@@ -73,7 +73,6 @@ link.stuck = Not connected
 link.again = Connecting again
 link.againShort = Connecting…
 link.replaced = A different device answers at the saved address, so the app does not connect. If you just reinstalled this device, unpair it and pair it again.
-control.ready = Ready
 control.here = Mouse and keyboard are on this computer
 control.there = Controlling {0}
 control.guest = {0} is controlling this computer

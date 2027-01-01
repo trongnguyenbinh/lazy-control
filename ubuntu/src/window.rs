@@ -397,7 +397,7 @@ impl Window {
     fn draw_frame(&self, snapshot: &Snapshot, page: Page) {
         self.sidebar.mark(page, &self.folded.borrow());
         self.title.set_label(page.title());
-        let status = texts::status(snapshot);
+        let status = texts::control(snapshot);
         self.status.set_label(&status);
         self.status.set_tooltip_text(Some(&status));
         name_button(&self.menu, t("do.menu"));

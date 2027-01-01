@@ -98,6 +98,7 @@ struct Header: SwiftUI.View {
 struct Sidebar: SwiftUI.View {
     let model: Model
     @FocusState private var isFocused: Bool
+    @State private var hadKeys = false
     @Environment(\.accessibilityReduceMotion) private var isCalm
 
     var body: some SwiftUI.View {
@@ -122,7 +123,9 @@ struct Sidebar: SwiftUI.View {
         .focusEffectDisabled()
         .focused($isFocused)
         .onMoveCommand(perform: move)
-        .onChange(of: model.isFinding) { _, isFinding in if !isFinding { Task { await takeKeys() } } }
+        .onChange(of: model.isFinding) { _, isFinding in
+            if isFinding { hadKeys = isFocused } else if hadKeys { Task { await takeKeys() } }
+        }
         .accessibilityElement(children: .contain)
     }
 
@@ -154,6 +157,7 @@ struct Sidebar: SwiftUI.View {
             .foregroundStyle(Theme.muted)
             .padding(.horizontal, 10)
             .frame(minHeight: 30)
+            .background(!isOpen && group.pages.contains(model.page) ? Theme.control : .clear, in: RoundedRectangle(cornerRadius: 10))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -176,12 +180,12 @@ struct Sidebar: SwiftUI.View {
     }
 
     private func move(_ direction: MoveCommandDirection) {
-        let shown = [.home] + PageGroup.allCases.filter { !model.folded.contains($0) }.flatMap(\.pages) + [.setup]
+        let hidden = model.folded.flatMap(\.pages)
         let group = PageGroup.allCases.first { $0.pages.contains(model.page) }
         switch direction {
         case .up, .down:
-            let place = shown.firstIndex(of: model.page) ?? 0
-            model.page = shown[Finding.next(place, by: direction == .up ? -1 : 1, of: shown.count)]
+            let all = [.home] + PageGroup.allCases.flatMap(\.pages) + [.setup]
+            model.page = Finding.next(to: model.page, by: direction == .up ? -1 : 1, in: all) { !hidden.contains($0) }
         case .left: if let group { fold(group, true) }
         case .right: if let group { fold(group, false) }
         default: break
@@ -214,8 +218,8 @@ struct FindPanel: SwiftUI.View {
                         .textFieldStyle(.plain).font(.title3).focused($isTyping)
                         .accessibilityLabel(t("find.title"))
                         .onSubmit { if found.indices.contains(place) { choose(found[place]) } }
-                        .onKeyPress(.downArrow) { step(1, found.count) }
-                        .onKeyPress(.upArrow) { step(-1, found.count) }
+                        .onKeyPress(.downArrow) { step(1, found) }
+                        .onKeyPress(.upArrow) { step(-1, found) }
                 }
                 .padding(.horizontal, 10).padding(.vertical, 8)
                 Divider()
@@ -271,8 +275,9 @@ struct FindPanel: SwiftUI.View {
         return (model.isBusy ? [back] : []) + devices + pages + [quit]
     }
 
-    private func step(_ step: Int, _ count: Int) -> KeyPress.Result {
-        place = Finding.next(place, by: step, of: count)
+    private func step(_ step: Int, _ found: [Found]) -> KeyPress.Result {
+        place = Finding.next(place, by: step, of: found.count)
+        if found.indices.contains(place) { AccessibilityNotification.Announcement(found[place].title).post() }
         return .handled
     }
 

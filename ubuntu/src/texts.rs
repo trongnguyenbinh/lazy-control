@@ -49,10 +49,6 @@ pub fn side(side: Side) -> &'static str {
     }
 }
 
-pub fn status(snapshot: &Snapshot) -> String {
-    if is_away(snapshot) { control(snapshot) } else { t("control.ready").into() }
-}
-
 pub fn opposite(side: Side) -> Side {
     match side {
         Side::Left => Side::Right,

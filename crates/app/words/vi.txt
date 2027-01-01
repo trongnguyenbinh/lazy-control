@@ -73,7 +73,6 @@ link.stuck = Chưa nối được
 link.again = Đang nối lại
 link.againShort = Đang nối lại…
 link.replaced = Một máy khác đang trả lời ở địa chỉ đã lưu, nên app không nối. Nếu bạn vừa cài lại máy này thì bỏ ghép rồi ghép lại.
-control.ready = Sẵn sàng
 control.here = Chuột phím đang ở máy này
 control.there = Đang điều khiển {0}
 control.guest = {0} đang điều khiển máy này

@@ -59,19 +59,19 @@ struct ComputersPanel: View {
                 .buttonStyle(.plain).accessibilityLabel(t("do.unpairName", computer.name))
             }
         }
-        .confirmationDialog(
-            t("unpair.ask", removing?.name ?? ""), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible
-        ) {
-            Button(t("do.unpair"), role: .destructive) { if let removing { model.forget(removing.id) } }
-            Button(t("do.cancel"), role: .cancel) {}
-        } message: {
-            Text(t("unpair.hint"))
-        }
         Button(t("page.add")) {
             model.panel = nil
             model.openPairing()
         }
         .fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: Theme.touch)
+        .alert(
+            t("unpair.ask", removing?.name ?? ""), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing
+        ) { computer in
+            Button(t("do.unpair"), role: .destructive) { model.forget(computer.id) }
+            Button(t("do.cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(t("unpair.hint"))
+        }
     }
 
     private func choice(_ computer: DeviceView) -> some View {

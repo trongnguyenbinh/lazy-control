@@ -66,7 +66,7 @@ struct HomePage: SwiftUI.View {
         Card(fills: true) {
             CardTitle(symbol: "computermouse", text: t("home.input"))
             Text(Words.control(model.snapshot))
-            ForEach(model.computers, id: \.id) { device in
+            ForEach(model.computers.filter { $0.link == .connected }, id: \.id) { device in
                 Divider()
                 if device.permission == .denied {
                     Banner(tone: .plain, text: t("devices.denied", device.name, model.snapshot.name))
