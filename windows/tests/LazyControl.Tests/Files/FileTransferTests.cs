@@ -146,7 +146,9 @@ public sealed class FileTransferTests : IDisposable
         if (pausesHere) transfer.PauseHere(true);
         else transfer.PauseThere(true);
         Assert.Equal(FileTransferState.Paused, transfer.State);
-        Assert.True(await Settled(() => transfer.DoneBytes) < 60_000_000);
+        var onTheirWay = 32L * FileReadRequest.MaxLength;
+        var most = Math.Min(transfer.DoneBytes + onTheirWay, 59_999_999);
+        Assert.InRange(await Settled(() => transfer.DoneBytes), 1, most);
         if (pausesHere) transfer.PauseHere(false);
         else transfer.PauseThere(false);
 
