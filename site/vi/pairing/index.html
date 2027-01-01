@@ -23,15 +23,15 @@
 <nav aria-label="Các trang"><a href="/vi/download/">Tải về</a><a href="/vi/pairing/" aria-current="page">Ghép máy</a><a href="/vi/support/">Hỗ trợ</a><a href="/vi/privacy/">Quyền riêng tư</a><a href="/pairing/" lang="en" hreflang="en">English</a></nav></header>
 <main id="content">
 <article><h1>Ghép hai máy</h1>
-<p>Cả hai máy phải có app và ở cùng một mạng. Các bước dưới đây dành cho Mac, Ubuntu và iPhone.</p>
+<p>Cả hai máy phải có app và ở cùng một mạng, hoặc cùng một VPN như Tailscale. Các bước dưới đây dành cho Mac, Ubuntu và iPhone.</p>
 <h2>iPhone với máy tính</h2>
 <ol><li>Trên máy tính, mở Lazy Control, chọn <strong>Thêm máy</strong> rồi cứ để trang này mở. Địa chỉ của máy tính hiện ở đó.</li>
-<li>Trên iPhone, bấm <strong>Nhập địa chỉ</strong>, gõ địa chỉ đó rồi bấm <strong>Ghép</strong>. iOS hỏi có cho app tìm thiết bị trong mạng cục bộ không thì bạn cho phép.</li>
+<li>Trên iPhone, bấm <strong>Nhập địa chỉ</strong>, gõ địa chỉ đó rồi bấm <strong>Ghép</strong>. iOS hỏi có cho app tìm thiết bị trong mạng cục bộ không thì bạn cho phép. Sau này muốn thêm máy tính nữa thì bấm tên máy ở phía trên, rồi <strong>Thêm máy</strong>.</li>
 <li>So sáu chữ số trên hai màn hình. Giống nhau thì mới bấm <strong>Khớp</strong> trên cả hai máy. Khác nhau thì bấm <strong>Số khác nhau</strong>, vì có thể có máy lạ chen vào.</li>
-<li>Trên máy tính, mở <strong>Quyền</strong>, chọn iPhone rồi bật quyền cần dùng. Trước đó mọi quyền đều tắt.</li></ol>
+<li>Trên Mac, mở <strong>Quyền</strong> rồi chọn iPhone. Trên Ubuntu, tìm phần <strong>Quyền của</strong> kèm tên iPhone trong cửa sổ chính. Bật quyền cần dùng. Trước đó mọi quyền đều tắt.</li></ol>
 <img src="/images/pairing.webp" width="1200" height="575" alt="App trên Mac hỏi hai máy có cùng hiện dãy số 482 915 không" loading="lazy">
 <h2>Hai máy tính</h2><p>Mở <strong>Thêm máy</strong> trên cả hai, gõ địa chỉ của máy này vào máy kia, so dãy số rồi xác nhận trên cả hai. Sau đó bật quyền ở từng máy. Ở trang Thiết bị trên Mac, đặt màn hình kia đúng chỗ nó đứng trên bàn của bạn.</p>
-<h2>macOS cần bạn cho phép gì</h2><p>Trong Cài đặt hệ thống, phần Quyền riêng tư và bảo mật, bật Lazy Control ở hai mục <strong>Giám sát đầu vào</strong> (Input Monitoring) và <strong>Trợ năng</strong> (Accessibility). Thiếu hai quyền này thì Mac không dùng chung chuột và bàn phím được.</p>
+<h2>Hệ điều hành cần bạn cho phép gì</h2><p>Trên Mac, trong Cài đặt hệ thống, phần Quyền riêng tư và bảo mật, bật Lazy Control ở hai mục <strong>Giám sát đầu vào</strong> (Input Monitoring) và <strong>Trợ năng</strong> (Accessibility). Thiếu hai quyền này thì Mac không dùng chung chuột và bàn phím được. Muốn chữ sao chép trên Mac tự gửi đi thì cho phép thêm clipboard trong trang Thiết lập của Lazy Control.</p><p>Trên Ubuntu, cho phép những gì GNOME hỏi và bật <strong>Allow Clipboard Access</strong>.</p>
 <p class="warn">Máy nào được điều khiển máy tính thì làm được mọi việc như người ngồi trước máy đó. Chỉ cho phép máy của chính bạn, và tắt quyền ngay khi mất máy.</p>
 <h2>Không kết nối được</h2>
 <ul><li>Hai máy có cùng mạng không? Wi-Fi cho khách thường không cho các máy thấy nhau.</li><li>Trang <strong>Thêm máy</strong> trên máy tính còn mở không? Máy tính chỉ trả lời máy mới khi trang đó đang mở.</li><li>Có VPN hay tường lửa nào chặn cổng 48610 không?</li><li>Trên iPhone: Cài đặt, Quyền riêng tư &amp; Bảo mật, Mạng cục bộ. Lazy Control phải đang bật.</li></ul>

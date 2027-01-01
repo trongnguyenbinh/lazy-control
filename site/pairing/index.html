@@ -23,15 +23,15 @@
 <nav aria-label="Pages"><a href="/download/">Download</a><a href="/pairing/" aria-current="page">Pair devices</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/vi/pairing/" lang="vi" hreflang="vi">Tiếng Việt</a></nav></header>
 <main id="content">
 <article><h1>Pair two devices</h1>
-<p>Both devices need the app and have to be in the same network. These steps are for Mac, Ubuntu and iPhone.</p>
+<p>Both devices need the app and have to be in the same network, or in the same VPN such as Tailscale. These steps are for Mac, Ubuntu and iPhone.</p>
 <h2>iPhone and computer</h2>
 <ol><li>On the computer, open Lazy Control and choose <strong>Add device</strong>. Leave this page open. It shows the address of the computer.</li>
-<li>On the iPhone, tap <strong>Enter address</strong>, type that address and tap <strong>Pair</strong>. If iOS asks whether the app may find devices in the local network, allow it.</li>
+<li>On the iPhone, tap <strong>Enter address</strong>, type that address and tap <strong>Pair</strong>. If iOS asks whether the app may find devices in the local network, allow it. For another computer later, tap the name of the computer at the top, then <strong>Add device</strong>.</li>
 <li>Compare the six digits on both screens. Tap <strong>Match</strong> on both only if they are the same. If they differ, choose <strong>Different</strong>: someone may be trying to get in between.</li>
-<li>On the computer, open <strong>Permissions</strong>, choose the iPhone and turn on what you need. Until then everything is off.</li></ol>
+<li>On the Mac, open <strong>Permissions</strong> and choose the iPhone. On Ubuntu, find <strong>Permissions of</strong> and the name of the iPhone in the main window. Turn on what you need. Until then everything is off.</li></ol>
 <img src="/images/pairing.webp" width="1200" height="575" alt="The Mac app asking whether both devices show the digits 482 915" loading="lazy">
 <h2>Two computers</h2><p>Open <strong>Add device</strong> on both, type the address of one into the other, compare the digits and confirm on both. Then turn on the permissions on each computer. On the Devices page of the Mac, place the other screen where it stands on your desk.</p>
-<h2>What macOS asks for</h2><p>In System Settings, under Privacy &amp; Security, allow <strong>Input Monitoring</strong> and <strong>Accessibility</strong> for Lazy Control. Without them the Mac cannot share its mouse and keyboard.</p>
+<h2>What the systems ask for</h2><p>On the Mac, in System Settings under Privacy &amp; Security, allow <strong>Input Monitoring</strong> and <strong>Accessibility</strong> for Lazy Control. Without them the Mac cannot share its mouse and keyboard. To send text copied on the Mac by itself, also allow the clipboard under Settings in Lazy Control.</p><p>On Ubuntu, allow what GNOME asks for and turn on <strong>Allow Clipboard Access</strong>.</p>
 <p class="warn">A device that may control a computer can do everything a person in front of it can do. Allow it only for your own devices, and take it back when you lose one.</p>
 <h2>It does not connect</h2>
 <ul><li>Are both devices in the same network? Networks for guests often keep devices apart.</li><li>Is <strong>Add device</strong> still open on the computer? It answers new devices only while that page is open.</li><li>Does a VPN or a firewall block port 48610?</li><li>On the iPhone: Settings, Privacy &amp; Security, Local Network. Lazy Control has to be on.</li></ul>
