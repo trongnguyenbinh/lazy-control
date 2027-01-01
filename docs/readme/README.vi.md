@@ -287,6 +287,7 @@ Xem [CONTRIBUTING.md](../../CONTRIBUTING.md) (tiếng Anh). Issue viết bằng 
 - [@hlgaukll](https://github.com/hlgaukll) thiết kế `pc-link`, [giao thức](../../protocol/pc-link.md) để các máy nói chuyện với nhau, và viết app cho Windows và Android, được đưa vào repo này tháng 12/2026.
 - Bố cục logo và màu của các app còn lại theo hai app đó.
 - Biểu tượng trong app Windows và Android lấy từ [Lucide](https://github.com/lucide-icons/lucide), theo [giấy phép](../../windows/installer/licenses/Lucide-LICENSE.txt) ISC và MIT.
+- Code tạo mã QR của app Windows dựa trên [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library) của Project Nayuki, theo [giấy phép](../../windows/installer/licenses/QR-Code-generator-LICENSE.txt) MIT.
 
 ## Người làm
 

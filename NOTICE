@@ -3,3 +3,7 @@ Copyright 2026-2027 Edward Nguyen and hlgaukll
 
 hlgaukll designed the protocol pc-link and the first logo, and wrote the apps for Windows and Android.
 https://github.com/trongnguyenbinh/lazy-control
+
+The files windows/src/LazyControl.Core/Share/Qr*.cs are adapted from the
+QR Code generator library, copyright Project Nayuki, under the MIT License.
+Its text is in windows/installer/licenses/QR-Code-generator-LICENSE.txt.

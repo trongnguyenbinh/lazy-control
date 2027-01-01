@@ -287,6 +287,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 - [@hlgaukll](https://github.com/hlgaukll) designed `pc-link`, the [protocol](protocol/pc-link.md) between the devices, and wrote the apps for Windows and Android, which came into this repository in December 2026.
 - The layout of the logo follows the logo of these two apps, and so do the colours of the others.
 - The icons in the Windows and Android apps come from [Lucide](https://github.com/lucide-icons/lucide), under the ISC and MIT [licences](windows/installer/licenses/Lucide-LICENSE.txt).
+- The QR code of the Windows app is adapted from the [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library) of Project Nayuki, under the MIT [licence](windows/installer/licenses/QR-Code-generator-LICENSE.txt).
 
 ## Contributors
 
