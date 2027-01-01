@@ -135,6 +135,10 @@ fn parts() -> Outcome<(Parts, UnboundedReceiver<()>)> {
 }
 
 pub fn run() {
+    #[cfg(feature = "trial")]
+    if let Some(folder) = given("LAZY_SHOTS") {
+        return crate::shots::run(folder.into());
+    }
     let app = adw::Application::builder().application_id(NAME).register_session(true).build();
     app.connect_activate(|app| {
         if let Some(window) = app.active_window().or_else(|| app.windows().first().cloned()) {
@@ -142,7 +146,10 @@ pub fn run() {
             return;
         }
         match parts() {
-            Ok((parts, changes)) => window::open(app, parts, changes),
+            Ok((parts, changes)) => {
+                window::dress();
+                window::open(app, parts, changes);
+            }
             Err(error) => {
                 eprintln!("{}", say("open.failed", &[&error.to_string()]));
                 app.quit();

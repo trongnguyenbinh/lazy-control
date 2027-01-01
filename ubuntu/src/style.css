@@ -1,8 +1,70 @@
 @define-color accent_bg_color #7a5cf0;
 @define-color accent_fg_color #ffffff;
-.digits { font-size: 44px; font-weight: 600; letter-spacing: 4px; font-feature-settings: "tnum"; }
-.note { padding: 10px 14px; border-radius: 12px; }
-.note.plain { background: alpha(#7a5cf0, 0.14); }
-.note.good { background: alpha(#2f9e5b, 0.18); }
-.note.warning { background: alpha(#d98a00, 0.2); }
-.note.bad { background: alpha(#d43546, 0.18); }
+@define-color accent_color @accent_text;
+@define-color window_bg_color @page;
+@define-color window_fg_color @text;
+@define-color view_fg_color @text;
+@define-color headerbar_fg_color @text;
+@define-color sidebar_fg_color @text;
+@define-color dialog_bg_color @sheet;
+@define-color dialog_fg_color @text;
+@define-color popover_bg_color @sheet;
+@define-color popover_fg_color @text;
+@define-color card_fg_color @text;
+
+button:focus-visible, row:focus-visible { outline-color: @accent_text; }
+.page {
+  color: @text;
+  background-color: @page;
+  background-image: radial-gradient(circle farthest-corner at 12% 0%, @glow_a, alpha(@glow_a, 0) 46%), radial-gradient(circle farthest-corner at 92% 24%, @glow_b, alpha(@glow_b, 0) 44%);
+}
+.page headerbar { min-height: 64px; background: none; box-shadow: none; }
+.page .sidebar-pane { background: none; border-right: 1px solid @line; }
+.page .sidebar-pane.background { background: @page; }
+.body { padding: 4px 24px 24px 24px; }
+.page-title { font-size: 20px; font-weight: 600; }
+.page-title.small { font-size: 17px; }
+.status { font-size: 12.5px; color: @muted; }
+.heading, .strong { font-weight: 600; }
+.sign { color: @accent_text; }
+entry { background: @field; }
+entry > text > placeholder { opacity: 1; color: @muted; }
+.dim-label, .rows .subtitle, .found .subtitle { opacity: 1; color: @muted; }
+
+.panel { padding: 14px 16px; border: 1px solid @line; border-radius: 16px; background: @panel; }
+.rows, .found, .menu { background: none; }
+.panel > .rows:first-child { margin-top: -8px; }
+.panel > .rows:last-child { margin-bottom: -8px; }
+.rows > row { min-height: 56px; margin: 0 -8px; border-radius: 0; border-bottom: none; }
+.rows > row:focus-visible { border-radius: 10px; }
+.rows > row > .header { margin: 0; padding: 0 8px; }
+.rows > row:not(:first-child) { border-top: 1px solid @line; }
+.found { padding: 6px 12px 12px 12px; }
+.found > row { border-radius: 10px; border-bottom: none; }
+.found > row:selected { color: @text; background: @plain_soft; box-shadow: inset 0 0 0 2px @accent_text; }
+
+.menu { padding: 6px 10px; }
+.menu > row { min-height: 20px; margin: 1px 0; padding: 7px 12px; border: 1px solid transparent; border-radius: 10px; }
+.menu > row:hover { background: @panel; }
+.menu > row.current { font-weight: 600; background: @control; border-color: @line; }
+.menu > row.current image { color: @accent_text; }
+.menu > row.group { padding: 5px 8px; margin-top: 8px; font-size: 12px; font-weight: 600; color: @muted; }
+.menu.foot { border-top: 1px solid @line; }
+
+.body button:not(.suggested-action):not(.flat), .tool:not(.suggested-action) { border: 1px solid @line; background: @control; color: @text; }
+.page .linked > button:checked { background: @accent_bg_color; color: @accent_fg_color; }
+.tool { min-height: 34px; padding: 0 12px; border-radius: 10px; }
+.body button.remove:not(.suggested-action):not(.flat) { color: @bad; }
+.keys { padding: 2px 8px; border: 1px solid @line; border-radius: 8px; background: @panel; font-size: 11.5px; font-weight: 600; color: @text; }
+.suggested-action .keys { border-color: alpha(#ffffff, 0.5); background: none; color: #ffffff; }
+.portrait { min-width: 40px; min-height: 40px; border-radius: 20px; background: @accent_bg_color; color: #ffffff; }
+.portrait.away { background: @muted; color: @on_away; }
+.number { min-width: 26px; min-height: 26px; border-radius: 13px; background: @plain_soft; color: @accent_text; font-weight: 600; }
+.digits { margin: 10px 0; font-size: 40px; font-weight: 600; letter-spacing: 4px; font-feature-settings: "tnum"; }
+.on { color: @good; font-weight: 600; }
+.fault { color: @warn; }
+.note { padding: 10px 14px; border-radius: 12px; color: @text; }
+.note.plain { background: @plain_soft; }
+.note.good { background: @good_soft; color: @good; }
+.note.warning { background: @warn_soft; color: @warn; }
+.note.bad { background: @bad_soft; color: @bad; }

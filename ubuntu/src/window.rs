@@ -1,93 +1,76 @@
 use crate::language::Language;
-use crate::start::{Allowed, Failure, Parts};
-use crate::{capture, play, texts};
+use crate::pages::{Folded, Item, Page};
+use crate::sections::{Area, Place, Section, section};
+use crate::sidebar::Sidebar;
+use crate::start::{Allowed, Parts};
+use crate::widgets::{GAP, column, heading, keys, name_button, note};
+use crate::{devices, find, home, journal, pairing, settings, texts};
 use adw::prelude::*;
 use gtk::glib;
-use lazy_app::{ControlView, DeviceKind, DeviceView, HostState, LinkState, PairingView, Right, ScreenRect, Snapshot, say, t};
+use lazy_app::{ControlView, Engine, HostState, JournalLine, ScreenRect, Snapshot, say, t};
 use std::cell::{Cell, RefCell};
-use std::rc::{Rc, Weak};
-use std::time::Duration;
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use tokio::sync::mpsc::UnboundedReceiver;
 
-const LOGO: &[u8] = include_bytes!("../logo.png");
 const STYLE: &str = include_str!("style.css");
-const SPACING: i32 = 12;
-const TOUCH: i32 = 44;
+const DARK: &str = include_str!("dark.css");
+const LIGHT: &str = include_str!("light.css");
+const ONE_COLUMN: &str = "max-width: 930sp";
+const NO_SIDEBAR: &str = "max-width: 720sp";
+const JOURNAL_PAUSE: Duration = Duration::from_secs(2);
 
-struct Window {
-    parts: Parts,
-    window: adw::ApplicationWindow,
-    title: adw::WindowTitle,
-    body: gtk::Box,
-    language_place: gtk::Box,
-    language: Cell<Language>,
-    add: gtk::Button,
-    back: gtk::Button,
-    is_pairing: Cell<bool>,
-    typed: RefCell<String>,
-    shown: RefCell<Option<(Snapshot, Allowed, bool)>>,
+#[derive(Clone, PartialEq)]
+pub struct State {
+    pub snapshot: Snapshot,
+    pub allowed: Allowed,
+    pub address: Option<String>,
+    pub journal: Vec<JournalLine>,
+    pub is_detailed: bool,
 }
 
-type Own = Weak<Window>;
+pub struct Window {
+    parts: Option<Parts>,
+    state: RefCell<State>,
+    shown: RefCell<Option<(State, Page)>>,
+    journal_read: Cell<Option<Instant>>,
+    pub window: adw::ApplicationWindow,
+    split: adw::OverlaySplitView,
+    sidebar: Sidebar,
+    title: gtk::Label,
+    status: gtk::Label,
+    search: gtk::Button,
+    search_words: gtk::Label,
+    back: gtk::Button,
+    back_words: gtk::Label,
+    back_keys: gtk::Label,
+    menu: gtk::ToggleButton,
+    scroll: gtk::ScrolledWindow,
+    body: gtk::Box,
+    areas: [Area; 3],
+    page: Cell<Page>,
+    pub folded: RefCell<Folded>,
+    pub language: Cell<Language>,
+    is_kept: Cell<bool>,
+    pub chosen: RefCell<Option<String>>,
+    pub typed: RefCell<String>,
+}
 
 pub fn open(app: &adw::Application, parts: Parts, mut changes: UnboundedReceiver<()>) {
-    let provider = gtk::CssProvider::new();
-    provider.load_from_string(STYLE);
-    let display = gtk::gdk::Display::default();
-    if let Some(display) = &display {
-        gtk::style_context_add_provider_for_display(display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
-        follow_screens(display, &parts);
+    if let Some(display) = gtk::gdk::Display::default() {
+        follow_screens(&display, &parts);
     }
-    let title = adw::WindowTitle::new("Lazy Control", "");
-    let (add, back) = (icon_button("list-add-symbolic"), icon_button("go-previous-symbolic"));
-    let bar = adw::HeaderBar::builder().title_widget(&title).build();
-    bar.pack_start(&back);
-    if let Ok(logo) = gtk::gdk::Texture::from_bytes(&glib::Bytes::from_static(LOGO)) {
-        let picture = gtk::Image::builder().paintable(&logo).pixel_size(24).accessible_role(gtk::AccessibleRole::Presentation).build();
-        bar.pack_end(&picture);
-    }
-    bar.pack_start(&add);
-    let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(SPACING).build();
-    let language_place = gtk::Box::new(gtk::Orientation::Vertical, SPACING);
-    let column = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(SPACING)
-        .margin_top(SPACING)
-        .margin_bottom(2 * SPACING)
-        .margin_start(SPACING)
-        .margin_end(SPACING)
-        .build();
-    column.append(&body);
-    column.append(&language_place);
-    let clamp = adw::Clamp::builder().maximum_size(560).child(&column).build();
-    let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&clamp).build();
-    let all = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    all.append(&bar);
-    all.append(&scroll);
-    let window = adw::ApplicationWindow::builder().application(app).title("Lazy Control").default_width(520).default_height(680).content(&all).build();
-    window.set_hide_on_close(true);
-    let language = Cell::new(Language::saved(&parts.folder));
-    let own = Rc::new(Window {
-        parts,
-        window,
-        title,
-        body,
-        language_place,
-        language,
-        add,
-        back,
-        is_pairing: Cell::new(false),
-        typed: RefCell::default(),
-        shown: RefCell::default(),
-    });
-    for (button, is_pairing) in [(&own.add, true), (&own.back, false)] {
-        let weak = Rc::downgrade(&own);
-        button.connect_clicked(move |_| with(&weak, |own| own.go(is_pairing)));
-    }
-    let weak = Rc::downgrade(&own);
-    app.connect_screensaver_active_notify(move |_| with(&weak, |own| own.tell_host(own.parts.access.now())));
-    own.draw_language(true);
-    own.draw();
+    let state = State {
+        snapshot: parts.engine.snapshot(),
+        allowed: parts.access.now(),
+        address: parts.address.clone(),
+        journal: Vec::new(),
+        is_detailed: parts.engine.is_detailed(),
+    };
+    let own = Window::new(app, Some(parts), state);
+    let tell = own.later(|own| own.tell_host());
+    app.connect_screensaver_active_notify(move |_| tell());
     own.window.present();
     let following = own.clone();
     glib::spawn_future_local(async move {
@@ -100,6 +83,16 @@ pub fn open(app: &adw::Application, parts: Parts, mut changes: UnboundedReceiver
         own.draw();
         glib::ControlFlow::Continue
     });
+}
+
+pub fn dress() {
+    let Some(display) = gtk::gdk::Display::default() else { return };
+    let provider = gtk::CssProvider::new();
+    gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+    let paint = move |manager: &adw::StyleManager| provider.load_from_string(&[if manager.is_dark() { DARK } else { LIGHT }, STYLE].concat());
+    let manager = adw::StyleManager::default();
+    paint(&manager);
+    manager.connect_dark_notify(paint);
 }
 
 fn follow_screens(display: &gtk::gdk::Display, parts: &Parts) {
@@ -118,57 +111,34 @@ fn follow_screens(display: &gtk::gdk::Display, parts: &Parts) {
     monitors.connect_items_changed(move |monitors, _, _, _| read(monitors));
 }
 
-fn with(own: &Own, act: impl FnOnce(&Rc<Window>)) {
-    if let Some(own) = own.upgrade() {
-        act(&own);
+fn header_button(icon: &str) -> (gtk::Button, gtk::Label, gtk::Label) {
+    let (words, shortcut) = (gtk::Label::new(None), keys(""));
+    let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    content.append(&gtk::Image::from_icon_name(icon));
+    content.append(&words);
+    content.append(&shortcut);
+    let button = gtk::Button::builder().child(&content).valign(gtk::Align::Center).css_classes(["tool"]).build();
+    (button, words, shortcut)
+}
+
+fn own_name(widget: &gtk::Widget) -> Option<glib::GString> {
+    let mut place = Some(widget.clone());
+    while let Some(widget) = place {
+        if widget.widget_name() != widget.type_().name() {
+            return Some(widget.widget_name());
+        }
+        place = widget.parent();
     }
+    None
 }
 
-fn icon_button(icon: &str) -> gtk::Button {
-    gtk::Button::builder().icon_name(icon).build()
-}
-
-fn name_button(button: &gtk::Button, label: &str) {
-    button.set_tooltip_text(Some(label));
-    button.update_property(&[gtk::accessible::Property::Label(label)]);
-}
-
-fn button(name: &str, label: &str, class: &str, act: impl Fn() + 'static) -> gtk::Button {
-    let button = gtk::Button::builder().name(name).label(label).valign(gtk::Align::Center).height_request(TOUCH).build();
-    if !class.is_empty() {
-        button.add_css_class(class);
-    }
-    button.connect_clicked(move |_| act());
-    button
-}
-
-fn text(words: &str, class: &str) -> gtk::Label {
-    let label = gtk::Label::builder().label(words).wrap(true).xalign(0.0).build();
-    if !class.is_empty() {
-        label.add_css_class(class);
-    }
-    label
-}
-
-fn note(words: &str, class: &str) -> gtk::Label {
-    let label = text(words, "note");
-    label.add_css_class(class);
-    label
-}
-
-fn row(icon: &str, title: &str, hint: &str) -> adw::ActionRow {
-    let row = adw::ActionRow::builder().title(glib::markup_escape_text(title)).subtitle(glib::markup_escape_text(hint)).build();
-    row.add_prefix(&gtk::Image::from_icon_name(icon));
-    row
-}
-
-fn find(root: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
+fn named(root: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
     if root.widget_name() == name {
         return Some(root.clone());
     }
     let mut child = root.first_child();
     while let Some(widget) = child {
-        if let Some(found) = find(&widget, name) {
+        if let Some(found) = named(&widget, name) {
             return Some(found);
         }
         child = widget.next_sibling();
@@ -177,297 +147,295 @@ fn find(root: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
 }
 
 impl Window {
-    fn go(self: &Rc<Self>, is_pairing: bool) {
-        self.is_pairing.set(is_pairing);
-        self.parts.engine.open_pairing(is_pairing);
-        self.draw();
-    }
-
-    fn draw(self: &Rc<Self>) {
-        let state = (self.parts.engine.snapshot(), self.parts.access.now(), self.is_pairing.get());
-        if self.shown.borrow().as_ref() == Some(&state) {
-            return;
+    pub fn new(app: &adw::Application, parts: Option<Parts>, state: State) -> Rc<Window> {
+        let folder = parts.as_ref().map(|parts| parts.folder.clone());
+        let sidebar = Sidebar::new();
+        let (title, status) = (heading("", "page-title", 1), gtk::Label::builder().xalign(0.0).accessible_role(gtk::AccessibleRole::Status).build());
+        status.add_css_class("status");
+        let names = column(0);
+        names.set_valign(gtk::Align::Center);
+        names.set_margin_start(GAP);
+        for label in [&title, &status] {
+            label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            names.append(label);
         }
-        let focused = gtk::prelude::RootExt::focus(&self.window).map(|widget| widget.widget_name());
-        while let Some(child) = self.body.first_child() {
-            self.body.remove(&child);
-        }
-        let (snapshot, allowed, is_pairing) = &state;
-        self.tell_host(*allowed);
-        name_button(&self.add, t("page.add"));
-        name_button(&self.back, t("do.back"));
-        self.add.set_visible(!is_pairing);
-        self.back.set_visible(*is_pairing);
-        self.language_place.set_visible(!is_pairing);
-        self.title.set_subtitle(&texts::control(snapshot));
-        if *is_pairing {
-            self.draw_pairing(snapshot);
-        } else {
-            self.draw_devices(snapshot, *allowed);
-        }
-        if let Some(widget) = focused.and_then(|name| find(self.body.upcast_ref(), &name)) {
-            widget.grab_focus();
-        }
-        *self.shown.borrow_mut() = Some(state);
-    }
-
-    fn tell_host(&self, allowed: Allowed) {
-        let is_locked = self.window.application().is_some_and(|app| app.is_screensaver_active());
-        if is_locked {
-            self.parts.engine.come_home();
-        }
-        self.parts.engine.set_host(match (is_locked, allowed.plays) {
-            (true, _) => HostState::Locked,
-            (false, true) => HostState::Ready,
-            (false, false) => HostState::NotAllowed,
-        });
-    }
-
-    fn draw_devices(self: &Rc<Self>, snapshot: &Snapshot, allowed: Allowed) {
-        if snapshot.control != ControlView::Here || snapshot.is_finishing {
-            let engine = self.parts.engine.clone();
-            let label = say("control.takeBackKeys", &[&texts::shortcut(&snapshot.options)]);
-            self.body.append(&button("home", &label, "suggested-action", move || engine.come_home()));
-        }
-        if !snapshot.is_saved {
-            self.body.append(&note(t("saved.not"), "warning"));
-        }
-        self.draw_wait(snapshot);
-        self.draw_access(allowed);
-        let group = adw::PreferencesGroup::builder().title(t("devices.connection")).build();
-        if snapshot.devices.is_empty() {
-            let row = row("computer-symbolic", t("devices.noneShort"), t("devices.noneHint"));
-            let weak = Rc::downgrade(self);
-            row.add_suffix(&button("pair", t("page.add"), "suggested-action", move || with(&weak, |own| own.go(true))));
-            group.add(&row);
-        }
-        for device in &snapshot.devices {
-            group.add(&self.device_row(snapshot, device));
-        }
-        self.body.append(&group);
-        for device in &snapshot.devices {
-            self.body.append(&self.rights(snapshot, device));
-        }
-        let weak = Rc::downgrade(self);
-        self.body.append(&button("journal", t("page.journal"), "", move || with(&weak, |own| crate::journal::open(&own.window, &own.parts.engine))));
-        let app = self.window.application();
-        let engine = self.parts.engine.clone();
-        self.body.append(&button("quit", t("do.quit"), "flat", move || {
-            engine.close();
-            if let Some(app) = &app {
-                app.quit();
+        let (search, search_words, search_keys) = header_button("edit-find-symbolic");
+        search_keys.set_label("Ctrl+K");
+        search.set_action_name(Some("win.find"));
+        let (back, back_words, back_keys) = header_button("edit-undo-symbolic");
+        let menu = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").valign(gtk::Align::Center).visible(false).build();
+        let bar = adw::HeaderBar::builder().title_widget(&gtk::Box::default()).build();
+        bar.pack_start(&menu);
+        bar.pack_start(&names);
+        bar.pack_end(&back);
+        bar.pack_end(&search);
+        let areas = [Area::new(Place::Top), Area::new(Place::Left), Area::new(Place::Right)];
+        let columns = gtk::Box::builder().spacing(GAP).homogeneous(true).build();
+        columns.append(&areas[1].content);
+        columns.append(&areas[2].content);
+        let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(GAP).css_classes(["body"]).build();
+        body.append(&areas[0].content);
+        body.append(&columns);
+        let clamp = adw::Clamp::builder().maximum_size(1040).tightening_threshold(1040).child(&body).build();
+        let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&clamp).build();
+        let content = adw::ToolbarView::builder().content(&scroll).build();
+        content.add_top_bar(&bar);
+        let split = adw::OverlaySplitView::builder()
+            .sidebar(&sidebar.view)
+            .content(&content)
+            .min_sidebar_width(232.0)
+            .max_sidebar_width(232.0)
+            .css_classes(["page"])
+            .build();
+        split.bind_property("show-sidebar", &menu, "active").sync_create().bidirectional().build();
+        split.bind_property("collapsed", &menu, "visible").sync_create().build();
+        let window = adw::ApplicationWindow::builder()
+            .application(app)
+            .title("Lazy Control")
+            .default_width(1000)
+            .default_height(700)
+            .width_request(360)
+            .height_request(320)
+            .content(&split)
+            .hide_on_close(true)
+            .build();
+        for (limit, is_collapsed) in [(ONE_COLUMN, false), (NO_SIDEBAR, true)] {
+            let Ok(condition) = adw::BreakpointCondition::parse(limit) else { continue };
+            let narrow = adw::Breakpoint::new(condition);
+            narrow.add_setter(&columns, "orientation", Some(&gtk::Orientation::Vertical.to_value()));
+            narrow.add_setter(&columns, "homogeneous", Some(&false.to_value()));
+            if is_collapsed {
+                narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
+                narrow.add_setter(&names, "margin-start", Some(&0.to_value()));
+                narrow.add_setter(&title, "css-classes", Some(&["page-title", "small"].to_value()));
+                for label in [&search_words, &search_keys, &back_words, &back_keys] {
+                    narrow.add_setter(label, "visible", Some(&false.to_value()));
+                }
             }
-        }));
-    }
-
-    fn draw_language(self: &Rc<Self>, is_saved: bool) {
-        while let Some(child) = self.language_place.first_child() {
-            self.language_place.remove(&child);
+            window.add_breakpoint(narrow);
         }
-        if !is_saved {
-            self.language_place.append(&note(t("saved.not"), "warning"));
-        }
-        let names = gtk::StringList::new(&Language::ALL.map(Language::title));
-        let place = Language::ALL.iter().position(|language| *language == self.language.get()).unwrap_or(0);
-        let row = adw::ComboRow::builder().name("language").title(t("language.title")).model(&names).selected(place as u32).build();
-        let weak = Rc::downgrade(self);
-        row.connect_selected_notify(move |row| {
-            let (weak, language) = (weak.clone(), Language::ALL[row.selected() as usize % Language::ALL.len()]);
-            glib::idle_add_local_once(move || with(&weak, |own| own.speak(language)));
+        let own = Rc::new(Window {
+            state: RefCell::new(state),
+            shown: RefCell::default(),
+            journal_read: Cell::default(),
+            window,
+            split,
+            sidebar,
+            title,
+            status,
+            search,
+            search_words,
+            back,
+            back_words,
+            back_keys,
+            menu,
+            scroll,
+            body,
+            areas,
+            page: Cell::new(Page::Home),
+            folded: RefCell::new(folder.as_deref().map(Folded::saved).unwrap_or_default()),
+            language: Cell::new(folder.as_deref().map_or(Language::System, Language::saved)),
+            is_kept: Cell::new(true),
+            chosen: RefCell::default(),
+            typed: RefCell::default(),
+            parts,
         });
-        let group = adw::PreferencesGroup::new();
-        group.add(&row);
-        self.language_place.append(&group);
+        let act = own.later(|own| own.come_home());
+        own.back.connect_clicked(move |_| act());
+        let finding = gtk::gio::SimpleAction::new("find", None);
+        let find = own.later(find::open);
+        finding.connect_activate(move |_, _| find());
+        own.window.add_action(&finding);
+        app.set_accels_for_action("win.find", &["<Control>k"]);
+        own.sidebar.follow(&own);
+        own.draw();
+        own
     }
 
-    fn speak(self: &Rc<Self>, language: Language) {
+    pub fn later(self: &Rc<Self>, act: impl Fn(&Rc<Window>) + 'static) -> impl Fn() + 'static {
+        let weak = Rc::downgrade(self);
+        move || {
+            if let Some(own) = weak.upgrade() {
+                act(&own);
+            }
+        }
+    }
+
+    pub fn state(&self) -> State {
+        self.state.borrow().clone()
+    }
+
+    pub fn parts(&self, act: impl FnOnce(&Parts)) {
+        if let Some(parts) = &self.parts {
+            act(parts);
+        }
+    }
+
+    pub fn engine(&self, act: impl FnOnce(&Arc<Engine>)) {
+        self.parts(|parts| act(&parts.engine));
+    }
+
+    pub fn come_home(&self) {
+        self.engine(|engine| engine.come_home());
+    }
+
+    pub fn quit(&self) {
+        self.engine(|engine| engine.close());
+        if let Some(app) = self.window.application() {
+            app.quit();
+        }
+    }
+
+    pub fn go(self: &Rc<Self>, page: Page) {
+        let before = self.page.replace(page);
+        if (before == Page::Add) != (page == Page::Add) {
+            self.engine(|engine| engine.open_pairing(page == Page::Add));
+        }
+        self.journal_read.set(None);
+        let is_revealed = self.folded.borrow_mut().reveal(page);
+        if is_revealed {
+            self.keep_folded();
+        }
+        if self.split.is_collapsed() {
+            self.split.set_show_sidebar(false);
+        }
+        self.draw();
+        if before != page {
+            self.scroll.vadjustment().set_value(0.0);
+        }
+    }
+
+    pub fn go_to_rights(self: &Rc<Self>, id: &str) {
+        *self.chosen.borrow_mut() = Some(id.to_owned());
+        self.shown.take();
+        self.go(Page::Permissions);
+    }
+
+    pub fn item_of(&self, row: &gtk::ListBoxRow) -> Option<Item> {
+        self.sidebar.item_of(row)
+    }
+
+    pub fn focus_page(&self) {
+        gtk::prelude::GtkWindowExt::set_focus(&self.window, None::<&gtk::Widget>);
+        if self.page.get() == Page::Permissions {
+            self.sidebar.focus(Page::Permissions);
+        } else {
+            self.body.child_focus(gtk::DirectionType::TabForward);
+        }
+    }
+
+    pub fn keep_folded(&self) {
+        self.parts(|parts| self.is_kept.set(self.folded.borrow().save(&parts.folder)));
+        self.sidebar.mark(self.page.get(), &self.folded.borrow());
+    }
+
+    pub fn speak(self: &Rc<Self>, language: Language) {
         self.language.set(language);
         language.apply();
-        self.draw_language(language.save(&self.parts.folder));
-        *self.shown.borrow_mut() = None;
+        self.parts(|parts| self.is_kept.set(language.save(&parts.folder)));
+        self.redraw();
+    }
+
+    pub fn redraw(self: &Rc<Self>) {
+        self.areas.iter().for_each(Area::forget);
+        self.shown.take();
         self.draw();
     }
 
-    fn draw_wait(&self, snapshot: &Snapshot) {
-        let class = if matches!(snapshot.control, ControlView::Guest { .. }) { "warning" } else { "plain" };
-        let words = match &snapshot.control {
-            ControlView::Guest { name, .. } => say("trust.guest", &[name]),
-            _ if snapshot.trust_wait_seconds > 0 => say("trust.wait", &[&snapshot.trust_wait_seconds.to_string()]),
-            _ => return,
-        };
-        self.body.append(&note(&words, class));
+    fn read(&self) {
+        let Some(parts) = &self.parts else { return };
+        let mut state = self.state.borrow_mut();
+        state.snapshot = parts.engine.snapshot();
+        state.allowed = parts.access.now();
+        if self.page.get() == Page::Journal && self.journal_read.get().is_none_or(|at| at.elapsed() >= JOURNAL_PAUSE) {
+            self.journal_read.set(Some(Instant::now()));
+            state.journal = parts.engine.journal();
+            state.is_detailed = parts.engine.is_detailed();
+        }
     }
 
-    fn draw_access(&self, allowed: Allowed) {
-        if let Some(failure) = allowed.failure {
-            self.body.append(&note(
-                match failure {
-                    Failure::Capture => t("gnome.captureFailed"),
-                    Failure::Control => t("gnome.controlFailed"),
-                },
-                "warning",
-            ));
-        }
-        if allowed.captures && allowed.plays && allowed.clipboard {
+    pub fn draw(self: &Rc<Self>) {
+        self.read();
+        let (state, page) = (self.state(), self.page.get());
+        if self.shown.borrow().as_ref().is_some_and(|(shown, at)| *shown == state && *at == page) {
             return;
         }
-        let group = adw::PreferencesGroup::builder().title(t("gnome.title")).build();
-        if !allowed.captures {
-            let row = row("input-mouse-symbolic", t("gnome.capture"), t("gnome.captureHint"));
-            let captures = self.parts.captures.clone();
-            row.add_suffix(&button("allow-capture", t("do.allow"), "suggested-action", move || drop(captures.send(capture::Wish::Allow))));
-            group.add(&row);
+        self.tell_host();
+        self.draw_frame(&state.snapshot, page);
+        let focused = gtk::prelude::RootExt::focus(&self.window).filter(|widget| widget.is_ancestor(&self.body));
+        let name = focused.as_ref().and_then(own_name);
+        let mut sections = self.sections(&state, page);
+        for area in &self.areas {
+            area.show(sections.extract_if(.., |section| section.place == area.place));
         }
-        if !allowed.plays {
-            let row = row("computer-symbolic", t("gnome.control"), t("gnome.controlHint"));
-            let plays = self.parts.plays.clone();
-            row.add_suffix(&button("allow-play", t("do.allow"), "suggested-action", move || drop(plays.send(play::Wish::Allow))));
-            group.add(&row);
-        } else if !allowed.clipboard {
-            group.add(&row("dialog-warning-symbolic", t("gnome.clipboard"), t("gnome.clipboardHint")));
-        }
-        self.body.append(&group);
-    }
-
-    fn device_row(&self, snapshot: &Snapshot, device: &DeviceView) -> adw::ActionRow {
-        let place = device.side.map(|side| format!(". {}", say("devices.edge", &[texts::side(side), &device.name])));
-        let is_phone = device.kind == DeviceKind::Phone;
-        let hint = match (is_phone, device.link) {
-            _ if device.is_replaced => t("link.replaced").into(),
-            (true, LinkState::Connected) => t("link.connectedPhone").into(),
-            (_, link) => format!("{}{}", texts::link(link), place.unwrap_or_default()),
-        };
-        let row = row(if is_phone { "phone-symbolic" } else { "computer-symbolic" }, &device.name, &hint);
-        if !is_phone {
-            let (engine, id, is_wanted) = (self.parts.engine.clone(), device.id.clone(), device.link == LinkState::Off);
-            let label = if is_wanted { t("do.connect") } else { t("do.disconnect") };
-            row.add_suffix(&button(&format!("link-{}", device.id), label, "", move || engine.connect(id.clone(), is_wanted)));
-        }
-        if device.permission == lazy_app::Permission::Denied {
-            row.set_subtitle(&glib::markup_escape_text(&say("devices.denied", &[&device.name, &snapshot.name])));
-        }
-        row
-    }
-
-    fn rights(self: &Rc<Self>, snapshot: &Snapshot, device: &DeviceView) -> adw::PreferencesGroup {
-        let is_phone = device.kind == DeviceKind::Phone;
-        let group = adw::PreferencesGroup::builder().title(glib::markup_escape_text(&say("rights.of", &[&device.name]))).build();
-        let rights = device.rights;
-        let rows = [
-            (t("rights.control"), if is_phone { t("rights.controlPhone") } else { t("rights.controlHint") }, rights.controls, Right::Controls),
-            (t("rights.gets"), if is_phone { t("rights.getsPhone") } else { t("rights.getsHint") }, rights.gets_clipboard, Right::GetsClipboard),
-            (t("rights.sends"), if is_phone { t("rights.sendsPhone") } else { t("rights.sendsHint") }, rights.sends_clipboard, Right::SendsClipboard),
-        ];
-        for (number, (title, hint, is_on, right)) in rows.into_iter().enumerate() {
-            let row = adw::SwitchRow::builder().name(format!("right-{number}-{}", device.id)).title(title).subtitle(hint).active(is_on).build();
-            row.set_sensitive(is_on || snapshot.trust_wait_seconds == 0);
-            let (engine, id) = (self.parts.engine.clone(), device.id.clone());
-            row.connect_active_notify(move |row| engine.allow(id.clone(), right, row.is_active()));
-            group.add(&row);
-        }
-        let (weak, id, name) = (Rc::downgrade(self), device.id.clone(), device.name.clone());
-        let forget = button(&format!("forget-{}", device.id), t("do.unpair"), "destructive-action", move || {
-            with(&weak, |own| own.ask_forget(&id, &name));
-        });
-        let row = row("edit-delete-symbolic", t("do.unpair"), t("unpair.hint"));
-        row.add_suffix(&forget);
-        group.add(&row);
-        group
-    }
-
-    fn ask_forget(&self, id: &str, name: &str) {
-        let dialog = gtk::AlertDialog::builder()
-            .modal(true)
-            .message(say("unpair.ask", &[name]))
-            .detail(t("unpair.hint"))
-            .buttons([t("do.cancel"), t("do.unpair")])
-            .cancel_button(0)
-            .default_button(0)
-            .build();
-        let (engine, id) = (self.parts.engine.clone(), id.to_owned());
-        dialog.choose(Some(&self.window), gtk::gio::Cancellable::NONE, move |answer| {
-            if answer == Ok(1) {
-                engine.forget(id);
+        drop(sections);
+        if focused.is_some_and(|widget| widget.root().is_none()) {
+            match name.and_then(|name| named(self.body.upcast_ref(), &name)) {
+                Some(widget) => drop(widget.grab_focus()),
+                None => self.focus_page(),
             }
+        }
+        self.shown.replace(Some((state, page)));
+    }
+
+    fn sections<'a>(self: &'a Rc<Self>, state: &'a State, page: Page) -> Vec<Section<'a>> {
+        let mut all = Vec::new();
+        if !state.snapshot.is_saved || !self.is_kept.get() {
+            all.push(section(Place::Top, "unsaved", || note(t("saved.not"), "warning")));
+        }
+        all.extend(match page {
+            Page::Home => home::sections(self, state),
+            Page::Devices => devices::sections(self, state),
+            Page::Add => pairing::sections(self, state),
+            Page::Permissions => devices::rights(self, state),
+            Page::Journal => journal::sections(self, state),
+            Page::Settings => settings::sections(self, state),
+        });
+        all
+    }
+
+    fn draw_frame(&self, snapshot: &Snapshot, page: Page) {
+        self.sidebar.mark(page, &self.folded.borrow());
+        self.title.set_label(page.title());
+        let status = texts::status(snapshot);
+        self.status.set_label(&status);
+        self.status.set_tooltip_text(Some(&status));
+        name_button(&self.menu, t("do.menu"));
+        self.search_words.set_label(t("find.short"));
+        name_button(&self.search, t("find.title"));
+        let shortcut = texts::shortcut(&snapshot.options);
+        self.back_words.set_label(t("control.back"));
+        self.back_keys.set_label(&shortcut);
+        name_button(&self.back, &say("control.takeBackKeys", &[&shortcut]));
+        let is_away = texts::is_away(snapshot);
+        self.back.set_sensitive(is_away);
+        if is_away {
+            self.back.add_css_class("suggested-action");
+        } else {
+            self.back.remove_css_class("suggested-action");
+        }
+    }
+
+    fn tell_host(&self) {
+        let is_locked = self.window.application().is_some_and(|app| app.is_screensaver_active());
+        self.engine(|engine| {
+            if is_locked {
+                engine.come_home();
+            }
+            engine.set_host(match (is_locked, self.state.borrow().allowed.plays) {
+                (true, _) => HostState::Locked,
+                (false, true) => HostState::Ready,
+                (false, false) => HostState::NotAllowed,
+            });
         });
     }
+}
 
-    fn draw_pairing(self: &Rc<Self>, snapshot: &Snapshot) {
-        self.draw_wait(snapshot);
-        let engine = self.parts.engine.clone();
-        match &snapshot.pairing {
-            PairingView::Closed | PairingView::Waiting => self.draw_form(snapshot, None),
-            PairingView::Failed { fault } => self.draw_form(snapshot, Some(&texts::fault(*fault))),
-            PairingView::Calling { address } => {
-                self.body.append(&text(&say("pair.calling", &[address]), "title-3"));
-                self.body.append(&text(t("pair.waiting"), "dim-label"));
-                self.body.append(&button("cancel", t("do.cancel"), "", move || engine.cancel_pairing()));
-            }
-            PairingView::Compare { name, digits, is_confirmed, can_confirm, seconds_left } => {
-                self.body.append(&text(&say("pair.with", &[name]), "title-3"));
-                self.body.append(&text(&if *is_confirmed { say("pair.confirmed", &[name]) } else { t("pair.compare").into() }, ""));
-                let number = text(&texts::spaced(digits), "digits");
-                number.set_xalign(0.5);
-                self.body.append(&number);
-                let choices = gtk::Box::builder().spacing(8).homogeneous(true).build();
-                let cancelling = engine.clone();
-                let refuse = if *is_confirmed { t("pair.stop") } else { t("pair.differ") };
-                choices.append(&button("cancel", refuse, "", move || cancelling.cancel_pairing()));
-                let agree = if *is_confirmed { t("pair.isConfirmed").into() } else { say("pair.match", &[&texts::spaced(digits)]) };
-                let shown = digits.clone();
-                let same = button("same", &agree, "suggested-action", move || {
-                    engine.confirm(shown.clone());
-                });
-                same.set_sensitive(*can_confirm);
-                choices.append(&same);
-                self.body.append(&choices);
-                self.body.append(&gtk::ProgressBar::builder().fraction(*seconds_left as f64 / 60.0).build());
-                let hint = say("pair.secondsLeft", &[&seconds_left.to_string()]);
-                self.body.append(&text(&hint, "dim-label"));
-            }
-            PairingView::Paired { name, .. } => {
-                self.body.append(&note(&say("pair.done", &[name]), "good"));
-                self.body.append(&text(t("pair.doneHint"), ""));
-                let weak = Rc::downgrade(self);
-                self.body.append(&button("done", t("pair.openRights"), "suggested-action", move || with(&weak, |own| own.go(false))));
-            }
-        }
-    }
-
-    fn draw_form(self: &Rc<Self>, snapshot: &Snapshot, fault: Option<&str>) {
-        let is_open = snapshot.trust_wait_seconds == 0;
-        self.body.append(&text(t("pair.address"), "heading"));
-        let entry = gtk::Entry::builder()
-            .name("address")
-            .text(self.typed.borrow().as_str())
-            .placeholder_text(say("pair.example", &[texts::EXAMPLE]))
-            .height_request(TOUCH)
-            .sensitive(is_open)
-            .build();
-        entry.update_property(&[gtk::accessible::Property::Label(t("pair.address"))]);
-        let weak = Rc::downgrade(self);
-        entry.connect_changed(move |entry| with(&weak, |own| *own.typed.borrow_mut() = entry.text().into()));
-        let weak = Rc::downgrade(self);
-        entry.connect_activate(move |_| with(&weak, |own| own.call()));
-        self.body.append(&entry);
-        if let Some(fault) = fault {
-            self.body.append(&note(fault, "bad"));
-        }
-        let hint = t("pair.how");
-        self.body.append(&text(hint, "dim-label"));
-        let weak = Rc::downgrade(self);
-        let call = button("call", t("pair.go"), "suggested-action", move || with(&weak, |own| own.call()));
-        call.set_sensitive(is_open);
-        self.body.append(&call);
-        if let Some(address) = &self.parts.address {
-            let group = adw::PreferencesGroup::new();
-            group.add(&row("network-wired-symbolic", &say("pair.own", &[address]), t("pair.ownHint")));
-            self.body.append(&group);
-        }
-    }
-
-    fn call(&self) {
-        let typed = self.typed.borrow().clone();
-        self.parts.engine.call(typed);
-    }
+pub fn wait(snapshot: &Snapshot) -> Option<Section<'static>> {
+    let (words, class) = match &snapshot.control {
+        ControlView::Guest { name, .. } => (say("trust.guest", &[name]), "warning"),
+        _ if snapshot.trust_wait_seconds > 0 => (say("trust.wait", &[&snapshot.trust_wait_seconds.to_string()]), "plain"),
+        _ => return None,
+    };
+    Some(section(Place::Top, ("wait", words.clone()), move || note(&words, class)))
 }

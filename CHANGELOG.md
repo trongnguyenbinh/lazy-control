@@ -4,6 +4,9 @@ The versions follow [Semantic Versioning](https://semver.org). Before 1.0.0, set
 
 ## [Unreleased]
 
+- On the Mac and on Ubuntu, the layout of the Windows app: a sidebar with groups and a home page, search with Cmd+K or Ctrl+K, and a button that always brings the mouse and keyboard back. Ubuntu can now choose the side of each computer.
+- The iPhone app can unpair a computer, and all apps use the same names for the same pages.
+
 ## [0.1.0]
 
 The first release, with the apps for Mac and Ubuntu. It is an experiment: settings and messages can change in any version, and there has been no professional security audit. [What it can do, what it needs and how to install it](docs/releases/0.1.0.md).
