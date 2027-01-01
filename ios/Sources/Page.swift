@@ -3,7 +3,7 @@ enum Page: Hashable {
 }
 
 enum Panel: String, Identifiable {
-    case computers, settings, journal
+    case computers, settings, journal, licences
 
     var id: Self { self }
 }

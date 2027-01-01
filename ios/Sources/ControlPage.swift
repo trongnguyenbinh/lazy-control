@@ -19,6 +19,7 @@ struct ControlPage: View {
     var body: some View {
         VStack(spacing: 8) {
             if !isWide, page != .full { topBar }
+            if model.isTouring, page != .full { TourBar(leave: model.endTour) }
             HStack(spacing: 10) {
                 if isWide, page != .full, choices.hand == .left { rail }
                 pad
@@ -28,7 +29,7 @@ struct ControlPage: View {
             if showsMouse { mouse }
             if page == .type { TypeBar(model: model, held: $held, showsKeys: !isWide) }
             if page == .keys, !isWide { KeyGrid(model: model, held: $held, isWide: false) }
-            if !isWide, page == .pad || page == .keys { bottom }
+            if isWide ? isLearning || model.target == nil : page == .pad || page == .keys { bottom }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, isWide ? 8 : 4)
@@ -43,6 +44,7 @@ struct ControlPage: View {
         .sheet(item: $model.panel) { panel in PanelView(panel: panel, model: model) }
         .onChange(of: isReady && choices.staysAwake, initial: true) { UIApplication.shared.isIdleTimerDisabled = $1 }
         .onChange(of: model.target?.id) { held = 0 }
+        .onChange(of: model.isTouring) { lesson = 0 }
         .task(id: model.target.map { "\($0.id) \($0.link)" }) {
             isStuck = model.startsStuck
             guard model.target?.link == .lost else { return }
@@ -137,7 +139,12 @@ struct ControlPage: View {
             }
             .fontWeight(.semibold)
         } else if model.target == nil {
-            Button(t("phone.enterAddress"), action: model.openPairing).fontWeight(.semibold).buttonStyle(DockButton(isMain: true))
+            let layout = isWide ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 8))
+            layout {
+                Button(t("phone.enterAddress"), action: model.openPairing).buttonStyle(DockButton(isMain: true))
+                Button(t("tour.start"), action: model.startTour).buttonStyle(DockButton())
+            }
+            .fontWeight(.semibold)
         } else {
             HStack(spacing: 8) {
                 if choices.hand == .right { clipboard; shortcuts; typing } else { typing; shortcuts; clipboard }
@@ -170,6 +177,18 @@ struct ControlPage: View {
     private func learned() {
         choices.knowsGestures = true
         (model.isLearning, lesson) = (false, 0)
+    }
+}
+
+struct TourBar: View {
+    let leave: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(t("tour.about")).font(.footnote).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
+            Button(t("tour.end"), action: leave).font(.subheadline.weight(.semibold)).frame(minHeight: Theme.touch)
+        }
+        .padding(.horizontal, 6)
     }
 }
 

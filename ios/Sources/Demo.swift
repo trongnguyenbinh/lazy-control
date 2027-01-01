@@ -1,5 +1,5 @@
 enum Demo: String, CaseIterable {
-    case pad, full, type, keys, computers, settings, journal, coach, denied, lost, stuck, unpaired, pair, compare
+    case tour, pad, full, type, keys, computers, settings, journal, coach, denied, lost, stuck, unpaired, pair, compare
 
     var page: Page {
         switch self {
@@ -22,7 +22,7 @@ enum Demo: String, CaseIterable {
     var snapshot: Snapshot {
         Snapshot(
             name: "My iPhone",
-            devices: self == .unpaired ? [] : [computer("mac", "MacBook"), computer("ubuntu", "Ubuntu")],
+            devices: devices,
             pairing: self == .compare
                 ? .compare(name: "Ubuntu", digits: "482915", isConfirmed: false, canConfirm: true, secondsLeft: 48)
                 : .closed,
@@ -31,6 +31,14 @@ enum Demo: String, CaseIterable {
             options: Options(swapsCommand: true, speedPercent: 100, shortcutModifiers: 5, shortcutUsage: 0x14),
             isSaved: true, isFinishing: false
         )
+    }
+
+    private var devices: [DeviceView] {
+        switch self {
+        case .unpaired: []
+        case .tour: [computer("tour", words(key: "tour.computer", values: []))]
+        default: [computer("mac", "MacBook"), computer("ubuntu", "Ubuntu")]
+        }
     }
 
     private func computer(_ id: String, _ name: String) -> DeviceView {

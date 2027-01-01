@@ -10,6 +10,7 @@ import UIKit
     var panel: Panel?
     var isLearning = false
     var isDemo: Bool { opener == nil }
+    private(set) var isTouring = false
     let startsStuck: Bool
     private var chosenNames: [String: KeyNames] = [:]
     private var seen = UserDefaults.standard.dictionary(forKey: "lastSeen") as? [String: Double] ?? [:]
@@ -52,6 +53,7 @@ import UIKit
     }
 
     func refresh() {
+        guard !isTouring else { return }
         if let unsent = engine?.takeUnsent() {
             draft = unsent + draft
             notice = t("type.failed")
@@ -62,9 +64,23 @@ import UIKit
         if !canType { stopDeleting() }
     }
 
+    func startTour() {
+        guard computers.isEmpty else { return }
+        isTouring = true
+        (snapshot, page, isLearning, draft) = (Demo.tour.snapshot, .pad, true, "")
+    }
+
+    func endTour() {
+        stopDeleting()
+        isTouring = false
+        (snapshot, page, panel, isLearning, draft, notice) = (Demo.unpaired.snapshot, .pad, nil, false, "", nil)
+        refresh()
+    }
+
     func becameActive() {
         open()
         engine?.setInUse(isInUse: true)
+        guard !isTouring else { return }
         for computer in computers { engine?.connect(id: computer.id, isWanted: true) }
     }
 
@@ -97,6 +113,7 @@ import UIKit
         set {
             guard let target else { return }
             chosenNames[target.id] = newValue
+            guard !isTouring else { return }
             UserDefaults.standard.set(newValue.rawValue, forKey: "keyNames.\(target.id)")
         }
     }
@@ -117,14 +134,14 @@ import UIKit
         caretMoves += 1
         if held.wrappedValue != 0 {
             let keys = names.modifiers.filter { held.wrappedValue & $0.bit != 0 }.map(\.name).joined(separator: "+")
-            notice = t("type.keysSent", keys, name, target?.name ?? t("word.otherDevice"))
+            notice = isTouring ? t("tour.nothingSent") : t("type.keysSent", keys, name, target?.name ?? t("word.otherDevice"))
         }
         held.wrappedValue = 0
     }
 
     func pressEnter(held: Binding<UInt8>) {
         guard let target else { return }
-        notice = t("type.enterSent", target.name)
+        notice = isTouring ? t("tour.nothingSent") : t("type.enterSent", target.name)
         tap(Usage.enter, name: "Enter", held: held)
     }
 
@@ -185,7 +202,7 @@ import UIKit
     }
 
     func steer(_ touch: PhoneTouch) {
-        guard let target else { return }
+        guard let target, !isTouring else { return }
         engine?.steer(id: target.id, touch: touch)
     }
 
@@ -208,10 +225,11 @@ import UIKit
             try? await Task.sleep(for: .milliseconds(700))
             if !Task.isCancelled { hasJustSent = false }
         }
-        notice = t("type.sent", target.name)
+        notice = isTouring ? t("tour.nothingSent") : t("type.sent", target.name)
     }
 
     func sendClipboard(_ text: String) async {
+        if isTouring { return notice = t("tour.nothingSent") }
         guard let engine, let target else { return }
         let isSent = await Task.detached { engine.sendClipboard(id: target.id, text: text) }.value
         notice = isSent
@@ -220,6 +238,7 @@ import UIKit
     }
 
     func openPairing() {
+        if isTouring { endTour() }
         stopSteering()
         engine?.openPairing(isOpen: false)
         refresh()
