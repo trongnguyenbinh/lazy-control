@@ -337,7 +337,7 @@ struct SetupPage: SwiftUI.View {
             Card {
                 HStack {
                     RowLabel(symbol: "doc.text", title: t("page.licences"), hint: t("licences.hint"))
-                    Button(t("do.openSystem")) { NSWorkspace.shared.open(licences) }.buttonStyle(LazyButton()).accessibilityLabel(t("page.licences"))
+                    Button(t("do.open")) { NSWorkspace.shared.open(licences) }.buttonStyle(LazyButton()).accessibilityLabel(t("page.licences"))
                 }
             }
         }

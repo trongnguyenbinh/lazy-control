@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print the licences of everything an app in Rust contains.
 
-usage: tools/licences.py <package> <target triple>
+usage: tools/licences.py mac|iphone|ubuntu
 """
 import json
 import pathlib
@@ -11,11 +11,16 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HOME = "https://github.com/trongnguyenbinh/lazy-control"
+APPS = {
+    "mac": ("lazy-app", "aarch64-apple-darwin"),
+    "iphone": ("lazy-app", "aarch64-apple-ios"),
+    "ubuntu": ("lazy-control", "x86_64-unknown-linux-gnu"),
+}
 NAMED = re.compile(r"^(licen[cs]e|copying|copyright|notice|unlicense)", re.IGNORECASE)
 
 
 def run(command):
-    return subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    return subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.PIPE, text=True).stdout
 
 
 def linked(package, target):
@@ -29,8 +34,13 @@ def linked(package, target):
     return [entry for entry in found if entry["source"] is None], [entry for entry in found if entry["source"]]
 
 
-def texts(folder):
+def texts(package):
+    folder = pathlib.Path(package["manifest_path"]).parent
     files = sorted(path for path in folder.iterdir() if path.is_file() and NAMED.match(path.name))
+    if not files:
+        files = [path for path in [ROOT / "tools/licences" / f"{package['license']}.txt"] if path.is_file()]
+    if not files or not package["license"]:
+        sys.exit(f"{package['name']} {package['version']} has no licence or no text of it: {package['license']}")
     return [path.read_text(encoding="utf-8", errors="replace").strip() for path in files]
 
 
@@ -49,7 +59,7 @@ def report(name, target):
         label = f"{package['name']} {package['version']}"
         source = package["repository"] or f"https://crates.io/crates/{package['name']}/{package['version']}"
         lines.append(f"{label}: {package['license']}, {source}")
-        for text in texts(pathlib.Path(package["manifest_path"]).parent):
+        for text in texts(package):
             shared.setdefault(text, []).append(label)
     lines.append("Rust standard library: MIT OR Apache-2.0, https://github.com/rust-lang/rust")
     for text, labels in shared.items():
@@ -61,6 +71,7 @@ def report(name, target):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    app = APPS.get(sys.argv[1]) if len(sys.argv) == 2 else None
+    if app is None:
         sys.exit(__doc__.strip())
-    sys.stdout.write(report(*sys.argv[1:]))
+    sys.stdout.write(report(*app))

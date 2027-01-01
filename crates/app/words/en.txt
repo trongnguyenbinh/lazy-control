@@ -18,6 +18,7 @@ do.retry = Try again
 do.retryNow = Try again now
 do.allow = Allow
 do.openSettings = Open Settings
+do.open = Open
 do.openSystem = Open
 do.openSystemFor = Open System Settings for {0}
 do.connect = Connect

@@ -309,4 +309,4 @@ Xem [CONTRIBUTING.md](../../CONTRIBUTING.md) (tiếng Anh). Issue viết bằng 
 
 [Apache License, phiên bản 2.0](../../LICENSE), kèm [NOTICE](../../NOTICE). Không kèm bảo hành nào.
 
-Tới tháng 1/2027, repo này được phát hành theo GNU General Public License, phiên bản 3. Những gì đã phát hành khi đó vẫn dùng được theo giấy phép đó.
+Tới tháng 1/2027, repo này được phát hành theo GNU General Public License, phiên bản 3. Những gì đã phát hành khi đó vẫn dùng được theo cả giấy phép đó.

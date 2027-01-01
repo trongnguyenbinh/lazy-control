@@ -18,6 +18,7 @@ do.retry = Thử lại
 do.retryNow = Thử lại ngay
 do.allow = Cho phép
 do.openSettings = Mở Thiết lập
+do.open = Mở
 do.openSystem = Mở Cài đặt
 do.openSystemFor = Mở Cài đặt cho {0}
 do.connect = Kết nối
