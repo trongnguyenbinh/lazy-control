@@ -2,6 +2,8 @@
 
 `macos/dmg.sh` makes a disk image with the app and a link to the Applications folder. Without a Developer ID it still does everything else and names the file `NOT-SIGNED`. macOS refuses to open such a file on other computers, so do not publish it.
 
+`macos/disk-window.py` writes the `.DS_Store` with the size of the window, the places of the icons and the background, so the script does not have to control Finder. The names of the icons are black or white, depending on the appearance of the Mac. The labels behind them are `#7a5cf0`, on which both can be read. Finder shows its path bar at the bottom of the window to people who switched it on, so the lowest 28 points of the background stay empty.
+
 The app is for Apple silicon and macOS 14 or later.
 
 ## Once, by the owner of the Apple Developer account
@@ -50,7 +52,7 @@ The script stops when the certificate or the stored access is missing, when some
 Then try the file on a Mac that never had the app: download it with Safari, drag the app into Applications and open it from there.
 
 - [ ] It opens without a warning that the developer is unknown.
-- [ ] System Settings asks for Accessibility and Input Monitoring, and both work after they are switched on.
+- [ ] The app explains the permission to control before it opens System Settings. From macOS 27.3 on, allow it under System & App Protection Override with Override System Protections, before that under Accessibility. It and Input Monitoring then show On, if necessary after opening the app again, and the state follows when you take the permission back.
 - [ ] macOS asks for the local network, and pairing with an Ubuntu computer and an iPhone works.
 - [ ] After a restart the permissions and the paired devices are still there.
 - [ ] After a second release over the first one they are too.
@@ -61,7 +63,7 @@ A build of `macos/build.sh` is `test.lazycontrol.mac`, the release is `vn.veasy.
 
 | | After the change |
 |---|---|
-| Accessibility, Input Monitoring, clipboard, local network | Allow them again. Remove the entry of the trial build in System Settings |
+| Permission to control, Input Monitoring, clipboard, local network | Allow them again. Remove the entry of the trial build in System Settings |
 | Own key and paired devices | Stay, both builds use `~/Library/Application Support/Lazy Control` |
 | Language | Choose it again |
 | Listening address | The release always uses port 48610. A build with `LAZY_TRIAL=1` can use another |

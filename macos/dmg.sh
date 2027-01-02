@@ -27,9 +27,18 @@ notarize() {
     exit 1
 }
 
+image() {
+    for try in 1 2 3 4 5; do
+        hdiutil "$@" > /dev/null && return
+        sleep 2
+    done
+    echo "hdiutil $1 failed 5 times" >&2
+    exit 1
+}
+
 built=$(LAZY_ID="${LAZY_ID:-vn.veasy.lazycontrol.mac}" LAZY_SIGN="" LAZY_TRIAL="" macos/build.sh | tail -1)
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+trap 'hdiutil detach -quiet -force "$work/volume" 2> /dev/null || true; rm -rf "$work"' EXIT
 mkdir "$work/disk"
 app="$work/disk/Lazy Control.app"
 ditto "$built" "$app"
@@ -51,7 +60,17 @@ codesign --verify --deep --strict "$app"
 ln -s /Applications "$work/disk/Applications"
 name="lazy-control-$version-mac-arm64$label.dmg"
 disk="$work/$name"
-hdiutil create -quiet -fs HFS+ -format UDZO -volname "Lazy Control" -srcfolder "$work/disk" "$disk"
+mkdir "$work/disk/.background" "$work/volume"
+cp macos/disk.tiff "$work/disk/.background/"
+cp macos/Resources/AppIcon.icns "$work/disk/.VolumeIcon.icns"
+head -c 8196 /dev/zero > "$work/disk/.DS_Store"
+image create -ov -fs HFS+ -format UDRW -volname "Lazy Control" -srcfolder "$work/disk" "$work/open.dmg"
+image attach -nobrowse -noautoopen -mountpoint "$work/volume" "$work/open.dmg"
+(cd "$work/volume" && "$root/macos/disk-window.py" > .DS_Store)
+xcrun SetFile -a C "$work/volume"
+rm -rf "$work/volume/.fseventsd" "$work/volume/.Trashes"
+image detach "$work/volume"
+image convert -ov "$work/open.dmg" -format UDZO -o "$disk"
 
 if [ -n "$sign" ]; then
     codesign --force --timestamp --sign "$sign" "$disk"

@@ -68,7 +68,14 @@ A search of the store in the United States found no app called exactly "Lazy Con
 >
 > Without a computer: open the app and tap "Look around without a computer". Every page works there and nothing is sent.
 >
-> With a Mac (Apple silicon, macOS 14 or later): download the notarized app from https://lazycontrol.veasy.vn/download/, open it and allow Accessibility when it asks. Choose Add device on the Mac. On the iPhone tap "Enter address", type the address shown on the Mac, compare the six digits and confirm on both. Then allow the iPhone to control the Mac in the Mac app. Both devices have to be in the same network.
+> With a Mac (Apple silicon, macOS 14 or later): download the notarized app from https://lazycontrol.veasy.vn/download/ and open it. On its Settings page, click Open next to "Let the app control the computer". The app explains the permission first and then opens System Settings.
+>
+> - macOS 27.3 or later: under Privacy & Security, System & App Protection Override, add Lazy Control and choose "Override System Protections", press OK on each item, and Allow. "Choose Apps" is not enough. macOS has no smaller permission for an app that moves the pointer and types.
+> - Earlier versions: turn on Lazy Control under Accessibility (macOS 27.0 to 27.2: Device Control and Data Access).
+>
+> If the Mac app still says Off, quit it and open it again. This permission is only for the Mac app. The iPhone app itself needs only the permission for the local network. Input Monitoring on the Mac is not needed for control from the iPhone.
+>
+> Then choose Add a device on the Mac. On the iPhone tap "Enter address", type the address shown on the Mac, compare the six digits and confirm on both. Then allow the iPhone to control the Mac in the Mac app. Both devices have to be in the same network.
 >
 > The attached video shows this from start to end.
 >

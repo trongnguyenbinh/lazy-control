@@ -20,11 +20,11 @@
 </p>
 
 <p align="center">
-  <img src="../images/hero.webp" alt="App Mac với máy Ubuntu nằm bên trái MacBook, phía trước là app iPhone đang làm trackpad" width="960" />
+  <img src="../images/hero.webp" alt="Trang chính của app Mac với một máy Ubuntu và một iPhone đã kết nối, phía trước là app iPhone đang làm trackpad" width="960" />
 </p>
 
 <p align="center">
-  <sub>Ảnh chụp thật từ app Mac và app iPhone trong máy ảo, tên máy là tên mẫu. App có tiếng Anh và tiếng Việt, theo ngôn ngữ của máy hoặc theo lựa chọn trong Thiết lập. Riêng app Android luôn theo ngôn ngữ của máy. Ảnh chụp bản tiếng Anh.</sub>
+  <sub>Ảnh chụp thật từ app Mac và app iPhone trong máy ảo, tên máy là tên mẫu. App có tiếng Anh và tiếng Việt, theo ngôn ngữ của máy hoặc theo lựa chọn trong Cài đặt. Riêng app Android luôn theo ngôn ngữ của máy. Ảnh chụp bản tiếng Anh.</sub>
 </p>
 
 > [!WARNING]
@@ -43,11 +43,11 @@
 
 ### Đẩy chuột qua mép màn hình
 
-Đẩy con trỏ qua mép màn hình Mac là nó sang Ubuntu, bấm, cuộn và gõ phím đi theo luôn. Đẩy ngược lại thì về. Muốn lấy lại chuột phím ngay thì bấm `Ctrl+Option+Q` trên Mac (đổi được sang tổ hợp khác), hoặc `Ctrl+Alt+Q` trên Ubuntu, trừ khi GNOME đã đặt tổ hợp khác.
+Đẩy con trỏ qua mép màn hình Mac là nó sang Ubuntu, bấm, cuộn và gõ phím đi theo luôn. Đẩy ngược lại thì về. Muốn lấy lại chuột phím ngay thì bấm `Ctrl+Option+Q` trên Mac (đổi được sang tổ hợp khác), hoặc `Ctrl+Alt+Q` trên Ubuntu, trừ khi GNOME đã đặt tổ hợp khác. Nút ở đầu cửa sổ cũng làm việc đó.
 
 </td>
 <td width="50%">
-  <img src="../images/edge.webp" alt="App Mac lúc đang điều khiển Ubuntu: vị trí hai màn hình và nút lấy lại chuột phím" width="100%" />
+  <img src="../images/edge.webp" alt="Trang chính của app Mac lúc đang điều khiển Ubuntu, có nút đưa chuột phím về máy này" width="100%" />
 </td>
 </tr>
 <tr>
@@ -107,7 +107,7 @@ Mỗi app giữ nhật ký 7 ngày để tìm lỗi, ví dụ lúc nào mất k�
 
 </td>
 <td width="50%">
-  <img src="../images/journal.webp" alt="Trang Nhật ký của app Mac với bốn sự kiện, máy kia chỉ được gọi là Computer A" width="100%" />
+  <img src="../images/journal.webp" alt="Trang Hoạt động của app Mac với bốn sự kiện, máy kia chỉ được gọi là Computer A" width="100%" />
 </td>
 </tr>
 </table>
@@ -184,7 +184,7 @@ x86-64, GNOME chạy Wayland, GTK 4.12 và libadwaita 1.5 trở lên:
 ubuntu/build.sh
 ```
 
-Kết quả nằm ở `target/release/lazy-control`.
+Kết quả nằm ở `target/release/lazy-control`. Sau đó `ubuntu/pack.sh` tạo gói Debian và một file nén trong `target/package`. Gói Debian cài cho mọi người dùng trên máy, còn `install.sh` trong file nén chỉ cài cho tài khoản của bạn. GNOME chỉ nhận phím tắt đưa chuột phím về máy từ app đã cài.
 
 </details>
 

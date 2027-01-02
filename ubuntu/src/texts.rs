@@ -1,4 +1,4 @@
-use lazy_app::{ControlView, LinkState, Options, PairingFault, Side, Snapshot, say, t};
+use lazy_app::{ControlView, DeviceKind, DeviceView, LinkState, Options, PairingFault, Permission, Side, Snapshot, say, t};
 
 pub const EXAMPLE: &str = "192.0.2.20";
 
@@ -16,12 +16,19 @@ pub fn fault(fault: PairingFault) -> String {
     .into()
 }
 
-pub fn link(link: LinkState) -> &'static str {
-    match link {
+pub fn link(device: &DeviceView) -> &'static str {
+    match device.link {
+        _ if device.is_replaced => t("link.replaced"),
+        LinkState::Connected if device.kind == DeviceKind::Phone => t("link.connectedPhone"),
+        LinkState::Connected if device.permission == Permission::Denied => t("link.connectedNotAllowed"),
         LinkState::Connected => t("link.connected"),
         LinkState::Lost => t("link.lost"),
         LinkState::Off => t("link.off"),
     }
+}
+
+pub fn is_away(snapshot: &Snapshot) -> bool {
+    snapshot.control != ControlView::Here || snapshot.is_finishing
 }
 
 pub fn control(snapshot: &Snapshot) -> String {
@@ -39,6 +46,15 @@ pub fn side(side: Side) -> &'static str {
         Side::Top => t("word.top"),
         Side::Right => t("word.right"),
         Side::Bottom => t("word.bottom"),
+    }
+}
+
+pub fn opposite(side: Side) -> Side {
+    match side {
+        Side::Left => Side::Right,
+        Side::Top => Side::Bottom,
+        Side::Right => Side::Left,
+        Side::Bottom => Side::Top,
     }
 }
 

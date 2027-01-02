@@ -2,16 +2,17 @@ import AppKit
 import SwiftUI
 
 enum MacPage: String, CaseIterable, Identifiable {
-    case devices, pair, rights, keys, setup, journal
+    case home, devices, pair, rights, journal, keys, setup
 
     var id: Self { self }
 
     var title: String {
         switch self {
+        case .home: t("page.home")
         case .devices: t("page.devices")
         case .pair: t("page.add")
         case .rights: t("page.permissions")
-        case .keys: t("page.keyboard")
+        case .keys: t("page.shortcuts")
         case .setup: t("page.settings")
         case .journal: t("page.journal")
         }
@@ -19,14 +20,25 @@ enum MacPage: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
+        case .home: "house"
         case .devices: "macbook.and.iphone"
         case .pair: "plus"
         case .rights: "checkmark.shield"
         case .keys: "keyboard"
         case .setup: "gearshape"
-        case .journal: "list.bullet.rectangle"
+        case .journal: "clock.arrow.circlepath"
         }
     }
+}
+
+enum PageGroup: String, CaseIterable, Identifiable {
+    case devices, app
+
+    var id: Self { self }
+
+    var title: String { self == .devices ? t("group.devices") : t("group.app") }
+
+    var pages: [MacPage] { self == .devices ? [.devices, .pair, .rights] : [.journal, .keys] }
 }
 
 struct SystemRights: Equatable {
@@ -37,13 +49,18 @@ struct SystemRights: Equatable {
     var missing: Int { [input, control].filter { !$0 }.count }
 
     @MainActor static var now: SystemRights {
-        SystemRights(input: CGPreflightListenEventAccess(), control: AXIsProcessTrusted(), clipboard: ClipboardWatch.isAllowed)
+        SystemRights(input: CGPreflightListenEventAccess(), control: AXIsProcessTrusted() && CGPreflightPostEventAccess(), clipboard: ClipboardWatch.isAllowed)
     }
 }
 
 @MainActor @Observable
 final class Model {
-    var page = MacPage.devices { didSet { pageChanged(from: oldValue) } }
+    private static let foldedKey = "foldedGroups"
+    var page = MacPage.home { didSet { pageChanged(from: oldValue) } }
+    var folded = Set((UserDefaults.standard.stringArray(forKey: foldedKey) ?? []).compactMap(PageGroup.init)) {
+        didSet { UserDefaults.standard.set(folded.map(\.rawValue).sorted(), forKey: Self.foldedKey) }
+    }
+    var isFinding = false
     var rightsOf: String?
     private(set) var snapshot: Snapshot
     private(set) var system = SystemRights()
@@ -98,6 +115,12 @@ final class Model {
     }
 
     func received(_ text: String) { clipboard?.put(text) }
+    func connect(_ id: String, _ isWanted: Bool) { engine?.connect(id: id, isWanted: isWanted) }
+    func openRights(_ id: String) {
+        rightsOf = id
+        page = .rights
+    }
+
     func comeHome() { engine?.comeHome() }
     func close() { engine?.close() }
     func allow(_ id: String, _ right: Right, _ isOn: Bool) { engine?.allow(id: id, right: right, isOn: isOn) }
@@ -116,13 +139,11 @@ final class Model {
         PairingActions(
             call: { [engine] in engine?.call(typed: $0) }, confirm: { [engine] in _ = engine?.confirm(digits: $0) },
             cancel: { [engine] in engine?.cancelPairing() }, finish: { [weak self] in self?.page = .devices },
-            openRights: { [weak self] in
-                self?.rightsOf = $0
-                self?.page = .rights
-            })
+            openRights: { [weak self] in self?.openRights($0) })
     }
 
     private func pageChanged(from old: MacPage) {
+        for group in folded where group.pages.contains(page) { folded.remove(group) }
         guard page != old, page == .pair || old == .pair else { return }
         engine?.openPairing(isOpen: page == .pair)
     }

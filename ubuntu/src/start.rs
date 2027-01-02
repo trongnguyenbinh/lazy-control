@@ -10,7 +10,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 pub type Outcome<T> = Result<T, Box<dyn std::error::Error>>;
 pub type Screens = Arc<Mutex<Vec<ScreenRect>>>;
 
-pub const NAME: &str = "vn.lazycontrol.Test";
+pub const NAME: &str = if cfg!(feature = "trial") { "vn.lazycontrol.Test" } else { "vn.veasy.lazycontrol.ubuntu" };
 const LISTEN: &str = "0.0.0.0:48610";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -135,6 +135,10 @@ fn parts() -> Outcome<(Parts, UnboundedReceiver<()>)> {
 }
 
 pub fn run() {
+    #[cfg(feature = "trial")]
+    if let Some(folder) = given("LAZY_SHOTS") {
+        return crate::shots::run(folder.into());
+    }
     let app = adw::Application::builder().application_id(NAME).register_session(true).build();
     app.connect_activate(|app| {
         if let Some(window) = app.active_window().or_else(|| app.windows().first().cloned()) {
@@ -142,7 +146,10 @@ pub fn run() {
             return;
         }
         match parts() {
-            Ok((parts, changes)) => window::open(app, parts, changes),
+            Ok((parts, changes)) => {
+                window::dress();
+                window::open(app, parts, changes);
+            }
             Err(error) => {
                 eprintln!("{}", say("open.failed", &[&error.to_string()]));
                 app.quit();

@@ -56,3 +56,11 @@ for name in menu menu-busy; do rsvg-convert -f pdf "branding/$name.svg" -o "maco
 magick "$work/icon-round.png" -resize 512x512 ubuntu/icon.png
 magick "$work/icon-round.png" -resize 128x128 ubuntu/logo.png
 sed 's#<rect width="1024" height="1024" fill="url(\#bg)"/>#<clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath><g clip-path="url(\#tile)"><rect width="1024" height="1024" fill="url(\#bg)"/>#; s#</svg>#</g></svg>#' branding/icon.svg > ubuntu/icon.svg
+
+rsvg-convert -w 660 -h 440 branding/disk.svg -o "$work/disk.png"
+rsvg-convert -w 1320 -h 880 branding/disk.svg -o "$work/disk@2x.png"
+for scale in "" @2x; do
+    dots=$([ -z "$scale" ] && echo 72 || echo 144)
+    magick "$work/disk$scale.png" -alpha off -units PixelsPerInch -density "$dots" -compress LZW "$work/disk$scale.tiff"
+done
+tiffutil -cathidpicheck "$work/disk.tiff" "$work/disk@2x.tiff" -out macos/disk.tiff

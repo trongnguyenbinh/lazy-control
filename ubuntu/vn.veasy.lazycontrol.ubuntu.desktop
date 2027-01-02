@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lazy Control
+Comment=One mouse and keyboard for your computers
+Comment[vi]=Dùng chung chuột và bàn phím giữa các máy
+Exec=lazy-control
+Icon=vn.veasy.lazycontrol.ubuntu
+Terminal=false
+Categories=Utility;
+StartupWMClass=vn.veasy.lazycontrol.ubuntu

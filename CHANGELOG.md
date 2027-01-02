@@ -4,12 +4,17 @@ The versions follow [Semantic Versioning](https://semver.org). Before 1.0.0, set
 
 ## [Unreleased]
 
-Lazy Control changes from the GNU General Public License, version 3, to the Apache License, version 2.0. Everything published before the change stays available under the GPL too.
+## [0.1.0]
 
-Nothing is released yet. The trial builds have:
+The first release, with the apps for Mac and Ubuntu. It is an experiment: settings and messages can change in any version, and there has been no professional security audit. [What it can do, what it needs and how to install it](docs/releases/0.1.0.md).
 
 - Sharing the mouse, the keyboard and copied text between a Mac and an Ubuntu computer.
-- An iPhone as a trackpad and keyboard for both, with direct typing and gestures.
-- Pairing by six digits, and separate rights for each device.
-- The Windows and Android apps of [@hlgaukll](https://github.com/hlgaukll), with files, notifications and automations between them. They follow the same protocol as the other apps but have not been tried with them yet.
-- In the Windows app: no new permission or pairing while another device controls the PC, a pairing button that confirms only the digits on the screen, and the internet mark of Windows on every received file.
+- Control of both from the iPhone app, as a trackpad and keyboard. That app is not in the App Store yet.
+- Pairing by six digits, and separate permissions for each device.
+- On the Mac and on Ubuntu, the layout of the Windows app: a sidebar and a home page, search with Cmd+K or Ctrl+K, and a button that brings the mouse and keyboard back.
+- On the Mac, a page that says what the permission to control means before macOS asks for it.
+- For the Mac a signed and notarized disk image, for Ubuntu a Debian package and an archive.
+
+Not part of this release: the Windows and Android apps of [@hlgaukll](https://github.com/hlgaukll). Their source code is in this repository. They follow the same protocol but have not been tried with the other apps yet.
+
+Lazy Control changed from the GNU General Public License, version 3, to the Apache License, version 2.0. Everything published before the change stays available under the GPL too.

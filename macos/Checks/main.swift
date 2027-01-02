@@ -289,6 +289,11 @@ for (name, from) in [("drifting", CGPoint(x: 0.77, y: 648.84)), ("frozen", CGPoi
 }
 expect(CursorHold.spot([CGRect(x: 0, y: 0, width: 1512, height: 982)], awayFrom: .zero) == CGPoint(x: 1511, y: 655), "the spot has whole coordinates")
 print("ok: the pointer waits on the Mac while the hand moves the other one")
+expect(Finding.matches("thiet bi", "Thêm thiết bị") && Finding.matches("BI them", "Thêm thiết bị"), "words are found without accents and in any order")
+expect(Finding.matches("dong", "Hoạt động") && Finding.matches("", "Home") && !Finding.matches("home x", "Home"), "đ is found as d, and every word has to match")
+expect(Finding.next(0, by: -1, of: 3) == 2 && Finding.next(2, by: 1, of: 3) == 0 && Finding.next(0, by: 1, of: 0) == 0, "the choice goes around")
+expect(Finding.next(to: 2, by: 1, in: [1, 2, 3, 4]) { $0 == 1 || $0 == 4 } == 4 && Finding.next(to: 3, by: -1, in: [1, 2, 3, 4]) { $0 == 1 || $0 == 4 } == 1, "arrows leave a folded group to the page next to it")
+print("ok: search")
 tap.stop()
 here.close()
 there.close()
