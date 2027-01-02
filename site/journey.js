@@ -8,43 +8,69 @@
   // stills only: less motion asked for, data saver, very little memory, or an old browser
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || (conn && conn.saveData) ||
       navigator.deviceMemory <= 2 || !window.createImageBitmap || !window.fetch || typeof T === 'undefined') return;
-  // the frames are AVIF: a browser that cannot decode the first one keeps the stills
-  const tall = () => innerWidth / innerHeight < 0.62;
-  try { await createImageBitmap(await (await fetch(`${T.base}${tall() ? 'p' : 'd'}/0000.avif`)).blob()); } catch (e) { return; }
-  document.documentElement.classList.add('anim');
-  const BACK = 4, AHEAD = 10, COARSE = 8, LOADS = 6;      // decoded window in frames, first pass of loading, parallel downloads
   const trip = document.querySelector('.trip'), bar = document.querySelector('.bar');
-  const view = trip.querySelector('.view'), canvas = view.querySelector('canvas'), ctx = canvas.getContext('2d');
-  // the picture fills the largest window (browser bars away), the text stays inside the smallest: bars that come and go move nothing
+  // the picture fills the largest window (browser bars away), the text stays inside the smallest: bars that come and go move nothing.
+  // The smallest height also says which frames to take, tall or wide, so a bar that hides never changes them.
   const small = trip.appendChild(document.createElement('div'));
   small.className = 'small';
+  const pick = () => innerWidth / small.clientHeight < 0.62 ? 'p' : 'd';
+  const grab = async (name, i) => {
+    const r = await fetch(`${T.base}${name}/${String(i).padStart(4, '0')}.avif`);
+    if (!r.ok) throw 0;
+    const blob = await r.blob();
+    return [blob, await createImageBitmap(blob)];
+  };
+  // the frames are AVIF: a browser that cannot decode the first one keeps the stills
+  let first;
+  const name0 = pick();
+  try { first = await grab(name0, 0); } catch (e) { return; }
+  // that took long and the visitor reads further down already: the stills stay, nothing jumps
+  if (scrollY > innerHeight / 2) return first[1].close();
+  document.documentElement.classList.add('anim');
+  const BACK = 4, AHEAD = 10, COARSE = 8, LOADS = 6;      // decoded window in frames, first pass of loading, parallel downloads
+  const view = trip.querySelector('.view'), canvas = view.querySelector('canvas'), ctx = canvas.getContext('2d');
   const sections = [...trip.querySelectorAll('section')];
   const words = sections.map(s => s.querySelector('.word')), copies = sections.map(s => s.querySelector('.copy'));
-  let set, S, n, blobs, loading, bmp, busy, box, stack, cur = 0, dir = 1, drawn = -1, raf = 0;
+  let set, next, S, n, blobs, loading, bmp, busy, box, stack, cur = 0, dir = 1, drawn = -1, raf = 0, pause = 0, wait = 0;
   const stat = window.stat = {draws: 0, decodes: 0, bytes: 0, loaded: 0, ticks: 0, decoded: () => bmp.size, n: () => n};
 
   // how far the base line is under the top of a box with line-height 1
   const probe = document.createElement('canvas').getContext('2d');
   let base = 0.85;
 
+  // the frames for this shape of screen, starting with one frame that is there already
+  function use(name, i, blob, b) {
+    if (bmp) bmp.forEach(x => x.close());
+    set = name; S = T[set]; n = S.n; cur = i; drawn = -1;
+    blobs = new Array(n); loading = 0; bmp = new Map(); busy = new Set();
+    blobs[i] = blob; bmp.set(i, b); stat.loaded = 1;
+    clearTimeout(pause); pause = 0;
+    load();
+  }
+
   function layout() {
-    const vw = innerWidth, vh = view.clientHeight, low = small.clientHeight, under = bar.offsetHeight + 8, now = tall() ? 'p' : 'd';
-    // between tall and wide (a tablet held upright): the whole wide picture at the top, the text under it
-    stack = !tall() && vw / vh < 1.15;
-    document.documentElement.classList.toggle('stack', stack);
-    if (now !== set) {                      // the frames for this shape of screen
-      if (bmp) bmp.forEach(b => b.close());
-      set = now; S = T[set]; n = S.n; drawn = -1;
-      blobs = new Array(n); loading = 0; bmp = new Map(); busy = new Set();
-      load();
+    const vw = innerWidth, vh = view.clientHeight, low = small.clientHeight, under = bar.offsetHeight + 8, now = pick();
+    // the screen was turned: the old frames stay until the first frame of the other set is there
+    if (now === set) next = '';
+    else if (now !== next) {
+      const i = Math.round(cur / (n - 1) * (T[now].n - 1));
+      next = now;
+      grab(now, i).then(([blob, b]) => {
+        if (next !== now) return b.close();
+        next = ''; use(now, i, blob, b); layout();
+      }, () => { if (next === now) next = ''; });
     }
+    // between tall and wide (a tablet held upright): the whole wide picture at the top, the text under it
+    stack = set === 'd' && vw / vh < 1.15;
+    const html = document.documentElement;
+    html.classList.toggle('stack', stack); html.classList.toggle('upright', set === 'p'); html.classList.toggle('low', low <= 800);
     // wide: cover. Tall: the whole height that stays when the browser's bars are out, so nothing is cut at the bottom where the text stands
     const k = stack ? vw / S.w : set === 'p' ? low / S.h : Math.max(vw / S.w, vh / S.h);
     box = {w: S.w * k, h: S.h * k};
     box.x = (vw - box.w) / 2; box.y = stack ? Math.max(under, (low - box.h - 0.28 * low) / 2) : set === 'p' ? 0 : (vh - box.h) / 2;
-    document.documentElement.classList.toggle('slim', box.w < vw - 2);
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.min(S.w, box.w * dpr); canvas.height = canvas.width * S.h / S.w;
+    html.classList.toggle('slim', box.w < vw - 2);
+    const cw_ = Math.round(Math.min(S.w, box.w * Math.min(devicePixelRatio || 1, 2)));
+    if (canvas.width !== cw_) { canvas.width = cw_; canvas.height = Math.round(cw_ * S.h / S.w); }   // setting it clears the canvas
     Object.assign(canvas.style, {left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px'});
     probe.font = '800 100px "Be Vietnam Pro"';
     const mx = probe.measureText('x');
@@ -71,11 +97,15 @@
       c.classList.toggle('veil', room < top - 4);        // no room under the things in the picture: the text gets a soft ground
     });
     drawn = -1;
+    draw(cur);                                           // at once: no empty canvas between this and the next frame of the screen
     wake();
   }
 
   // downloads: every 8th frame first, then the frames nearest to the reader, ahead before behind
+  // A frame that the server does not have (404) is not asked for again. Any other failure is the network: wait, then go on,
+  // first after a second, then twice as long each time up to half a minute, or as soon as the browser says it is online again.
   function load() {
+    if (pause) return;
     const mine = blobs, here = Math.round(cur);
     while (loading < LOADS) {
       let i = -1;
@@ -87,27 +117,32 @@
       }
       if (i < 0) return;
       mine[i] = null; loading++;
-      fetch(`${T.base}${set}/${String(i).padStart(4, '0')}.avif`).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => {
+      fetch(`${T.base}${set}/${String(i).padStart(4, '0')}.avif`).then(r => { if (r.status === 404) return false; if (!r.ok) throw 0; return r.blob(); }).then(b => {
         if (mine !== blobs) return;
-        mine[i] = b; stat.bytes += b.size; stat.loaded++;
-      }).catch(() => { mine[i] = false; stat.loaded++; })   // a missing frame is not asked for again
-        .finally(() => { if (mine === blobs) { loading--; load(); wake(); } });
+        mine[i] = b; stat.loaded++;
+        if (b) { stat.bytes += b.size; wait = 0; }
+      }).catch(() => {
+        if (mine !== blobs) return;
+        mine[i] = undefined;
+        if (!pause) { wait = Math.min(wait * 2 || 1000, 30000); pause = setTimeout(resume, wait); }
+      }).finally(() => { if (mine === blobs) { loading--; load(); wake(); } });
     }
   }
+  function resume() { clearTimeout(pause); pause = 0; load(); }
 
   // decoded frames: only a window around the current one, more of it in the direction of the scroll
   function decode(f) {
     const lo = f - (dir > 0 ? BACK : AHEAD), hi = f + (dir > 0 ? AHEAD : BACK);
     bmp.forEach((b, k) => { if (k < lo || k > hi) { b.close(); bmp.delete(k); } });
-    const mine = bmp, jobs = [];
+    const mine = bmp, work = busy, from = blobs, jobs = [];   // a turn of the screen replaces all three: an answer for the old ones must not touch the new
     const one = k => {
-      if (k < lo || k > hi || k < 0 || k >= n || !blobs[k] || bmp.has(k) || busy.has(k)) return;
-      busy.add(k);
-      jobs.push(createImageBitmap(blobs[k]).then(b => {
-        busy.delete(k); stat.decodes++;
+      if (k < lo || k > hi || k < 0 || k >= n || !from[k] || mine.has(k) || work.has(k)) return;
+      work.add(k);
+      jobs.push(createImageBitmap(from[k]).then(b => {
+        work.delete(k); stat.decodes++;
         if (mine !== bmp) return b.close();
         bmp.set(k, b); wake();
-      }, () => { busy.delete(k); blobs[k] = false; }));
+      }, () => { work.delete(k); from[k] = false; }));
     };
     one(f);                                            // the frame in view first
     for (let d = 1; d <= AHEAD; d++) { one(f + d * dir); one(f - d * dir); }
@@ -169,12 +204,14 @@
 
   addEventListener('scroll', wake, {passive: true});
   addEventListener('resize', layout);
+  addEventListener('online', resume);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); });
-  // the Tab key reaches a link of a section that is not in view: go there
+  // the Tab key reaches a link of a section that is not in view, or of the last section when the page stands below the journey: go there
   trip.addEventListener('focusin', e => {
     const sec = e.target.closest('section');
-    if (sec && sec.querySelector('.copy.off')) scrollTo(0, scrollY + sec.getBoundingClientRect().top);
+    if (sec && (sec.querySelector('.copy.off') || trip.getBoundingClientRect().bottom < view.clientHeight)) scrollTo(0, scrollY + sec.getBoundingClientRect().top);
   });
+  use(name0, 0, ...first);
   layout();
   document.fonts.ready.then(layout);
 })();

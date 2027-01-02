@@ -52,9 +52,12 @@ li{margin-bottom:6px}
 @media(max-aspect-ratio:62/100){
 .word{font-size:24vw}
 .trip picture{margin-top:-16vw}
-.trip h1,.trip h2{font-size:clamp(22px,5vw,38px)}
-.trip .copy p{font-size:clamp(15px,2.7vw,21px)}
+html:not(.anim) .trip h1,html:not(.anim) .trip h2{font-size:clamp(22px,5vw,38px)}
+html:not(.anim) .trip .copy p{font-size:clamp(15px,2.7vw,21px)}
 }
+/* with journey.js the script says what is a tall screen (class upright) and a low one (class low): it goes by the height that stays when the browser's bars are out, so a bar that hides changes nothing */
+.upright .trip h1,.upright .trip h2{font-size:clamp(22px,5vw,38px)}
+.upright .trip .copy p{font-size:clamp(15px,2.7vw,21px)}
 /* with journey.js: one sticky picture; the script places the words and the text over it */
 .anim .home>.bar{position:fixed;z-index:3;top:0;left:0;right:0;background:rgba(247,244,255,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .anim .trip{position:relative;height:1000vh;height:1000lvh;background-attachment:fixed;clip-path:inset(0)}
@@ -71,8 +74,10 @@ li{margin-bottom:6px}
 .anim .copy.off{pointer-events:none}
 @media(max-width:599px){.anim .home>.bar nav{display:none}}
 /* on a tall screen the keys with the digits need the room; the pairing page says the rest */
-@media(max-aspect-ratio:62/100){.anim #s5 h2+p{display:none}}
-@media(max-aspect-ratio:62/100) and (max-height:800px){.anim .trip h1,.anim .trip h2{font-size:20px;margin:4px 0 8px}.anim .trip .copy p{font-size:14px;line-height:1.45}.anim .trip .button{min-height:44px;margin-bottom:6px}}
+.upright #s5 h2+p{display:none}
+.upright.low .trip h1,.upright.low .trip h2{font-size:20px;margin:4px 0 8px}
+.upright.low .trip .copy p{font-size:14px;line-height:1.45}
+.upright.low .trip .button{min-height:44px;margin-bottom:6px}
 
 @media(prefers-reduced-motion:no-preference){
 @supports (animation-timeline:view()){

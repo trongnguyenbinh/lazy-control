@@ -36,7 +36,7 @@ The top of the home page is a sequence of rendered pictures that moves while the
 | `site/seq/<name>/data.js` | Size and number of the pictures, and where the words and the text stand |
 | `site/fonts` | Be Vietnam Pro, under the SIL Open Font License (`OFL.txt`) |
 
-`<name>` is a hash of the pictures. They are cached for a year, so new pictures need a new folder, and both home pages have to point to it. The large English words are part of the pictures, so the Vietnamese page shows them too; its headings and text are Vietnamese.
+`<name>` is a hash of the pictures. They are cached for a year, so new pictures need a new folder, and both home pages have to point to it. The large English words (`.word`) are HTML that the script sets to the size they had in the render; the Vietnamese page shows them too, as decoration, and its headings and text are Vietnamese.
 
 The pictures are rendered with Blender and are not built in this repository.
 
